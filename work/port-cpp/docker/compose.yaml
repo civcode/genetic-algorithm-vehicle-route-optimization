@@ -68,6 +68,26 @@ services:
     cpus: "8"
     mem_limit: 8g
 
+  ortools:
+    # Test-only reference solver (tools/ortools_reference.py). Kept behind a profile so a normal
+    # build never pulls it, and never part of the port: nothing here is imported by vrptools or C++.
+    profiles: ["reference"]
+    build:
+      context: .
+      dockerfile: Dockerfile.ortools
+    image: vrp-ortools:local
+    user: "1000:1000"
+    working_dir: /work
+    environment:
+      HOME: /tmp
+      VRP_DATA_DIR: /work/data
+      VRP_RESULTS_DIR: /work/results
+    volumes:
+      - ../:/work
+      - ../data:/work/data:ro
+    cpus: "8"
+    mem_limit: 8g
+
   octave-parity:
     profiles: ["parity"]
     # Pinned by digest before first use (scripts/pin-images.sh writes docker/images.lock.json).
