@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.28)
 
-project(vrp LANGUAGES CXX VERSION 0.7.0)
+project(vrp LANGUAGES CXX VERSION 0.8.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -105,6 +105,7 @@ if(VRP_BUILD_TESTS)
     tests/test_config.cpp
     tests/test_results.cpp
     tests/test_pipeline_run.cpp
+    tests/test_parallel_backend.cpp
   )
   target_link_libraries(vrp_tests PRIVATE
     vrp_core vrp_io vrp_graph vrp_parallel vrp_genetic vrp_vrp vrp_pipeline

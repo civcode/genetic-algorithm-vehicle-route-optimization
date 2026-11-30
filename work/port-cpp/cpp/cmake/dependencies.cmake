@@ -87,13 +87,23 @@ if(VRP_ENABLE_TBB)
     URL_HASH SHA256=80cb62e62defeee67ea1885a6f72d97ac81404f8fde9cded62fb51524808a30c
     SYSTEM)
   set(TBB_TEST OFF CACHE BOOL "" FORCE)
+  # oneTBB 2023.2 pulls in HWLOC for its thread-composability manager; the pinned container image does not
+  # ship it and we do not need NUMA-aware thread placement, so the integration stays dependency-free.
+  set(TBB_WITH_HWLOC OFF CACHE BOOL "" FORCE)
+  # The knob oneTBB 2023.2 actually uses for the HWLOC-dependent Thread Composability Manager: without it
+  # pinned off, a reconfigure turns the missing HWLOC into a hard find_package(REQUIRED) failure.
+  set(TCM_BUILD OFF CACHE BOOL "" FORCE)
+  set(TCM_TEST OFF CACHE BOOL "" FORCE)
   set(TBB_EXAMPLES OFF CACHE BOOL "" FORCE)
   set(TBB_BENCH OFF CACHE BOOL "" FORCE)
   set(TBB_INSTALL OFF CACHE BOOL "" FORCE)
   FetchContent_MakeAvailable(tbb)
 
-  # Only this target may touch oneTBB; every algorithm domain stays backend-agnostic.
-  add_library(vrp_parallel_tbb INTERFACE)
-  target_link_libraries(vrp_parallel_tbb INTERFACE TBB::tbb)
-  target_compile_definitions(vrp_parallel_tbb INTERFACE VRP_WITH_TBB)
+  # Only this target may touch oneTBB: it compiles the backend implementation itself, links the pinned
+  # library, and defines VRP_WITH_TBB so vrp_parallel can see the declarations it dispatches to. Every
+  # algorithm domain stays backend-agnostic.
+  add_library(vrp_parallel_tbb STATIC src/parallel/tbb/execution_tbb.cpp)
+  target_include_directories(vrp_parallel_tbb PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(vrp_parallel_tbb PUBLIC TBB::tbb)
+  target_compile_definitions(vrp_parallel_tbb PUBLIC VRP_WITH_TBB)
 endif()

@@ -36,6 +36,8 @@ work/port-cpp/results/*-sweep/**
 !work/port-cpp/results/*-sweep/summary.json
 !work/port-cpp/results/*-sweep/sweep_compare.json
 # The 7-Eleven candidate runs quoted by gate V7 are evidence too (json/csv only, no figures).
+# Gate V8 bench summaries are the evidence for the determinism matrix; the run bundles stay out.
+!work/port-cpp/results/parallel-*-bench.json
 !work/port-cpp/results/cand-*/
 work/port-cpp/results/cand-*/**
 !work/port-cpp/results/cand-*/run.json

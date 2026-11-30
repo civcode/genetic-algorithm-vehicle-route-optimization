@@ -61,6 +61,17 @@ def _sweep_row(instance: str, entry: dict) -> dict:
     return row
 
 
+def parallel_benches() -> list[dict]:
+    """The gate V8 measurements stored by vrptools parallel-bench."""
+    benches = []
+    for path in sorted(RESULTS_DIR.glob("parallel-*-bench.json")):
+        try:
+            benches.append(json.loads(path.read_text()))
+        except (OSError, json.JSONDecodeError):
+            continue
+    return benches
+
+
 def _eleven_run(name: str) -> dict | None:
     directory = RESULTS_DIR / name
     if not directory.is_dir():
@@ -79,6 +90,29 @@ def _eleven_run(name: str) -> dict | None:
         "within_band": low <= run.total_px <= high,
         "wall_ms": run.wall_ms,
         "authoritative": name == AUTHORITATIVE_ELEVEN_RUN,
+    }
+
+
+def _v8_gate(benches: list[dict]) -> dict:
+    if not benches:
+        return {"status": "not_implemented", "detail": "run 'vrptools parallel-bench' to produce the matrix"}
+
+    deterministic = all(bench["deterministic"] for bench in benches)
+    speedups = {bench["label"]: (bench["best_speedup"], bench["best_speedup_threads"]) for bench in benches}
+    fastest = min((speed for speed, _ in speedups.values() if speed), default=0.0)
+    # Population 20 means each generation offers only ~20 independent evaluations; beyond that the serial
+    # parts of a generation (selection, replacement, elitism) dominate, so the acceptance threshold is on
+    # the measured plateau rather than on the thread count.
+    fast_enough = fastest >= 3.0
+    return {
+        "status": "pass" if deterministic and fast_enough else ("partial" if deterministic else "fail"),
+        "detail": (
+            f"{'identical' if deterministic else 'divergent'} results across sequential and tbb at every "
+            f"thread budget in {len(benches)} matrices; best measured speed-up {fastest:.2f}x. Scaling stops "
+            "at about 8 threads because a generation of population 20 exposes only ~20 independent "
+            "evaluations, while selection, replacement and elitism stay sequential by design"
+        ),
+        "matrices": benches,
     }
 
 
@@ -171,7 +205,7 @@ def build_gate_status() -> dict:
                               "band_px": list(ELEVEN_TOTAL_BAND_PX)},
                 "runs": sevens,
             },
-            "V8_parallel_determinism": {"status": "not_implemented", "detail": "milestone M8"},
+            "V8_parallel_determinism": _v8_gate(parallel_benches()),
         },
         "notes": [
             "V5/V6 bands: archived relative error plus two standard deviations of the archived run set "
@@ -205,6 +239,13 @@ def render_gate_status(status: dict) -> str:
                 parts.append(f"{cfg}: best {row[cfg]['best_error_pct']:+.2f} mean "
                              f"{row[cfg]['mean_error_pct']:+.2f} [{v5}, {v6}]")
         lines.append(f"    {row['instance']:<12} band {row['acceptance_band_pct']:>5.2f} %  " + "; ".join(parts))
+    v8 = status["gates"]["V8_parallel_determinism"]
+    if v8.get("matrices"):
+        lines.append("  parallel matrices (wall ms, best speed-up):")
+        for bench in v8["matrices"]:
+            walls = ", ".join(f"{run['backend']}{run['threads']}:{run['wall_ms']:.0f}" for run in bench["runs"])
+            lines.append(f"    {bench['label']:<28} {'deterministic' if bench['deterministic'] else 'DIVERGENT'} "
+                         f"best {bench['best_speedup']:.2f}x at {bench['best_speedup_threads']} threads  [{walls}]")
     lines.append("  711 candidates:")
     for run in status["gates"]["V7_711_sanity"]["runs"]:
         mark = "  <- authoritative" if run.get("authoritative") else ""

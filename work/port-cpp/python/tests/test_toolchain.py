@@ -169,7 +169,11 @@ def test_gate_status_covers_every_gate():
     }
     for gate in ("V0_data_integrity", "V1_dijkstra_tree", "V2_store_matrix", "V3_tour_cost", "V4_splitter_parity"):
         assert gates[gate]["status"] == "pass"
-    assert gates["V8_parallel_determinism"]["status"] == "not_implemented"
+    v8 = gates["V8_parallel_determinism"]
+    assert v8["status"] in {"pass", "partial", "not_implemented"}
+    for bench in v8.get("matrices", []):
+        assert bench["deterministic"], "gate V8 only passes if every thread budget reproduces the sequential run"
+        assert bench["best_speedup"] is not None
     rows = gates["V5_benchmark_best"]["rows"]
     assert [row["instance"] for row in rows] == list(BENCHMARK_INSTANCES)
     assert all(row["acceptance_band_pct"] >= row["archived_ga_error_pct"] for row in rows)
