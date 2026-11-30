@@ -273,6 +273,32 @@ are deliberately sequential to keep the archived semantics. Going beyond ~5× ne
 parallel splitting DP, not more threads. The acceptance threshold for V8 is therefore on the measured plateau
 (≥3×) rather than on the thread count.
 
+#### M8 follow-up — seed-level parallelism (done)
+
+The plateau above is a property of *intra-generation* parallelism, not of the sweep that the quality gates
+actually run. `vrp-cli sweep` solves N independent seeds concurrently (`--seeds N --parallel-seeds K`), and
+because seeds share no state, that axis scales with the seed count instead of the population size.
+
+`vrptools seed-bench --config benchmark.json --instance M-n200-k17 --seeds 8` (8 seeds, M-n200-k17):
+
+| seed workers | wall | speed-up | identical per-seed costs |
+|---|---|---|---|
+| 1 | 50 184 ms | 1.00× | – |
+| 2 | 25 215 ms | 1.99× | yes |
+| 4 | 13 026 ms | 3.85× | yes |
+| 8 | 6 615 ms | 7.59× | yes |
+| 16 | 6 628 ms | 7.57× | yes |
+
+16 workers cannot beat 8 seeds, which is the ceiling the design predicts. Determinism is checked per seed
+(one mismatch anywhere fails the bench) and gate V8 now lists this matrix alongside the intra-generation
+ones. `vrptools sweep --parallel-seeds 16` uses the same path, which is what made the 30-seed sweeps below
+affordable: all six benchmark instances went from 10 seeds to 30 seeds in a few minutes.
+
+30-seed sweeps (`benchmark` and `benchmark_large`, seeds 20090614..20090643) now back gates V5/V6:
+5/6 instances in band at both the archived and the tuned budgets, mean error in band for 5/6 with
+`benchmark_large`. M-n200-k17 remains the documented deviation (best +1.00 % against a 0.85 % band, whose
+width comes from an archived run-set variance of 0.0).
+
 ### M9 (optional) — units, geodata, time model (`v0.9-units-and-geo`)
 
 `px_per_km = 470` calibration artifact + landmark calibration file; GeoJSON/KML export; reconstruct the
@@ -340,11 +366,15 @@ A milestone is done only when all of these hold:
 
 ---
 
-## 8. Start-here list (next five concrete actions)
+## 8. Start-here list (current next actions)
 
-1. `python -m venv .venv && .venv/bin/pip install -r work/port-cpp/python/requirements.txt`
-2. Implement `vrptools convert` + `validate` → `work/port-cpp/data/` (T1.2, T1.3)
-3. Implement `vrptools rebuild` and freeze `reference/` incl. `optPathData` comparison report (T1.4, T1.5)
-4. `git mv` the legacy bundle to `legacy/matlab/`, commit, tag `v0.1-frozen-data` (T1.6)
-5. Write `docker/Dockerfile`, `docker/compose.yaml`, `cpp/CMakeLists.txt` and land the `vrp-cli --version`
-   tracer bullet inside `cpp-dev` (M2)
+M1–M8 are implemented and tagged. What is left:
+
+1. M9 (optional): `px_per_km` calibration artifact, GeoJSON/KML export, legacy operating-time model review.
+2. Optional cross-check: OR-Tools reference solutions in a container, documented as test-only comparison.
+3. Nightly CI: GitHub Actions job running `scripts/ci.sh --tbb` with the pinned dependency archives cached
+   by their SHA256.
+4. Population experiments: `population_size = 40` would raise the intra-generation ceiling (≈5×) and may
+   close the M-n200-k17 gap; use 30-seed parallel sweeps to measure it.
+5. Result hygiene: `work/port-cpp/results/` holds regenerable per-seed bundles; keep only summaries,
+   `sweep_compare.json` and `parallel-*-bench.json` in git and prune the rest.

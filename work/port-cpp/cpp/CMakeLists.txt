@@ -72,7 +72,7 @@ target_include_directories(vrp_vrp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(vrp_vrp PUBLIC vrp_core vrp_graph vrp_warnings)
 
 add_library(vrp_pipeline STATIC src/pipeline/report.cpp src/pipeline/parity.cpp
-               src/pipeline/pipeline.cpp)
+               src/pipeline/pipeline.cpp src/pipeline/sweep.cpp)
 target_include_directories(vrp_pipeline PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(vrp_pipeline PUBLIC vrp_core vrp_graph vrp_io vrp_genetic vrp_vrp vrp_parallel vrp_warnings)
 
@@ -106,6 +106,7 @@ if(VRP_BUILD_TESTS)
     tests/test_results.cpp
     tests/test_pipeline_run.cpp
     tests/test_parallel_backend.cpp
+    tests/test_sweep.cpp
   )
   target_link_libraries(vrp_tests PRIVATE
     vrp_core vrp_io vrp_graph vrp_parallel vrp_genetic vrp_vrp vrp_pipeline

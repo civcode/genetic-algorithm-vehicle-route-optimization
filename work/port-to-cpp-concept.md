@@ -170,6 +170,9 @@ run.json          schema_version, tool{name,version,toolchain,container}, instan
 solution.csv      route_id, seq, from_id, to_id, leg_px, load_cum, truck_demand
 solution.json     trips, total_px, trip_lengths_px, routes[] with store_ids, legs (leg_px, load_cum),
                   truck_demand, tour_distance_px, operating_time_h, units block
+sweep.json        (per sweep directory) config, instance, seed_base, seeds, parallel_seeds, wall_ms,
+                  best_total_px, mean_total_px, runs[] with the same cost fields as run.json plus backend
+                  and threads; written by vrp-cli sweep, consumed by vrptools sweep/gate-status
 ```
 
 Python consumes these for analysis/plotting/geodata; it must not silently repair malformed results —

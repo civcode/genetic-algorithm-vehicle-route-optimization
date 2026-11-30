@@ -4,7 +4,7 @@
   "kind": "sweep",
   "instance": "A-n32-k5",
   "config": "benchmark_large.json",
-  "runs": 10,
+  "runs": 30,
   "optimum": 787.08,
   "archived_ga_error_pct": 0.02,
   "archived_variance_cost_units": 0.0979,
@@ -16,7 +16,7 @@
     "worst_error_pct": 0.0002399826078954656,
     "error_stdev_pct": 0.0,
     "best_px": 787.0818888551103,
-    "mean_px": 787.0818888551103
+    "mean_px": 787.0818888551102
   },
   "passes_v5": true,
   "passes_v6": true

@@ -4,7 +4,7 @@
   "kind": "sweep",
   "instance": "M-n200-k17",
   "config": "benchmark.json",
-  "runs": 10,
+  "runs": 30,
   "optimum": 1373.0,
   "archived_ga_error_pct": 0.85,
   "archived_variance_cost_units": 0.0,
@@ -12,11 +12,11 @@
   "acceptance_error_pct": 0.85,
   "ours": {
     "best_error_pct": 3.4357628007375305,
-    "mean_error_pct": 5.676650035211828,
-    "worst_error_pct": 7.290510751882997,
-    "error_stdev_pct": 1.0586639365966923,
+    "mean_error_pct": 5.729175656214398,
+    "worst_error_pct": 8.189418509823321,
+    "error_stdev_pct": 1.1287645002434552,
     "best_px": 1420.1730232541263,
-    "mean_px": 1450.9404049834584
+    "mean_px": 1451.6615817598238
   },
   "passes_v5": false,
   "passes_v6": false
