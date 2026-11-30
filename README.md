@@ -19,6 +19,7 @@ trips → per-trip optimization. All distances are map pixels on a 3520×2547 ma
 | Path | Content |
 |---|---|
 | `work/port-to-cpp-concept.md` | the porting concept: architecture, validation gates, environment, git policy |
+| `work/port-cpp/roadmap.md` | implementation roadmap: milestones M0–M9, task breakdown, sequencing, Definition of Done |
 | `work/port-cpp/` | the future project tree (docker config, dependency manifest; later `cpp/`, `python/`, `data/`, `reference/`) |
 | `docs/` | documentation: archive audit, legacy inventory, problem model, legacy project report |
 | `docs/SESSION_NOTES.md` | audit of the legacy archive: data files, coordinates, graph, distances, code inventory |

@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 release tags `v0.x-<milestone>` as defined in §17.3 of `work/port-to-cpp-concept.md`.
 
+## [Unreleased]
+
+### Added
+- `work/port-cpp/roadmap.md`: implementation roadmap — milestones `v0.1-frozen-data` … `v0.9-units-and-geo`,
+  task breakdown T1.1–T9 with acceptance criteria mapped to gates V0–V8, 6-week sequencing for one
+  developer (≈18–22 dev-days), Definition of Done, blocking decisions, and a start-here action list.
+
 ## [v0.0-concept] - 2026-11-30
 
 ### Added

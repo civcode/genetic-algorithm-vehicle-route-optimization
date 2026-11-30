@@ -1,0 +1,209 @@
+# Implementation roadmap — 7-Eleven VRP: C++ core + Python toolchain
+
+**Companion documents:** `work/port-to-cpp-concept.md` (architecture, decisions, gates V0–V8, environment,
+git policy), `docs/SESSION_NOTES.md` (legacy archive audit), `docs/OPTIMIZATION_OBJECTIVE.md` (model).
+**Status of this file:** planning; no implementation exists yet (repository tag `v0.0-concept`).
+
+Estimates assume one experienced developer working part-time-equivalent full focus, sequential-first
+strategy. "d" = focused dev-day.
+
+---
+
+## 1. End state being built
+
+| Component | Language | Content |
+|---|---|---|
+| Optimization core | C++17 | GA engine, splitting DP, route builder, tour cost, 3-stage pipeline, `vrp-cli` |
+| Graph/data layer | C++ (optional) + Python | road skeleton CSR + Dijkstra in C++; conversion/validation in Python |
+| Toolchain | Python (venv) | convert, validate, rebuild-matrix, run, sweep, compare, plot, map, geo, report, bench |
+| Golden data | data files | `data/` instance contracts + `reference/` golden values with checksums |
+| Environment | Docker | `cpp-dev`, `cpp-ci`, `octave-parity` containers; FetchContent-pinned Catch2 / cxxopts / oneTBB |
+| Validation | CI + tests | gates V0–V8 per `docs`-referenced thresholds in concept §15 |
+
+---
+
+## 2. Milestones and tags
+
+| Milestone | Tag | Theme | Gates that must be green | Effort |
+|---|---|---|---|---|
+| M0 | `v0.0-concept` (done) | concept, audit, repo hygiene | — | done |
+| M1 | `v0.1-frozen-data` | data + reference golden pack + legacy bundle | **V0, V1, V2** | 1.5 d |
+| M2 | `v0.2-container-build` | Docker + CMake skeleton + FetchContent verified | build smoke test | 1–1.5 d |
+| M3 | `v0.3-core-and-graph` | C++ core, io, distance matrix, Dijkstra, path rebuild | **V1, V2, V3** in C++ | 3–4 d |
+| M4 | `v0.4-splitter-parity` | splitting DP + route builder + Octave parity harness | **V4** | 3 d |
+| M5 | `v0.5-sequential-pipeline` | GA engine + 3-stage pipeline + CLI + results | **V3, V5(first run)** | 4–5 d |
+| M6 | `v0.6-toolchain-visuals` | Python run/sweep/compare/plot/map/report | V5–V7 runnable | 3 d |
+| M7 | `v0.7-quality-and-parity` | benchmarks, statistical parity, 7-Eleven sanity | **V5, V6, V7** | 2–3 d |
+| M8 | `v0.8-parallel-tbb` | oneTBB backend, parallel seams, determinism matrix | **V8** | 2–3 d |
+| M9 (optional) | `v0.9-units-and-geo` | px→km calibration artifact, GeoJSON/KML, time-model fix | documented calibration | 1–2 d |
+
+Critical path: **M1 → M2 → M3 → M4 → M5 → M7 → M8**; M6 can be built in parallel with M4/M5, M9 anytime
+after M1.
+
+---
+
+## 3. Task breakdown
+
+### M1 — freeze data and golden references (`v0.1-frozen-data`)
+
+| ID | Task | Output |
+|---|---|---|
+| T1.1 | Python venv + `requirements.txt` pinned from the verified versions (numpy 1.26.4, scipy 1.11.4, Pillow 10.2.0, matplotlib 3.6.3, opencv 4.6.0, pytest) | `.venv`, `work/port-cpp/python/requirements.txt` |
+| T1.2 | `vrptools convert`: read `exports/code/final_711_vrp/*.mat` → `work/port-cpp/data/` (`instance.csv`, `distance_matrix.csv`, `road_nodes.csv`, `road_edges.csv` **full-precision weights**, `store_to_node.csv`, `map.json`) | frozen data set |
+| T1.3 | `vrptools validate`: schema + physical asserts (189 nodes, depot index 0, symmetric matrix, coords in 2547×3520, mapping ids in range, depot → node 2437) | validator + pytest tests |
+| T1.4 | `vrptools rebuild`: scipy Dijkstra from mapped store nodes; compare to stored matrix **and** to `optPathData.minPathLength` / `optPredecessor` | `reference/optpath_*.csv`, rebuild report (target: 0.0000 px, 100 % predecessors, 39 unreachable matched) |
+| T1.5 | `reference/` pack + `checksums.txt`; `benchmarks.json` (6 AUGER instances with optimums and optimal route sets); `published_results.json` (deck GA/SA numbers with slide references); `config_legacy.json` (deck config vs archived-code config side by side) | golden pack |
+| T1.6 | copy `exports/code/` (4.8 MB) → `legacy/matlab/` and commit with checksums | parity source under version control |
+| Gate | **V0** (byte-identical frozen data), **V1/V2** (Python reference reproduction) green in pytest | |
+
+### M2 — containerized build environment (`v0.2-container-build`)
+
+| ID | Task | Output |
+|---|---|---|
+| T2.1 | `work/port-cpp/docker/Dockerfile` for `cpp-dev` (Ubuntu base, gcc 13, cmake, ninja, gdb, valgrind, ccache) and `cpp-ci` (pinned by digest) | 2 images |
+| T2.2 | `compose.yaml` per concept §16.2: bind mount `:/work`, `data/`+`reference/` read-only, `/opt/vrp-deps` and `/opt/ccache` volumes, `user: "1000:1000"`, `SYS_PTRACE`, fixed `cpus` | working compose project |
+| T2.3 | `scripts/fetch-deps.sh` verifying `docker/deps-manifest.json` sha256 (Catch2 3.16.1, cxxopts 3.3.1, oneTBB 2023.2.0) | offline dependency path |
+| T2.4 | `cpp/CMakeLists.txt` skeleton: seven library targets (`vrp_core`, `vrp_graph`, `vrp_genetic`, `vrp_vrp`, `vrp_pipeline`, `vrp_io`, `vrp_parallel`), `include/vrp/<domain>/` layout, FetchContent pins with `URL_HASH`, `catch_discover_tests`, `VRP_ENABLE_TBB` gate | configure + build green |
+| T2.5 | Tracer bullet: `vrp-cli --version` built and run inside `cpp-dev`; prove offline configure with networking disabled | build smoke test |
+
+### M3 — C++ core and graph (`v0.3-core-and-graph`)
+
+| ID | Task | Acceptance |
+|---|---|---|
+| T3.1 | `core`: `VrpInstance`, `LocationId` (depot = 0), `Demand`, `Capacity`, `CostLimits`, `TimeModel`, unit types | unit tests |
+| T3.2 | `io`: CSV/JSON loaders with strict schema assertions and provenance record; result writer for `run.json` / `solution.csv` | V0 tests pass against C++ loaders |
+| T3.3 | `DistanceMatrix`: flat row-major, bounds-checked accessor, symmetry/zero-diagonal asserts | unit tests |
+| T3.4 | `graph`: CSR from `road_nodes.csv` + recomputed exact weights; binary-heap Dijkstra; predecessor tables | **V1**: reproduces `optPathData` at 0.0000 px |
+| T3.5 | Store-to-store matrix rebuild + path reconstruction (e.g. depot→store 1 = 2964.7 px) | **V2**: exact vs tree, ±1 px vs stored uint16 matrix |
+| T3.6 | Load-time validation asserts mirroring §15.3 rounding rules (double internals, integerisation at output) | documented in headers |
+
+### M4 — splitting DP and parity harness (`v0.4-splitter-parity`)
+
+| ID | Task | Acceptance |
+|---|---|---|
+| T4.1 | Hand-solved tiny instances (n = 3, 4) with expected splits, capacity-boundary and singleton-trip cases | Catch2 unit tests |
+| T4.2 | Splitting DP (capacity-only mode A) with `cost[]`/`pred[]` semantics mirroring the legacy splitter | allocation-free inner loop |
+| T4.3 | `RouteBuilder`: trips from predecessors, per-trip distance, load, store count | unit tests |
+| T4.4 | Octave container `octave-parity` + `scripts/parity_splitter.m`: 20 fixed exported chromosomes → `chromosome, cumCost, trip boundaries` golden table committed to `reference/` | golden table in git |
+| T4.5 | Parity test: C++ splitter vs golden table | **V4** green |
+| T4.6 | Mode B variant (`+ cost ≤ D`, `+ px·k1 + n·k2 ≤ T`) behind config, with a decision note about the unresolved legacy time model | tests for both modes |
+
+### M5 — GA engine and 3-stage pipeline (`v0.5-sequential-pipeline`)
+
+| ID | Task | Acceptance |
+|---|---|---|
+| T5.1 | `genetic`: chromosome storage (flat int32 rows), roulette on inverse cost, two-cut order-preserving crossover, swap/insertion/inversion mutations, elite ticket rate, adaptive mutation schedule | 10⁵-operator permutation-validity test |
+| T5.2 | Keyed RNG (`StreamKey{run_seed, stage, generation, index, op}`) — no shared generator chain | determinism tests |
+| T5.3 | Generation double buffering + associative best-solution reduction | unit tests |
+| T5.4 | `ExecutionPolicy` seam with sequential backend only | §5.6 checklist review gate |
+| T5.5 | TSP stage (`getTruckPathLength` equivalent) + optional 2-opt | V3 |
+| T5.6 | VRP stage: GA fitness = splitter; seeded from TSP tour; post-split re-run; `extractVRP_Solution` equivalent | end-to-end run on 189 nodes |
+| T5.7 | Stage-3 per-trip optimization loop | end-to-end |
+| T5.8 | `vrp-cli` with cxxopts: `run`, `tsp`, `vrp`, `trips`, `check`, `--config`, `--seed`, `--threads`, `--backend` | CLI smoke tests |
+| T5.9 | `run.json` metadata complete (data hash, config hash, image digest, backend, requested/observed threads, per-stage timings) | schema test |
+
+### M6 — Python toolchain outputs (`v0.6-toolchain-visuals`)
+
+| ID | Task | Acceptance |
+|---|---|---|
+| T6.1 | `vrptools run` (drives `vrp-cli` in the container) and `sweep` (N seeds) | results under `results/` |
+| T6.2 | `compare`: C++ results vs `reference/published_results.json` and legacy numbers | comparison report |
+| T6.3 | `plot`: convergence curves, per-trip distance/load charts (matplotlib) | figures generated |
+| T6.4 | `map`: route overlay PNG on `final_edit_map_area.jpg` with per-truck colors, depot marker | comparable to the 2009 deck visuals |
+| T6.5 | `report`: Markdown summary of a run (routes, totals, timings, gate results) | generated report committed with run.json |
+
+### M7 — quality, statistical parity, 7-Eleven sanity (`v0.7-quality-and-parity`)
+
+| ID | Task | Acceptance |
+|---|---|---|
+| T7.1 | Benchmark driver over 6 AUGER instances from `reference/benchmarks.json` with fixed budgets | **V5**: within stated % of optimum |
+| T7.2 | Seed sweeps (≥30) and distribution statistics (best/mean/median, truck counts) | **V6**: inside published bands |
+| T7.3 | 7-Eleven run against E8/E9 expectations (7 trips, total ≈43.7–45.2 kpx, TSP ≈31.6 kpx order) | **V7** |
+| T7.4 | Optional OR-Tools reference comparison in a container (test-only) | documented deltas |
+| T7.5 | Nightly CI (GitHub Actions running `cpp-ci`) with cached `/opt/vrp-deps` | CI green badge |
+
+### M8 — parallelization with oneTBB (`v0.8-parallel-tbb`)
+
+| ID | Task | Acceptance |
+|---|---|---|
+| T8.1 | `vrp_parallel_tbb` backend behind `VRP_ENABLE_TBB`, single `task_arena`, no oneTBB headers outside `src/parallel/tbb/` | build variants tested |
+| T8.2 | Enable seams in payoff order: sweeps → stage-3 trips → population fitness | measured speed-up per seam |
+| T8.3 | Determinism matrix: identical outputs for `seq` and `tbb` at threads 1/2/4/8/32 | **V8** |
+| T8.4 | ThreadSanitizer CI build; revert any seam with speed-up < 1.3× | TSan clean |
+| T8.5 | Benchmark report with scaling curves on the pinned image | documented |
+
+### M9 (optional) — units, geodata, time model (`v0.9-units-and-geo`)
+
+`px_per_km = 470` calibration artifact + landmark calibration file; GeoJSON/KML export; reconstruct the
+legacy operating-time model against the deck table (E10) and document the accepted variant.
+
+---
+
+## 4. Sequencing and calendar (solo developer)
+
+| Week | Work |
+|---|---|
+| 1 | M1 (1.5 d) → M2 (1.5 d) → start M3 |
+| 2 | M3 (3–4 d) |
+| 3 | M4 (3 d) + M6 partial in parallel |
+| 4 | M5 (4–5 d) |
+| 5 | M6 finish (3 d) + M7 (2–3 d) |
+| 6 | M8 (2–3 d) + hardening; M9 optional |
+
+Total core (M1–M8): **≈ 18–22 dev-days**. M9 optional: +1–2 d.
+
+---
+
+## 5. Definition of Done (per milestone)
+
+A milestone is done only when all of these hold:
+
+1. its gates pass in CI (`cpp-ci` container) — no manual "it worked locally" claims;
+2. new tests exist for every acceptance criterion listed above;
+3. `reference/` and `checksums.txt` updated if any golden value changed, in the same commit;
+4. `work/port-cpp/results/` contains the `run.json` that evidences the milestone claim;
+5. `CHANGELOG.md` updated; annotated tag `v0.x-<name>` created; the merging branch follows
+   `CONTRIBUTING.md` naming (`feat/…`, `parity/…`, `perf/…`);
+6. any new decision taken is written back into `work/port-to-cpp-concept.md` (§12 open decisions),
+   not only into a commit message.
+
+---
+
+## 6. Decisions that block specific milestones
+
+| Blocks | Decision | Recommended default |
+|---|---|---|
+| M4/M5 | parity configuration: archived code (1000/100 000/1000, crossover 0.8 default) or the presentation deck (250k/200k/5k, 0.5/0.6/0.5) | ship both as config files; use the **archived code** config for automated gates and the deck config for reproducing published numbers |
+| M4/T4.6 | mode B constraints in fitness vs post-processing only | mode A for V4 parity; mode B behind config, off by default |
+| M4/T4.6, M9 | legacy operating-time model (E10 mismatch 45.59 h vs 46.27 h) | keep distance-proxy, mark time as estimate until recalibrated |
+| M5/T5.2 | keyed RNG vs legacy shared RNG chain | keyed RNG (deterministic under parallelism) |
+| M5 | generation double buffering vs MATLAB in-place replacement | double buffering; quantify the difference in the parity report |
+| M6/T6.4 | plot library | matplotlib |
+| M7/T7.4 | allow OR-Tools as test-only dependency | yes, container-only |
+| M7/T7.5 | CI in GitHub Actions vs local Docker | GitHub Actions nightly + local per-commit |
+| M8 | oneTBB supplied by FetchContent vs container apt | **FetchContent 2023.2.0** (apt max 2021.11 lacks cgroup quota detection) |
+| repo | Git LFS for images/archives | no LFS while `exports/` stays ignored |
+
+---
+
+## 7. Risk register (short form — full list in concept §13)
+
+| Risk | Mitigation in this roadmap |
+|---|---|
+| Splitting DP subtly wrong and undetected until late | M4 dedicated parity milestone with regenerated golden values (T4.4–T4.5) |
+| Silent index errors (depot-first vs depot-last) | single depot-0 convention + load-time asserts + V0/V2 golden tests in M1/M3 |
+| Precision drift vs legacy | full-precision weights rule enforced in T1.2 and T3.4; tolerances stated per gate |
+| Container/perf numbers not comparable | pinned images and oneTBB, fixed CI CPU budget, metadata in `run.json` (M2, M8) |
+| Toolchain scope creep in Python | hard rule: no optimization logic in Python; Python orchestrates and measures |
+| Rebuilding the 2009 map stage | explicitly out of scope; frozen data + checksums instead |
+
+---
+
+## 8. Start-here list (next five concrete actions)
+
+1. `python -m venv .venv && .venv/bin/pip install -r work/port-cpp/python/requirements.txt`
+2. Implement `vrptools convert` + `validate` → `work/port-cpp/data/` (T1.2, T1.3)
+3. Implement `vrptools rebuild` and freeze `reference/` incl. `optPathData` comparison report (T1.4, T1.5)
+4. `git mv` the legacy bundle to `legacy/matlab/`, commit, tag `v0.1-frozen-data` (T1.6)
+5. Write `docker/Dockerfile`, `docker/compose.yaml`, `cpp/CMakeLists.txt` and land the `vrp-cli --version`
+   tracer bullet inside `cpp-dev` (M2)

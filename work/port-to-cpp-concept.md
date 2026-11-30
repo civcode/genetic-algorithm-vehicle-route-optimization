@@ -490,6 +490,9 @@ Recommended order: ship 1, then do 2 as a small Python spike, then 3 only if the
 
 ## 11. Migration plan (revised for two languages)
 
+Executable form of this plan — tasks, estimates, acceptance criteria per task, sequencing and a
+start-here list — is in `work/port-cpp/roadmap.md` (milestones M0–M9 mapped to the tags in §17.3).
+
 | Phase | Language | Content | Deliverable / gate | Effort |
 |---|---|---|---|---|
 | 0 | — | sign off mode order (A → B), units, depot convention, data schemas, boundary rules; git remote + `.gitignore` + licence settled (§17) | this document approved; repository scope fixed | 0.5 d |
