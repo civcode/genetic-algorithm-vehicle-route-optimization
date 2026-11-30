@@ -4,7 +4,9 @@ Port of the 2009 "Vehicle routing problem for 7-Eleven stores" project (MATLAB) 
 **C++17 optimization core** with a **Python toolchain** for pre-processing, validation and
 visualization.
 
-**Status:** concept / analysis phase. No implementation yet.
+**Status:** implementation in progress — milestones M0–M5 are tagged (`v0.5-sequential-pipeline`):
+frozen data contracts, containerized C++ build, graph/Dijkstra parity, exact splitting-DP parity, and a
+sequential three-stage GA pipeline that runs the full 189-node instance end to end.
 
 ## Problem
 
@@ -30,12 +32,34 @@ trips → per-trip optimization. All distances are map pixels on a 3520×2547 ma
 Large legacy material is intentionally **not** committed: `data/` (202 MB archive), `exports/`
 (generated artifacts). See §17.2 of the concept document for the tracked-scope matrix.
 
-## Planned build and run
+## Build and run
 
 * C++ builds and runs inside Docker containers; dependencies (Catch2, cxxopts, oneTBB) are pinned
   through CMake `FetchContent` (`work/port-cpp/docker/deps-manifest.json`).
 * Python tooling lives in a project venv and provides conversion, validation, distance-matrix
   rebuild, plots and map overlays.
+
+```bash
+work/port-cpp/scripts/docker.sh build cpp-dev          # build the toolchain image
+work/port-cpp/scripts/ci.sh --no-tbb                   # release -Werror build + tests + ASan run
+work/port-cpp/scripts/docker.sh run --rm cpp-dev \
+    bash -c 'cd /work/cpp && /work/build-dev/app/vrp-cli run --config config/parity_code.json'
+```
+
+`vrp-cli` commands: `version`, `info`, `check` (gates V1+V2+V4), `verify-graph` (V1+V2),
+`verify-split` (V4), `tsp` (stage 1), `vrp` (stages 1–2), `run` (all three stages). Options:
+`--config`, `--instance`, `--seed`, `--generations`, `--backend`, `--threads`, `--out`, `--init`,
+`--two-opt`, `--verbose`, `--no-write`.
+
+Run configurations live in `work/port-cpp/cpp/config/`:
+
+| Configuration | Meaning |
+|---|---|
+| `parity_code.json` | the settings read out of the archived driver (`xMain_tests_711.m`), budgets 1000 / 100000 / 1000 |
+| `parity_code_two_opt.json` | the archived but inactive stage-1 branch that enabled 2-opt |
+| `parity_deck.json` | the presentation deck's generation budgets 250000 / 200000 / 5000 |
+| `benchmark.json` | AUGER benchmark runs (stage 3 disabled) for gates V5/V6 |
+| `smoke.json` | short run used by CI and the end-to-end tests |
 
 ## Validation strategy (summary)
 

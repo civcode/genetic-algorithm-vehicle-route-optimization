@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.28)
 
-project(vrp LANGUAGES CXX VERSION 0.4.0)
+project(vrp LANGUAGES CXX VERSION 0.5.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -45,31 +45,34 @@ target_include_directories(vrp_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_definitions(vrp_core PRIVATE VRP_VERSION="${PROJECT_VERSION}")
 target_link_libraries(vrp_core PUBLIC vrp_warnings)
 
-add_library(vrp_graph STATIC src/graph/matrix.cpp src/graph/road_graph.cpp src/graph/tour.cpp)
+add_library(vrp_graph STATIC src/graph/matrix.cpp src/graph/road_graph.cpp src/graph/tour.cpp
+               src/graph/two_opt.cpp)
 target_include_directories(vrp_graph PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(vrp_graph PUBLIC vrp_core vrp_warnings)
 
-add_library(vrp_io STATIC src/io/csv.cpp)
+add_library(vrp_io STATIC src/io/csv.cpp src/io/json.cpp src/io/sha256.cpp src/io/config.cpp
+             src/io/results.cpp)
 target_include_directories(vrp_io PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(vrp_io PUBLIC vrp_core vrp_graph vrp_warnings)
 
-add_library(vrp_parallel STATIC src/parallel/execution.cpp)
+add_library(vrp_parallel STATIC src/parallel/execution.cpp src/parallel/rng_stream.cpp)
 target_include_directories(vrp_parallel PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(vrp_parallel PUBLIC vrp_core vrp_warnings)
 if(VRP_ENABLE_TBB)
   target_link_libraries(vrp_parallel PUBLIC vrp_parallel_tbb)
 endif()
 
-add_library(vrp_genetic STATIC src/genetic/config.cpp)
+add_library(vrp_genetic STATIC src/genetic/ga_config.cpp src/genetic/operators.cpp src/genetic/engine.cpp)
 target_include_directories(vrp_genetic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_link_libraries(vrp_genetic PUBLIC vrp_core vrp_warnings)
+target_link_libraries(vrp_genetic PUBLIC vrp_core vrp_parallel vrp_warnings)
 
 # vrp_vrp currently carries the splitting seam only; the DP itself arrives in milestone M4.
 add_library(vrp_vrp STATIC src/vrp/split.cpp)
 target_include_directories(vrp_vrp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(vrp_vrp PUBLIC vrp_core vrp_graph vrp_warnings)
 
-add_library(vrp_pipeline STATIC src/pipeline/report.cpp src/pipeline/parity.cpp)
+add_library(vrp_pipeline STATIC src/pipeline/report.cpp src/pipeline/parity.cpp
+               src/pipeline/pipeline.cpp)
 target_include_directories(vrp_pipeline PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(vrp_pipeline PUBLIC vrp_core vrp_graph vrp_io vrp_genetic vrp_vrp vrp_parallel vrp_warnings)
 
@@ -95,12 +98,24 @@ if(VRP_BUILD_TESTS)
     tests/test_io_schema.cpp
     tests/test_split.cpp
     tests/test_split_golden.cpp
+    tests/test_rng_stream.cpp
+    tests/test_genetic_operators.cpp
+    tests/test_genetic_engine.cpp
+    tests/test_two_opt.cpp
+    tests/test_config.cpp
+    tests/test_results.cpp
+    tests/test_pipeline_run.cpp
   )
   target_link_libraries(vrp_tests PRIVATE
     vrp_core vrp_io vrp_graph vrp_parallel vrp_genetic vrp_vrp vrp_pipeline
     Catch2::Catch2WithMain vrp_warnings)
   get_filename_component(VRP_DEFAULT_DATA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../data" ABSOLUTE)
-  target_compile_definitions(vrp_tests PRIVATE VRP_TEST_DATA_DIR="${VRP_DEFAULT_DATA_DIR}")
+  get_filename_component(VRP_DEFAULT_REFERENCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../reference" ABSOLUTE)
+  get_filename_component(VRP_DEFAULT_CONFIG_DIR "${CMAKE_CURRENT_SOURCE_DIR}/config" ABSOLUTE)
+  target_compile_definitions(vrp_tests PRIVATE
+    VRP_TEST_DATA_DIR="${VRP_DEFAULT_DATA_DIR}"
+    VRP_TEST_REFERENCE_DIR="${VRP_DEFAULT_REFERENCE_DIR}"
+    VRP_TEST_CONFIG_DIR="${VRP_DEFAULT_CONFIG_DIR}")
   include(CTest)
   include(Catch)
   catch_discover_tests(vrp_tests PROPERTIES ENVIRONMENT "VRP_DATA_DIR=${VRP_DEFAULT_DATA_DIR}")

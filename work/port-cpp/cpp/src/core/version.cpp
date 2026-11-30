@@ -1,5 +1,7 @@
 #include "vrp/core/version.hpp"
 
+#include <cstdlib>
+
 namespace vrp {
 
 std::string project_version() {
@@ -8,6 +10,11 @@ std::string project_version() {
 #else
   return "unversioned";
 #endif
+}
+
+std::string env_or_empty(const char* name) {
+  const char* value = std::getenv(name);
+  return value ? std::string(value) : std::string();
 }
 
 std::string toolchain_report(bool tbb_backend) {
@@ -21,6 +28,8 @@ std::string toolchain_report(bool tbb_backend) {
 #ifdef NDEBUG
   out += ", NDEBUG";
 #endif
+  const std::string toolchain_file = env_or_empty("VRP_TOOLCHAIN_FILE");
+  if (!toolchain_file.empty()) out += ", " + toolchain_file;
   return out;
 }
 

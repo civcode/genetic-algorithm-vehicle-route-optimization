@@ -1,18 +1,48 @@
 #include <catch2/catch_test_macros.hpp>
 
-#include "vrp/genetic/genetic_config.hpp"
+#include "vrp/genetic/ga_config.hpp"
 
-TEST_CASE("legacy deck configuration is accepted") {
-  const vrp::GeneticConfig cfg{20, 250000, 0.5, 0.0005, 0.07};
+TEST_CASE("archived and deck configurations both validate") {
+  vrp::GaConfig deck;
+  deck.population_size = 20;
+  deck.generations = 250000;
+  deck.crossover_rate = 0.5;
+  deck.swap_mutation_rate = 0.0005;
+  deck.inversion_mutation_rate = 0.07;
   std::string error;
-  REQUIRE(vrp::validate_genetic_config(cfg, error));
-  REQUIRE(vrp::describe_genetic_config(cfg).find("population=20") != std::string::npos);
+  REQUIRE(vrp::validate_ga_config(deck, error));
+  REQUIRE(vrp::describe_ga_config(deck).find("population=20") != std::string::npos);
+
+  vrp::GaConfig archived = deck;
+  archived.generations = 1000;
+  REQUIRE(vrp::validate_ga_config(archived, error));
+
+  // generations == 0 is legal: it switches a stage off (stage 3 may be skipped).
+  archived.generations = 0;
+  REQUIRE(vrp::validate_ga_config(archived, error));
 }
 
 TEST_CASE("broken GA configuration is rejected") {
   std::string error;
-  REQUIRE_FALSE(vrp::validate_genetic_config({1, 100, 0.5, 0.0, 0.0}, error));
-  REQUIRE_FALSE(vrp::validate_genetic_config({20, 0, 0.5, 0.0, 0.0}, error));
-  REQUIRE_FALSE(vrp::validate_genetic_config({20, 100, 1.5, 0.0, 0.0}, error));
-  REQUIRE_FALSE(vrp::validate_genetic_config({20, 100, 0.5, 0.7, 0.7}, error));
+  vrp::GaConfig bad;
+  bad.population_size = 1;
+  REQUIRE_FALSE(vrp::validate_ga_config(bad, error));
+  error.clear();
+
+  bad = vrp::GaConfig{};
+  bad.generations = -1;
+  REQUIRE_FALSE(vrp::validate_ga_config(bad, error));
+
+  bad = vrp::GaConfig{};
+  bad.crossover_rate = 1.5;
+  REQUIRE_FALSE(vrp::validate_ga_config(bad, error));
+
+  bad = vrp::GaConfig{};
+  bad.swap_mutation_rate = 0.7;
+  bad.inversion_mutation_rate = 0.7;
+  REQUIRE_FALSE(vrp::validate_ga_config(bad, error));
+
+  bad = vrp::GaConfig{};
+  bad.init_mode = "SimulatedAnnealing";
+  REQUIRE_FALSE(vrp::validate_ga_config(bad, error));
 }

@@ -1,9 +1,18 @@
 #include "vrp/graph/tour.hpp"
 
 #include <algorithm>
+#include <stdexcept>
 #include <vector>
 
 namespace vrp {
+
+double cyclic_tour_length_px(const DistanceMatrix& dist, const std::vector<NodeId>& store_order) {
+  std::string error;
+  if (!validate_cyclic_order(dist, store_order, error)) {
+    throw std::invalid_argument("invalid cyclic order: " + error);
+  }
+  return path_length_px(dist, store_order);
+}
 
 bool validate_cyclic_order(const DistanceMatrix& dist, const std::vector<NodeId>& cyclic_order,
                            std::string& error) {
@@ -36,7 +45,7 @@ bool validate_cyclic_order(const DistanceMatrix& dist, const std::vector<NodeId>
   return true;
 }
 
-double cyclic_tour_length_px(const DistanceMatrix& dist, const std::vector<NodeId>& store_order) {
+double path_length_px(const DistanceMatrix& dist, const std::vector<NodeId>& store_order) {
   // getTruckPathLength.m: depot -> first store, every consecutive store leg, last store -> depot.
   const std::size_t m = store_order.size();
   if (m == 0) return 0.0;

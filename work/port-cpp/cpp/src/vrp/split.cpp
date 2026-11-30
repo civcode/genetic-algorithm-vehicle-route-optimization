@@ -86,7 +86,7 @@ SplitResult split_cyclic_sequence(const Instance& inst, const DistanceMatrix& di
       }
       route.nodes.push_back(kDepotId);
       const std::vector<NodeId> stores(route.nodes.begin() + 1, route.nodes.end() - 1);
-      route.length_px = cyclic_tour_length_px(dist, stores);
+      route.length_px = path_length_px(dist, stores);
       for (const NodeId store : stores) route.demand += inst.demand[static_cast<std::size_t>(store)];
       result.route_lengths_px.push_back(route.length_px);
       result.routes.push_back(std::move(route));

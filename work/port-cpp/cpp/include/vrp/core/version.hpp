@@ -10,4 +10,7 @@ std::string project_version();
 // was not compiled in.
 std::string toolchain_report(bool tbb_backend = false);
 
+// Reads an environment variable, empty when unset (container provenance fields).
+std::string env_or_empty(const char* name);
+
 }  // namespace vrp

@@ -128,7 +128,29 @@ after M1.
 | T4.5 | Parity test: C++ splitter vs golden table | **V4** green |
 | T4.6 | Mode B variant (`+ cost ≤ D`, `+ px·k1 + n·k2 ≤ T`) behind config, with a decision note about the unresolved legacy time model | tests for both modes |
 
-### M5 — GA engine and 3-stage pipeline (`v0.5-sequential-pipeline`)
+### M5 — GA engine and 3-stage pipeline (`v0.5-sequential-pipeline`) — done
+
+Implemented in `cpp/src/genetic`, `cpp/src/graph/two_opt.cpp`, `cpp/src/pipeline/pipeline.cpp`,
+`cpp/src/io/{json,sha256,config,results}.cpp` and `cpp/app/main.cpp`; configurations in `cpp/config/`.
+61 Catch2 cases pass in the strict CI build; the full archived configuration runs end to end in 180 s
+(1 637 397 evaluations) producing 7 trips and 46 378 px total (docs/SESSION_NOTES.md, "GA behaviour
+confirmed during the C++ port (M5)").
+
+Notes and deviations:
+- T5.1: `insertion` mutation does not exist in the archived solver, so the port has swap + inversion
+  only; the adaptive mutation/ticket schedule is implemented but defaults to off because the archived
+  solver has it commented out.
+- T5.5: 2-opt mirrors `two_opt_search.m` exactly (bounded swap, one reversed pass) and is off in
+  `parity_code.json` because the archived driver sets `p.two_opt_search = 0`; the archived but inactive
+  2-opt branch is recorded as `config/parity_code_two_opt.json`.
+- T5.6: stage 2 is seeded from the TSP stage exactly as `ga_solver_vrp_V2.m` does (chromosome 1 = TSP
+  optimum, chromosomes 2..N = the TSP stage's final population). "Post-split re-run" is stage 3.
+- T5.8: `trips` is accepted as an alias of the full pipeline (stage 3 cannot run without stage 2).
+- T5.9: `run.json` carries tool version/toolchain, config path + SHA-256, data-file digests + combined
+  digest, backend, requested/observed threads, seed, evaluations, wall time and per-stage history. The
+  container image digest is taken from `$VRP_IMAGE` when the caller provides it.
+- Gate V7 is not claimed yet: the port lands 6 % above the published 7-Eleven total with the archived
+  budgets, which is M7 tuning work rather than a pipeline defect.
 
 | ID | Task | Acceptance |
 |---|---|---|

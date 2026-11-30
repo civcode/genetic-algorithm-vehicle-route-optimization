@@ -7,6 +7,40 @@ release tags `v0.x-<milestone>` as defined in §17.3 of `work/port-to-cpp-concep
 ## [Unreleased]
 
 ### Added
+- M5 GA engine and sequential three-stage pipeline (`v0.5-sequential-pipeline`): `vrp_genetic`
+  (flat-row `Population`, keyed RNG `StreamKey{run_seed, stage, generation, index, op}`, roulette on the
+  inverse cost fraction, two-cut segment-exchange crossover, swap and inversion mutation, ticket-rate
+  acceptance, the archived `bufChrom` elitism step, double-buffered generations, opt-in adaptive
+  schedule), `vrp_graph` 2-opt with nearest-neighbour index lists plus split tour-cost helpers
+  (`cyclic_tour_length_px` / `path_length_px`), `vrp_pipeline::run_pipeline` for stages TSP → VRP-split →
+  per-trip optimisation with per-stage reports, `vrp_io` (dependency-free JSON reader/writer, FIPS 180-4
+  SHA-256, run-configuration loader, `run.json` / `solution.json` / `solution.csv` writers carrying
+  config and data digests), `vrp-cli` commands `run`, `tsp`, `vrp`, `trips`, `check` with
+  `--config/--instance/--seed/--generations/--backend/--threads/--out/--init/--two-opt/--verbose`, the run
+  configurations `parity_code`, `parity_code_two_opt`, `parity_deck`, `benchmark`, `smoke` in
+  `work/port-cpp/cpp/config/`, and 30 new Catch2 cases (61 total, release `-Werror` and ASan).
+- `reference/config_legacy.json` now records the per-stage archived settings with source line numbers,
+  extracted by `vrptools freeze` from the driver's own section comments (`vrptools` M5 update).
+
+### Found
+- The archived GA's elitism (`p.chrom(idxWorst(1)) = bufChrom`) is load-bearing: without it a faithful
+  port of the same operators decays (population mean 39.9 kpx → 109 kpx by generation 101), and the
+  convergence tests now assert that `min(objVal)` never increases.
+- `vrptools` extraction picked up stage 3 only after the `pL.` assignment prefix was handled; stage 3
+  never re-assigns `p.population` and inherits 20 from the stage-2 block.
+- Chromosome genes must be store ids, not list positions: the first implementation double-mapped them,
+  which injected the depot into tours and dropped the last store.
+- The archive's `two_opt_search.m` is a bounded swap (only neighbours closer than the examined edge, one
+  reversed pass when a pass finds nothing), not a general 2-opt; `p.two_opt_search = 0` means it is
+  inactive in the parity configuration.
+- The hand-written SHA-256 needed correction: round constants `0x81c2c92e`, `0x682e6ff3`, `0x748f82ee`
+  and σ1's `SHR(10)`, verified against OpenSSL `crypto/sha/sha256.c` and `sha256sum` test vectors.
+- First full-archived-budget run of the port (seed 20261130, 180 s, 1 637 397 evaluations): 7 trips,
+  total 46 378 px, TSP 35 982 px — 6 % and 14 % above the published 43.7 kpx / 31 592 px results, which
+  is gate V7 tuning work for M7.
+
+
+### Added
 - M4 splitting parity (`v0.4-splitter-parity`): `vrp_vrp` splitting DP mirroring `splittingAlgorithm.m`
   and `splittingAlgorithmExtended.m` (incremental telescoping tour cost, legacy strict `<` tie-breaking,
   `1e100` infeasibility sentinel), route extraction matching `extractVRP_Solution.m` without its trailing

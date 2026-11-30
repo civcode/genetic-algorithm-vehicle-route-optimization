@@ -161,10 +161,15 @@ Already available in this session (need only re-ordering/column renaming):
 ### 4.2 Files produced by C++ (`results/`)
 
 ```
-run.json          schema_version, tool version, seed, config hash, data hash, timings,
-                  stages: {tsp: {...}, vrp: {...}, trips: {...}}, history[] per generation
+run.json          schema_version, tool{name,version,toolchain,container}, instance{nodes,stores,
+                  capacity,total_demand}, provenance{config,config_sha256,data_digest,data_files[]},
+                  runtime{backend,threads_requested,threads_observed,seed,wall_ms,evaluations},
+                  results{tsp_px,total_px,trips,trip_lengths_px,limit_violations[]},
+                  stages[]{name,population_size,generations,evaluations,wall_ms,best_px,
+                           init_mode,two_opt,history_stride,history[]}  # as produced since M5
 solution.csv      route_id, seq, from_id, to_id, leg_px, load_cum, truck_demand
-solution.json     routes with legs, distances, durations, total cost, truck count
+solution.json     trips, total_px, trip_lengths_px, routes[] with store_ids, legs (leg_px, load_cum),
+                  truck_demand, tour_distance_px, operating_time_h, units block
 ```
 
 Python consumes these for analysis/plotting/geodata; it must not silently repair malformed results —

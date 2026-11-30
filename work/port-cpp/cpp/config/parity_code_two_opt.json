@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "name": "parity_code_two_opt",
+  "comment": "The inactive stage-1 branch of the archived driver (xMain_tests_711.m lines 167-217, guarded by `if p.two_opt_search == 1`, while line 28 sets p.two_opt_search = 0). Recorded because it is the only 2-opt configuration the archive contains: population 10, crossover 0.8, ticket 0.6, swap 0.008, inversion 0.05 with inversion mutation disabled, 2-opt every generation with 5 nearest neighbours.",
+  "instance": "711",
+  "seed": 20261130,
+  "backend": "sequential",
+  "threads": 0,
+  "history_stride": 100,
+  "split": {
+    "mode": "capacity_only",
+    "capacity": 500,
+    "return_to_depot": true
+  },
+  "limits": {
+    "enforce_distance": false,
+    "enforce_time": false,
+    "max_route_length_px": 9400,
+    "max_operating_hours": 8
+  },
+  "time_model": {
+    "k1_hours_per_px": 0.001,
+    "k2_hours_per_stop": 0.01
+  },
+  "stages": {
+    "tsp": {
+      "population_size": 10,
+      "generations": 1000,
+      "crossover_rate": 0.8,
+      "swap_mutation_rate": 0.008,
+      "inversion_mutation_rate": 0.05,
+      "ticket_rate": 0.6,
+      "enable_swap_mutation": true,
+      "enable_inversion_mutation": false,
+      "enable_two_opt": true,
+      "two_opt_period": 1,
+      "neighbours_to_check": 5,
+      "adaptive_mutation": false,
+      "init_mode": "NearestNeighbour"
+    },
+    "vrp": {
+      "population_size": 20,
+      "generations": 100000,
+      "crossover_rate": 0.6,
+      "swap_mutation_rate": 0.001,
+      "inversion_mutation_rate": 0.08,
+      "ticket_rate": 0.1,
+      "enable_swap_mutation": true,
+      "enable_inversion_mutation": true,
+      "enable_two_opt": false,
+      "adaptive_mutation": false,
+      "init_mode": "Seeded"
+    },
+    "trips": {
+      "population_size": 20,
+      "generations": 1000,
+      "crossover_rate": 0.5,
+      "swap_mutation_rate": 0.0005,
+      "inversion_mutation_rate": 0.07,
+      "ticket_rate": 0.2,
+      "enable_swap_mutation": true,
+      "enable_inversion_mutation": true,
+      "enable_two_opt": false,
+      "adaptive_mutation": false,
+      "period_alt": 100,
+      "init_mode": "RandomPermutation"
+    }
+  }
+}

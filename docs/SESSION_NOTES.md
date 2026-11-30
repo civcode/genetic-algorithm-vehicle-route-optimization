@@ -328,3 +328,69 @@ table, trip membership, infeasibility).
 6. **Portability quirk.** `extractVRP_Solution.m` writes `trip{tours+1}` after allocating `trip{1..n}`,
    relying on MATLAB implicit cell growth; Octave raises "out of bound" when tours + 1 > n. Golden rows
    from such instances carry `extraction_check = skipped: ...` (2 rows) or `skipped: infeasible` (11 rows).
+
+## GA behaviour confirmed during the C++ port (M5)
+
+Evidence: `legacy/matlab/final_711_vrp/ga_solver_V5.m`, `ga_solver_vrp_V2.m`, `two_opt_search.m` and
+`xMain_tests_711.m`, cross-checked by the Catch2 suite in `work/port-cpp/cpp/tests/`
+(`test_genetic_operators.cpp`, `test_genetic_engine.cpp`, `test_two_opt.cpp`, `test_config.cpp`,
+`test_pipeline_run.cpp`).
+
+1. **Elitism is the load-bearing part of the archived GA.** Each generation ends with
+   `idxWorst = find(objVal == max(objVal)); p.chrom(idxWorst(1)) = bufChrom;` where `bufChrom` is the
+   fittest chromosome of the previous generation. Without that step a port of the same operators decays:
+   with nearest-neighbour seeds at 39.9 kpx, the population mean climbed to 109 kpx by generation 101.
+   With `bufChrom` re-inserted, the same configuration converges 39.9 → 37.6 kpx and
+   `min(objVal)` is non-increasing, which `test_genetic_engine.cpp` now asserts.
+2. **Selection is roulette on the inverse cost fraction.** `prob = objVal/sum(objVal)`, then inverted and
+   normalized; parent *slots* come from `find(rand(population,1) <= crossoverRate)` (binomial count, not
+   a fixed count) and each slot index is then replaced by a roulette index, so children replace
+   roulette-selected individuals.
+3. **Crossover is a two-cut segment exchange, symmetric in the pair.** Child 1 takes parent 2's genes
+   between the cut points and refills the rest from parent 1 in the order `pos2+1..n`, then `1..pos2`;
+   child 2 is the mirror. The resulting *pair* is the same set either way round, which is why the port's
+   child order is not observable in tour quality (verified over 2·10⁴ random crossovers).
+4. **Chromosome genes are store ids, not positions.** The archived code keeps `p.chrom(i).data` as
+   indices into `storeToVisitIndexList` and maps them at evaluation time. Because stage 3 optimises a
+   single trip (a non-contiguous store subset), the port stores store ids directly; a permutation helper
+   that returns positions instead produced the depot as a store and dropped the last store.
+5. **2-opt in the archive is a bounded swap, not a full 2-opt.** For each consecutive tour edge
+   `(t1,t2)` it examines only the `neighboursToCheck` nearest cities of `tour(t2)` that are *closer* than
+   the edge itself, and applies the first improving rearrangement
+   `buf(t1:t2) = [tour(t1), tour(t4)]`, `buf(t4:t3) = [tour(t2), tour(t3)]` with `t3 = t4 + 1`, i.e. a
+   swap of `tour(t2)` and `tour(t4)`. A pass that finds nothing triggers exactly one reversed-direction
+   pass, then the search stops. Candidates not on the tour (the depot) are skipped.
+6. **Nearest-neighbour initialisation deviates deliberately.** `populationInitMode = 'NearestNeighbour'`
+   (line 122) walks all `noOfCities` nodes including the depot. The port walks only the stage's store
+   subset because port tours bracket the depot implicitly; the neighbour lists still come from the full
+   matrix, so the depot and out-of-subset stores are filtered by node id.
+7. **Stage 2 is seeded from stage 1.** `ga_solver_vrp_V2.m` takes chromosome 1 = the TSP optimum and
+   chromosomes 2..populationSize = `optimalPath.finalChrom` (the TSP stage's final population), falling
+   back to random permutations only when the previous population is shorter. The port reproduces exactly
+   that seeding.
+8. **Archived per-stage settings** (extracted automatically into `reference/config_legacy.json`
+   `from_archived_code.stage_settings`, with source line numbers):
+
+   | Stage | population | generations | crossover | ticket | swap | inversion | init mode | 2-opt |
+   |---|---|---|---|---|---|---|---|---|
+   | 1 TSP (active, lines 139–166) | 20 | 1000 | 0.5 | 0.2 | 0.0005 | 0.07 | NearestNeighbour | off |
+   | 1 TSP (inactive 2-opt branch, lines 167–217) | 10 | 1000 | 0.8 | 0.6 | 0.008 | 0.05 | NearestNeighbour | on, period 1, 5 neighbours, inversion off |
+   | 2 VRP (lines 218–249) | 20 | 100000 | 0.6 | 0.1 | 0.001 | 0.08 | NearestNeighbour → TSP-seeded | off |
+   | 3 Trip optimization (lines 298–…) | inherited 20 | 1000 | 0.5 | 0.2 | 0.0005 | 0.07 | RandomPermutation | off |
+
+   `p.two_opt_search = 0` (line 28) selects the no-2-opt branch, so `parity_code.json` follows the active
+   column and `parity_code_two_opt.json` records the inactive one. Stage 3 never re-assigns
+   `p.population`, so it inherits 20. The adaptive mutation/ticket schedule (`periodAlt`,
+   `mutationDelta`, `ticketRateHigh`) exists in the code but is commented out in the archived solver, so
+   `adaptive_mutation` defaults to off in every configuration and is only exercised by a unit test.
+9. **Measured quality of the sequential port.** With the archived configuration
+   (`config/parity_code.json`, seed 20261130, 180 s, 1 637 397 evaluations): TSP 35 982 px, 7 trips,
+   total 46 378 px, trip lengths 5728 / 8572 / 6900 / 8525 / 4611 / 6773 / 5269 px. Against the published
+   31 592 px TSP tour and 92.98 km ≈ 43.7 kpx VRP total (470 px/km) the port is 14 % and 6 % above,
+   respectively, with the truck count and demand partition already correct. Closing that gap is gate V7
+   work in milestone M7, not a correctness gap in the pipeline.
+10. **SHA-256 for the provenance record is verified.** `vrp_io` ships a dependency-free implementation;
+    its round constants follow FIPS 180-4 §4.2.2 and were corrected against OpenSSL's
+    `crypto/sha/sha256.c` (`0x81c2c92e`, `0x682e6ff3`, `0x748f82ee`), and σ1 uses `SHR(10)`. The suite
+    checks the FIPS test vectors and the digest of a frozen data file against the digest recorded in
+    `reference/checksums.txt`.

@@ -65,4 +65,14 @@ std::filesystem::path resolve_reference_dir(const std::string& from_option);
 // instance.csv + capacity from instance_meta.json, in one call (the contract is a pair).
 Instance load_instance_dir(const std::filesystem::path& data_dir);
 
+// Resolves a named instance ("711" or a benchmark name) against the data contract directory and loads
+// it, returning the files it came from so run.json can hash exactly those inputs.
+struct LoadedInstance {
+  Instance instance;
+  std::string name;
+  std::vector<std::filesystem::path> data_files;
+};
+
+LoadedInstance load_instance_by_name(const std::string& name);
+
 }  // namespace vrp::io

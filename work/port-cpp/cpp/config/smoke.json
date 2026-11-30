@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "name": "smoke",
+  "comment": "Short run used by the CI smoke test and the end-to-end Catch2 test; not a parity configuration.",
+  "instance": "711",
+  "seed": 20261130,
+  "backend": "sequential",
+  "threads": 0,
+  "history_stride": 5,
+  "split": {
+    "mode": "capacity_only",
+    "capacity": 500,
+    "return_to_depot": true
+  },
+  "limits": {
+    "enforce_distance": false,
+    "enforce_time": false,
+    "max_route_length_px": 9400,
+    "max_operating_hours": 8
+  },
+  "time_model": {
+    "k1_hours_per_px": 0.001,
+    "k2_hours_per_stop": 0.01
+  },
+  "stages": {
+    "tsp": {
+      "population_size": 12,
+      "generations": 60,
+      "crossover_rate": 0.5,
+      "swap_mutation_rate": 0.0005,
+      "inversion_mutation_rate": 0.07,
+      "ticket_rate": 0.2,
+      "enable_swap_mutation": true,
+      "enable_inversion_mutation": true,
+      "enable_two_opt": false,
+      "two_opt_period": 1,
+      "neighbours_to_check": 5,
+      "adaptive_mutation": false,
+      "init_mode": "NearestNeighbour"
+    },
+    "vrp": {
+      "population_size": 12,
+      "generations": 60,
+      "crossover_rate": 0.6,
+      "swap_mutation_rate": 0.001,
+      "inversion_mutation_rate": 0.08,
+      "ticket_rate": 0.1,
+      "enable_swap_mutation": true,
+      "enable_inversion_mutation": true,
+      "enable_two_opt": false,
+      "adaptive_mutation": false,
+      "init_mode": "Seeded"
+    },
+    "trips": {
+      "population_size": 12,
+      "generations": 30,
+      "crossover_rate": 0.5,
+      "swap_mutation_rate": 0.0005,
+      "inversion_mutation_rate": 0.07,
+      "ticket_rate": 0.2,
+      "enable_swap_mutation": true,
+      "enable_inversion_mutation": true,
+      "enable_two_opt": false,
+      "adaptive_mutation": false,
+      "period_alt": 100,
+      "init_mode": "RandomPermutation"
+    }
+  }
+}

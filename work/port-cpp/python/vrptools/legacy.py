@@ -174,20 +174,113 @@ def load_benchmarks(names: Iterable[str] | None = None) -> list[dict]:
     return out
 
 
+# (anchor text, 1-based occurrence) -> stage name. "% Tune Algorithm Parameters" appears twice in the
+# driver: the first one introduces the stage-1 alternatives, the second one precedes the VRP stage.
+STAGE_ANCHORS = [
+    ("tsp", "% Parameter settings without 2-opt search", 1),
+    ("tsp_two_opt_alternative", "% Parameter settings 2-opt search", 1),
+    ("vrp", "% Tune Algorithm Parameters", 2),
+    ("optimization", "% Extract VRP solution", 1),
+]
+
+
 def extract_matlab_config(script: Path) -> dict:
-    """Pull numeric GA/VRP settings out of the archived driver script (documentation aid)."""
+    """Pull the GA/VRP settings out of the archived driver script (documentation aid).
+
+    The driver configures the three stages in sequence, so the stage boundaries are the script's own
+    section comments. Assignments are read from the code that was actually active: `p.two_opt_search = 0`
+    at the top of the script selects the "without 2-opt search" branch for stage 1, which makes the
+    "2-opt search" branch an inactive alternative that is recorded separately.
+    """
     import re
 
     text = script.read_text(errors="ignore")
-    pattern = re.compile(
+    lines = text.splitlines()
+
+    numeric = re.compile(
         r"^\s*(noOfGenerations\w*|populationSize|crossoverRate|mutationRateInit|mutationDelta|"
-        r"periodAlt|ticketRateInit|ticketRateHigh|mutationProb\w*|noOfTrucks|W|D|T|k1|k2)\s*=\s*([0-9.eE+-]+)\s*;",
+        r"periodAlt|periodTicket|ticketRateInit|ticketRateHigh|mutationProb\w*|noOfTrucks|W|D|T|k1|k2)"
+        r"\s*=\s*([0-9.eE+-]+)\s*;",
         re.M,
     )
     settings: dict[str, list[str]] = {}
-    for key, value in pattern.findall(text):
+    for key, value in numeric.findall(text):
         settings.setdefault(key, []).append(value)
-    return {"source": str(script), "settings": settings}
+
+    # Stage 3 reconfigures a copy of the parameter struct (`pL.`), stages 1 and 2 use `p.`.
+    stage_field = re.compile(
+        r"^\s*p[L]?\.(population|generations|crossoverRate|ticketRateInit|mutationProbSwapInit|"
+        r"mutationProbInversion|mutationSwap|mutationInversion|neighboursToCheck|period_two_opt|"
+        r"two_opt_search|periodAlt|periodTicket|ticketRateHigh|mutationRateInit|mutationDelta)\s*"
+        r"=\s*([0-9.eE+-]+)\s*;"
+    )
+    init_mode = re.compile(r"^\s*p[L]?\.populationInitMode\s*=\s*'([^']+)'\s*;")
+
+    bounds: list[tuple[str, int]] = []
+    for name, anchor, occurrence in STAGE_ANCHORS:
+        seen = 0
+        for index, line in enumerate(lines):
+            if line.strip() == anchor:
+                seen += 1
+                if seen == occurrence:
+                    bounds.append((name, index))
+                    break
+    bounds.sort(key=lambda item: item[1])
+
+    init_mode_at = re.compile(r"^\s*p[L]?\.populationInitMode\s*=\s*'([^']+)'\s*;")
+    init_history = []
+    for index, line in enumerate(lines):
+        match = init_mode_at.match(line)
+        if match:
+            init_history.append((index + 1, match.group(1)))
+
+    stages: dict[str, dict] = {}
+    for position, (name, start) in enumerate(bounds):
+        end = bounds[position + 1][1] if position + 1 < len(bounds) else len(lines)
+        assignments: dict[str, dict] = {}
+        for index in range(start, end):
+            match = stage_field.match(lines[index])
+            if match:
+                assignments.setdefault(match.group(1), []).append(
+                    {"value": float(match.group(2)), "line": index + 1}
+                )
+                continue
+            match = init_mode.match(lines[index])
+            if match:
+                assignments.setdefault("populationInitMode", []).append(
+                    {"value": match.group(1), "line": index + 1}
+                )
+        effective_init = None
+        for line_no, mode in init_history:
+            if line_no <= start + 1:
+                effective_init = {"value": mode, "line": line_no}
+        stages[name] = {
+            "lines": [start + 1, end],
+            "assignments": assignments,
+            "init_mode_effective": effective_init,
+        }
+
+    two_opt_enabled = "0"
+    for line in lines[:60]:
+        if "p.two_opt_search = 1" in line and not line.strip().startswith("%"):
+            two_opt_enabled = "1"
+            break
+
+    return {
+        "source": str(script),
+        "settings": settings,
+        "stage_generation_budgets": {
+            "tsp": settings.get("noOfGenerationsTSP", []),
+            "vrp": settings.get("noOfGenerationsVRP", []),
+            "optimization": settings.get("noOfGenerationsOPT", []),
+        },
+        "stage_settings": stages,
+        "active_stage1_branch": "tsp" if two_opt_enabled == "0" else "tsp_two_opt_alternative",
+        "note": (
+            "the archived driver selects the no-2-opt branch (p.two_opt_search = 0), so "
+            "tsp_two_opt_alternative is recorded but not active"
+        ),
+    }
 
 
 def map_meta() -> dict:

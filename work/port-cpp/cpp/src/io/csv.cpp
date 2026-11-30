@@ -405,4 +405,32 @@ std::filesystem::path resolve_data_dir(const std::string& from_option) {
   return "data";
 }
 
+LoadedInstance load_instance_by_name(const std::string& name) {
+  LoadedInstance loaded;
+  loaded.name = name;
+  const std::filesystem::path data = resolve_data_dir("");
+  if (name == "711") {
+    const std::filesystem::path instance_file = data / "instance.csv";
+    const std::filesystem::path matrix_file = data / "distance_matrix.csv";
+    const std::filesystem::path meta_file = data / "instance_meta.json";
+    loaded.instance = load_instance_csv(instance_file);
+    // Capacity lives in the metadata side-car (M1 contract), not in instance.csv.
+    loaded.instance.capacity = read_json_int(meta_file, "capacity", 0);
+    loaded.data_files = {instance_file, matrix_file, meta_file, data / "store_to_node.csv",
+                         data / "road_nodes.csv", data / "road_edges.csv"};
+    return loaded;
+  }
+  const std::filesystem::path benchmarks = data / "benchmarks";
+  const std::filesystem::path instance_file = benchmarks / (name + ".instance.csv");
+  const std::filesystem::path matrix_file = benchmarks / (name + ".matrix.csv");
+  if (!std::filesystem::exists(instance_file)) {
+    throw std::runtime_error("unknown instance '" + name + "': no " + instance_file.string());
+  }
+  const std::filesystem::path meta_file = benchmarks / (name + ".meta.json");
+  loaded.instance = load_instance_csv(instance_file);
+  loaded.instance.capacity = read_json_int(meta_file, "capacity", 0);
+  loaded.data_files = {instance_file, matrix_file, meta_file};
+  return loaded;
+}
+
 }  // namespace vrp::io
