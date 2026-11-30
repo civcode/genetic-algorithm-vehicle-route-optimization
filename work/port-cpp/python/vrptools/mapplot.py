@@ -1,0 +1,213 @@
+"""Draw a run's routes on the legacy 7-Eleven map, one colour per truck.
+
+Routes are drawn along the road skeleton rather than as straight lines between stores: every leg is
+expanded into the shortest path over `road_nodes.csv` / `road_edges.csv`, with the edge weights
+recomputed from the node coordinates so the drawn geometry matches the C++ graph (docs/SESSION_NOTES.md:
+full-precision weights are required for exact parity).
+"""
+from __future__ import annotations
+
+import csv
+import math
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import dijkstra
+
+from .legacy import map_image_path
+from .paths import DATA_DIR, MAP_HEIGHT, MAP_WIDTH
+from .results import RunResult
+
+TRIP_COLORS = [
+    (228, 26, 28), (55, 126, 184), (77, 175, 74), (152, 78, 152),
+    (255, 127, 0), (166, 86, 40), (224, 138, 174), (44, 160, 44),
+    (112, 112, 112), (31, 119, 180), (255, 187, 120), (188, 189, 34),
+]
+
+
+def load_nodes() -> np.ndarray:
+    """Node coordinates indexed directly by skeleton node id.
+
+    The skeleton ids are 1-based (id 0 is unused), so the array is sized max(id)+1 and unused ids hold
+    NaN. Indexing directly keeps the same convention as the C++ RoadGraph.
+    """
+    entries: list[tuple[int, float, float]] = []
+    with (DATA_DIR / "road_nodes.csv").open(newline="") as handle:
+        for record in csv.DictReader(handle):
+            entries.append((int(record["node_id"]), float(record["row_px"]), float(record["col_px"])))
+    if not entries:
+        raise ValueError("road_nodes.csv is empty")
+    highest = max(node_id for node_id, _, _ in entries)
+    coords = np.full((highest + 1, 2), np.nan, dtype=np.float64)
+    for node_id, row_px, col_px in entries:
+        coords[node_id] = (row_px, col_px)
+    return coords
+
+
+def load_road_graph(coords: np.ndarray) -> csr_matrix:
+    """CSR skeleton graph with weights recomputed as hypot(dRow, dCol), matching vrp_core."""
+    node_count = coords.shape[0]
+    rows: list[int] = []
+    cols: list[int] = []
+    data: list[float] = []
+    with (DATA_DIR / "road_edges.csv").open(newline="") as handle:
+        for record in csv.DictReader(handle):
+            u = int(record["u"])
+            v = int(record["v"])
+            if not (0 <= u < node_count and 0 <= v < node_count):
+                raise ValueError(f"road edge {u}-{v} references a node outside road_nodes.csv")
+            if np.isnan(coords[u, 0]) or np.isnan(coords[v, 0]):
+                raise ValueError(f"road edge {u}-{v} references a node missing from road_nodes.csv")
+            weight = math.hypot(coords[u, 0] - coords[v, 0], coords[u, 1] - coords[v, 1])
+            rows += [u, v]
+            cols += [v, u]
+            data += [weight, weight]
+    return csr_matrix((data, (rows, cols)), shape=(node_count, node_count))
+
+
+def load_store_to_skeleton() -> dict[int, int]:
+    mapping: dict[int, int] = {}
+    with (DATA_DIR / "store_to_node.csv").open(newline="") as handle:
+        for record in csv.DictReader(handle):
+            mapping[int(record["store_id"])] = int(record["skeleton_node_id"])
+    return mapping
+
+
+def load_store_positions() -> dict[int, tuple[int, int]]:
+    positions: dict[int, tuple[int, int]] = {}
+    with (DATA_DIR / "instance.csv").open(newline="") as handle:
+        for record in csv.DictReader(handle):
+            positions[int(record["id"])] = (int(float(record["row_px"])), int(float(record["col_px"])))
+    return positions
+
+
+def expand_legs(graph: csr_matrix, mapping: dict[int, int], legs: list[tuple[int, int]]) -> dict[tuple[int, int], list[int]]:
+    """Shortest-path node chain for every (from_store, to_store) pair: one Dijkstra per source store."""
+    needed: dict[int, list[tuple[int, int]]] = {}
+    for store_from, store_to in legs:
+        needed.setdefault(store_from, []).append((store_from, store_to))
+
+    paths: dict[tuple[int, int], list[int]] = {}
+    for store_from, pairs in needed.items():
+        source = mapping[store_from]
+        _, predecessors = dijkstra(graph, directed=False, indices=source, return_predecessors=True)
+        for pair_from, pair_to in pairs:
+            target = mapping[pair_to]
+            if predecessors[target] < 0:
+                paths[(pair_from, pair_to)] = []          # unreachable in the skeleton
+                continue
+            chain = [target]
+            node = predecessors[target]
+            while node >= 0 and node != source:
+                chain.append(node)
+                node = predecessors[node]
+            chain.append(source)
+            chain.reverse()
+            paths[(pair_from, pair_to)] = chain
+    return paths
+
+
+def _font(size: int) -> ImageFont.ImageFont:
+    for candidate in (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
+    ):
+        if Path(candidate).is_file():
+            try:
+                return ImageFont.truetype(candidate, size)
+            except OSError:
+                continue
+    return ImageFont.load_default()
+
+
+def plot_routes(
+    run: RunResult,
+    *,
+    per_trip: bool = False,
+    crop_radius: int | None = None,
+    show_store_numbers: bool = True,
+) -> list[Path]:
+    """Render the full route overlay and optionally one figure per trip; returns the written paths."""
+    coords = load_nodes()
+    graph = load_road_graph(coords)
+    mapping = load_store_to_skeleton()
+    positions = load_store_positions()
+
+    base = Image.open(map_image_path()).convert("RGB")
+    if base.size != (MAP_WIDTH, MAP_HEIGHT):
+        raise ValueError(f"map image is {base.size}, expected {(MAP_WIDTH, MAP_HEIGHT)}")
+
+    legs: list[tuple[int, int]] = []
+    for route in run.routes:
+        chain = [0] + route.store_ids + [0]
+        legs += list(zip(chain, chain[1:]))
+    paths = expand_legs(graph, mapping, legs)
+
+    written = [_draw(run, base, coords, positions, paths, None, crop_radius, show_store_numbers)]
+    if per_trip:
+        for index, route in enumerate(run.routes):
+            written.append(
+                _draw(run, base, coords, positions, paths, {index}, crop_radius, show_store_numbers,
+                      suffix=f"_trip{route.route_id}")
+            )
+    return written
+
+
+def _draw(
+    run: RunResult,
+    base: Image.Image,
+    coords: np.ndarray,
+    positions: dict[int, tuple[int, int]],
+    paths: dict[tuple[int, int], list[int]],
+    route_indices: set[int] | None,
+    crop_radius: int | None,
+    show_store_numbers: bool,
+    suffix: str = "",
+) -> Path:
+    overlay = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    selected = [index for index, route in enumerate(run.routes)
+                if route_indices is None or index in route_indices]
+
+    for index in selected:
+        route = run.routes[index]
+        color = TRIP_COLORS[route.route_id % len(TRIP_COLORS)]
+        chain = [0] + route.store_ids + [0]
+        for store_from, store_to in zip(chain, chain[1:]):
+            points = [positions[store_from]]
+            points += [(int(coords[node, 0]), int(coords[node, 1])) for node in paths.get((store_from, store_to), [])]
+            points.append(positions[store_to])
+            if len(points) >= 2:
+                draw.line(points, fill=color + (200,), width=3, joint="curve")
+
+    for index in selected:
+        route = run.routes[index]
+        color = TRIP_COLORS[route.route_id % len(TRIP_COLORS)]
+        for store in route.store_ids:
+            row, col = positions[store]
+            draw.ellipse((col - 4, row - 4, col + 4, row + 4), fill=color + (255,), outline=(255, 255, 255, 255))
+            if show_store_numbers:
+                draw.text((col + 5, row - 6), str(store), fill=(15, 15, 15, 255), font=_font(11))
+
+    depot_row, depot_col = positions[0]
+    draw.ellipse((depot_col - 10, depot_row - 10, depot_col + 10, depot_row + 10),
+                 fill=(255, 215, 0, 255), outline=(0, 0, 0, 255), width=3)
+    draw.text((depot_col + 12, depot_row - 14), "DEPOT", fill=(0, 0, 0, 255), font=_font(16))
+
+    merged = Image.alpha_composite(base.convert("RGBA"), overlay)
+    if crop_radius:
+        merged = merged.crop((
+            max(0, depot_col - crop_radius),
+            max(0, depot_row - crop_radius),
+            min(base.width, depot_col + crop_radius),
+            min(base.height, depot_row + crop_radius),
+        ))
+
+    figure_dir = run.figure_dir()
+    figure_dir.mkdir(parents=True, exist_ok=True)
+    name = f"routes_crop{suffix}" if crop_radius else f"routes{suffix}"
+    path = figure_dir / f"{name}.png"
+    merged.convert("RGB").save(path)
+    return path

@@ -51,6 +51,17 @@ work/port-cpp/scripts/docker.sh run --rm cpp-dev \
 `--config`, `--instance`, `--seed`, `--generations`, `--backend`, `--threads`, `--out`, `--init`,
 `--two-opt`, `--verbose`, `--no-write`.
 
+Python toolchain (`vrptools`, in the project venv from `work/port-cpp/python`):
+
+```bash
+.venv/bin/python -m vrptools run --config parity_code.json --seed 20090614   # drives vrp-cli in Docker
+.venv/bin/python -m vrptools sweep --config smoke.json --seeds 10            # gate V6 seed sweep
+.venv/bin/python -m vrptools compare <run>   # gates V5/V7 against reference/published_results.json
+.venv/bin/python -m vrptools plot <run>      # convergence + per-trip charts
+.venv/bin/python -m vrptools map <run>       # route overlay on the 2009 map, one colour per truck
+.venv/bin/python -m vrptools report <run>    # Markdown summary next to run.json
+```
+
 Run configurations live in `work/port-cpp/cpp/config/`:
 
 | Configuration | Meaning |

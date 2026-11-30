@@ -1,0 +1,146 @@
+"""Drive `vrp-cli` inside the cpp-dev container and collect run directories (T6.1).
+
+The container mounts work/port-cpp at /work, so a run written to /work/results/<name> lands in
+work/port-cpp/results/<name> on the host and is immediately usable by compare/plot/map/report.
+"""
+from __future__ import annotations
+
+import json
+import statistics
+import subprocess
+from pathlib import Path
+
+from .paths import PROJECT_ROOT, RESULTS_DIR
+
+DOCKER_SCRIPT = PROJECT_ROOT / "scripts" / "docker.sh"
+CLI_BUILD_DIR = "/work/build-ci"
+
+
+def _command(config: str, seed: int, out_name: str, *, instance: str | None,
+             generations: int | None, backend: str | None, threads: int | None,
+             build: bool) -> str:
+    parts = [f"cd /work/cpp &&"]
+    if build:
+        parts.append(
+            f"cmake -B {CLI_BUILD_DIR} -S /work/cpp -G Ninja -DCMAKE_BUILD_TYPE=Release >/dev/null && "
+            f"cmake --build {CLI_BUILD_DIR} >/dev/null &&"
+        )
+    parts.append(f"{CLI_BUILD_DIR}/app/vrp-cli run --config config/{config}")
+    parts.append(f"--seed {seed} --out /work/results/{out_name}")
+    if instance:
+        parts.append(f"--instance {instance}")
+    if generations is not None:
+        parts.append(f"--generations {generations}")
+    if backend:
+        parts.append(f"--backend {backend}")
+    if threads:
+        parts.append(f"--threads {threads}")
+    return " ".join(parts)
+
+
+def _docker(*args: str, timeout: int) -> subprocess.CompletedProcess:
+    if not DOCKER_SCRIPT.is_file():
+        raise FileNotFoundError(f"{DOCKER_SCRIPT} is missing")
+    return subprocess.run([str(DOCKER_SCRIPT), *args], capture_output=True, text=True, timeout=timeout)
+
+
+def run_once(
+    *,
+    config: str,
+    seed: int,
+    instance: str | None = None,
+    generations: int | None = None,
+    backend: str | None = None,
+    threads: int | None = None,
+    out_name: str | None = None,
+    build: bool = True,
+    timeout: int = 3600,
+) -> Path:
+    name = out_name or f"{config}-{seed}"
+    process = _docker(
+        "run", "--rm", "cpp-dev", "bash", "-o", "pipefail", "-c",
+        _command(config, seed, name, instance=instance, generations=generations,
+                 backend=backend, threads=threads, build=build),
+        timeout=timeout,
+    )
+    directory = RESULTS_DIR / name
+    if not (directory / "run.json").is_file():
+        raise RuntimeError(
+            f"vrp-cli produced no run.json in {directory}\n"
+            f"stdout:\n{process.stdout[-2000:]}\nstderr:\n{process.stderr[-2000:]}"
+        )
+    return directory
+
+
+def summarise(records: list[dict]) -> dict:
+    """Distribution statistics over a seed sweep: the input to gate V6."""
+    if not records:
+        raise ValueError("no runs to summarise")
+    totals = [float(record["total_px"]) for record in records]
+    trips = [int(record["trips"]) for record in records]
+    return {
+        "count": len(totals),
+        "total_px_min": min(totals),
+        "total_px_max": max(totals),
+        "total_px_mean": statistics.fmean(totals),
+        "total_px_median": statistics.median(totals),
+        "total_px_stdev": statistics.pstdev(totals) if len(totals) > 1 else 0.0,
+        "trips_min": min(trips),
+        "trips_max": max(trips),
+        "trips_mode": statistics.mode(trips),
+        "evaluations_total": sum(int(record["evaluations"]) for record in records),
+        "wall_ms_total": sum(float(record["wall_ms"]) for record in records),
+        "runs_with_limit_violations": sum(1 for record in records if record.get("limit_violations")),
+    }
+
+
+def sweep(
+    *,
+    config: str,
+    seeds: list[int],
+    instance: str | None = None,
+    generations: int | None = None,
+    backend: str | None = None,
+    threads: int | None = None,
+    build_first: bool = True,
+    timeout: int = 3600,
+) -> dict:
+    """Run the same configuration over a seed list and write a statistics summary (gate V6 input)."""
+    from .results import load_run
+
+    runs: list[Path] = []
+    for index, seed in enumerate(seeds):
+        directory = run_once(
+            config=config, seed=seed, instance=instance, generations=generations, backend=backend,
+            threads=threads, build=build_first and index == 0, timeout=timeout,
+        )
+        runs.append(directory)
+
+    records = []
+    for directory in runs:
+        run = load_run(directory)
+        records.append({
+            "run": run.name,
+            "seed": run.seed,
+            "instance": run.instance,
+            "tsp_px": run.tsp_px,
+            "total_px": run.total_px,
+            "trips": run.trips,
+            "trip_lengths_px": run.trip_lengths_px,
+            "evaluations": run.evaluations,
+            "wall_ms": run.wall_ms,
+            "limit_violations": run.limit_violations,
+        })
+
+    summary = {
+        "schema_version": 1,
+        "config": config,
+        "instance": instance or "711",
+        "seeds": seeds,
+        "runs": records,
+        "statistics": summarise(records),
+    }
+    summary_dir = RESULTS_DIR / f"{config}-sweep"
+    summary_dir.mkdir(parents=True, exist_ok=True)
+    (summary_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    return summary

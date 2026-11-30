@@ -394,3 +394,17 @@ Evidence: `legacy/matlab/final_711_vrp/ga_solver_V5.m`, `ga_solver_vrp_V2.m`, `t
     `crypto/sha/sha256.c` (`0x81c2c92e`, `0x682e6ff3`, `0x748f82ee`), and σ1 uses `SHR(10)`. The suite
     checks the FIPS test vectors and the digest of a frozen data file against the digest recorded in
     `reference/checksums.txt`.
+
+## Toolchain outputs confirmed during M6
+
+1. **Route overlays must follow the skeleton.** Drawing straight lines between stores misrepresents the
+   legacy visuals, so `vrptools map` expands each leg into a shortest path over `road_nodes.csv` /
+   `road_edges.csv` with weights recomputed as `hypot(dRow, dCol)`. Cross-check in
+   `python/tests/test_toolchain.py`: the summed chain length equals the frozen `distance_matrix.csv`
+   entry within the stored 1 px rounding.
+2. **Skeleton node ids are 1-based and id 0 is unused** (`road_nodes.csv` starts at id 1, the depot maps
+   to id 2437), so node tables must be indexed by id, not by row order — the same convention the C++
+   `RoadGraph` uses.
+3. **Costs in `run.json` are exact integers** because the authoritative cost contract is the frozen
+   legacy matrix, which is stored integer-rounded. Graph-rebuilt distances stay fractional and are used
+   only by the parity checks, which is why `verify-graph` compares with a 0.5 px tolerance.

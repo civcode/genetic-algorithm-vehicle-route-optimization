@@ -1,0 +1,145 @@
+"""Tests for the M6 Python toolchain: artifact reading, comparison, figures, reports."""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+import pytest
+
+from vrptools.compare import ELEVEN_TOTAL_BAND_PX, compare_run, published
+from vrptools.mapplot import expand_legs, load_nodes, load_road_graph, load_store_positions, load_store_to_skeleton
+from vrptools.paths import DATA_DIR, PX_PER_KM, RESULTS_DIR
+from vrptools.plots import plot_all
+from vrptools.report import render_report
+from vrptools.results import find_run, iter_runs, load_run, px_to_km
+from vrptools.runner import summarise
+
+REFERENCE_RUN = RESULTS_DIR / "reference-parity_code-20090614"
+
+
+@pytest.fixture(scope="module")
+def run():
+    if not (REFERENCE_RUN / "run.json").is_file():
+        pytest.skip("reference run bundle missing; run `vrptools run` first")
+    return load_run(REFERENCE_RUN)
+
+
+def test_reference_run_bundle_is_readable(run):
+    assert run.instance == "711"
+    assert run.trips == 7
+    assert len(run.stages) == 3
+    assert [stage.name for stage in run.stages] == ["tsp", "vrp", "trips"]
+    assert run.stages[1].generations == 100000
+    assert len(run.stages[1].history) > 100
+    assert run.backend == "sequential"
+    assert run.evaluations > 1_000_000
+    # solution.csv carries one row per leg and the depot brackets every route.
+    rows = run.csv_rows()
+    assert len(rows) == sum(len(route.store_ids) + 1 for route in run.routes)
+    assert all(float(row["truck_demand"]) <= 500.0 for row in rows)
+    assert rows[0]["from_id"] == "0"
+
+
+def test_run_costs_are_consistent_across_artifacts(run):
+    assert run.total_px == pytest.approx(sum(route.tour_distance_px for route in run.routes), abs=1e-6)
+    assert run.trip_lengths_px == [route.tour_distance_px for route in run.routes]
+    # Every store served exactly once, demand conserved.
+    served = [store for route in run.routes for store in route.store_ids]
+    assert sorted(served) == list(range(1, 189))
+    assert sum(route.truck_demand for route in run.routes) == pytest.approx(3200.0)
+    assert px_to_km(run.total_px) * PX_PER_KM == pytest.approx(run.total_px)
+
+
+def test_compare_against_published_numbers(run):
+    reference = published()["eleven_results"]
+    report = compare_run(run, write=False)
+    eleven = report["eleven"]
+    assert eleven["tsp"]["published_px"] == 31592
+    assert eleven["tsp"]["delta_px"] == pytest.approx(run.tsp_px - 31592.0)
+    assert eleven["vrp"]["published_total_km"] == 92.98
+    assert eleven["vrp"]["ours_total_px"] == pytest.approx(run.total_px)
+    assert eleven["vrp"]["published_total_px"] == pytest.approx(92.98 * PX_PER_KM)
+    assert eleven["vrp"]["ours_trips"] == 7
+    assert eleven["vrp"]["trip_count_match"]
+    assert len(eleven["vrp"]["ours_trip_km_sorted"]) == 7
+    assert eleven["vrp"]["sorted_trip_abs_diff_km"] >= 0.0
+    assert eleven["vrp"]["band_status"] in {"inside", "outside"}
+    if eleven["vrp"]["band_status"] == "inside":
+        assert ELEVEN_TOTAL_BAND_PX[0] <= run.total_px <= ELEVEN_TOTAL_BAND_PX[1]
+
+
+def test_benchmark_comparison_is_only_for_benchmark_instances(run):
+    report = compare_run(run, write=False)
+    assert "benchmarks" not in report          # the 711 run has no AUGER entry
+    assert report["calibration_px_per_km"] == pytest.approx(PX_PER_KM)
+
+
+def test_figures_are_written(run, tmp_path, monkeypatch):
+    monkeypatch.setattr(run, "directory", tmp_path)
+    paths = plot_all(run)
+    assert {path.name for path in paths} == {"convergence.png", "trips.png"}
+    for path in paths:
+        assert path.is_file()
+        assert path.stat().st_size > 5000
+
+
+def test_markdown_report_covers_the_run(run, tmp_path, monkeypatch):
+    monkeypatch.setattr(run, "directory", tmp_path)
+    text = render_report(run)
+    for heading in ("# Run report:", "## Stages", "## Result", "## Comparison with the published legacy results"):
+        assert heading in text
+    for line in ("| tsp |", "| vrp |", "| trips |"):
+        assert line in text
+    assert "map pixel" in text
+    assert "capacity" in text
+
+
+def test_route_geometry_matches_the_frozen_distance_matrix():
+    """The drawn route geometry and the cost matrix must come from the same skeleton."""
+    coords = load_nodes()
+    graph = load_road_graph(coords)
+    mapping = load_store_to_skeleton()
+    positions = load_store_positions()
+
+    matrix_header = (DATA_DIR / "distance_matrix.csv").read_text().splitlines()[0].split(",")[1:]
+    assert matrix_header == [str(i) for i in range(189)]
+
+    legs = [(0, 1), (0, 84), (1, 2)]
+    paths = expand_legs(graph, mapping, legs)
+    for store_from, store_to in legs:
+        chain = paths[(store_from, store_to)]
+        assert chain[0] == mapping[store_from]
+        assert chain[-1] == mapping[store_to]
+        assert len(chain) >= 2
+        drawn = sum(
+            math.hypot(coords[chain[i], 0] - coords[chain[i + 1], 0], coords[chain[i], 1] - coords[chain[i + 1], 1])
+            for i in range(len(chain) - 1)
+        )
+        stored = float((DATA_DIR / "distance_matrix.csv").read_text().splitlines()[store_from + 1].split(",")[store_to + 1])
+        # The stored matrix is the integer-rounded legacy value, so 1 px of slack is expected.
+        assert drawn == pytest.approx(stored, abs=1.0)
+        assert positions[store_from][0] > 0 and positions[store_to][1] > 0
+
+
+def test_sweep_statistics_over_synthetic_records():
+    records = [
+        {"total_px": 46000, "trips": 7, "evaluations": 10, "wall_ms": 100, "limit_violations": []},
+        {"total_px": 47000, "trips": 7, "evaluations": 20, "wall_ms": 200, "limit_violations": []},
+        {"total_px": 48000, "trips": 8, "evaluations": 30, "wall_ms": 300, "limit_violations": ["route 2 over D"]},
+    ]
+    stats = summarise(records)
+    assert stats["count"] == 3
+    assert stats["total_px_min"] == 46000 and stats["total_px_max"] == 48000
+    assert stats["total_px_median"] == 47000
+    assert stats["trips_mode"] == 7 and stats["trips_max"] == 8
+    assert stats["evaluations_total"] == 60
+    assert stats["runs_with_limit_violations"] == 1
+    assert stats["total_px_stdev"] > 0
+
+
+def test_iter_runs_finds_committed_bundles():
+    names = [run.name for run in iter_runs()]
+    assert "reference-parity_code-20090614" in names
+    assert all((RESULTS_DIR / name / "run.json").is_file() for name in names)
+    assert find_run("reference-parity_code-20090614").seed == 20090614

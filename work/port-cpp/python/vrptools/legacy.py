@@ -24,6 +24,7 @@ from .paths import (
     MAP_HEIGHT,
     MAP_IMAGE,
     MAP_WIDTH,
+    REPO_ROOT,
     legacy_graph_file,
     legacy_vrp_dir,
 )
@@ -293,3 +294,20 @@ def map_meta() -> dict:
         "px_per_km_estimate": round(31592 / 67.2, 3),
         "px_per_km_source": "final presentation: optimal TSP tour 67.2 km == 31592 px",
     }
+
+MAP_IMAGE_SEARCH_DIRS = [
+    REPO_ROOT / "data/Documents/NTUST/3. Semester NTUST/xGA Matlab/matlab3/data",
+    REPO_ROOT / "data/Documents/NTUST/3. Semester NTUST/xGA Matlab/matlab2/data",
+    REPO_ROOT / "data/Documents/JKU/xMechatronik_Semester/Taiwan/2. Semester NTUST/"
+    "xHeuristic Methods/Final Project/matlab/data",
+]
+
+
+def map_image_path() -> Path:
+    """Locate the map image the solver used. It is 2547x3520 and both archive copies are identical."""
+    for directory in MAP_IMAGE_SEARCH_DIRS:
+        candidate = directory / MAP_IMAGE
+        if candidate.is_file():
+            return candidate
+    raise FileNotFoundError(f"{MAP_IMAGE} not found under {', '.join(str(d) for d in MAP_IMAGE_SEARCH_DIRS)}")
+

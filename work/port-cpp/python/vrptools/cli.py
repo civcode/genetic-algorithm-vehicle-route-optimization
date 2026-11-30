@@ -15,6 +15,21 @@ from .rebuild import rebuild
 from .validate import validate
 
 
+def _analyse(directory) -> None:
+    """Run the analysis chain on a freshly produced run directory."""
+    from .compare import compare_run, render_compare
+    from .mapplot import plot_routes
+    from .plots import plot_all
+    from .report import write_report
+    from .results import load_run
+
+    run = load_run(directory)
+    print(render_compare(compare_run(run)))
+    for path in plot_all(run) + plot_routes(run):
+        print(f"figure: {path.relative_to(REPO_ROOT)}")
+    print(f"report: {write_report(run).relative_to(REPO_ROOT)}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="vrptools", description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -26,7 +41,38 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("benchmarks", help="export archived benchmark instances as plain-text contracts")
     checksums = sub.add_parser("checksums", help="write sha256 manifest for data/, reference/, legacy/")
     checksums.add_argument("--verify", action="store_true", help="verify an existing manifest")
-    sub.add_parser("all", help="convert + validate + rebuild + freeze + checksums")
+    run = sub.add_parser("run", help="run vrp-cli in the cpp-dev container and store the artifacts")
+    run.add_argument("--config", default="parity_code.json", help="configuration file name in cpp/config/")
+    run.add_argument("--seed", type=int, default=20090614)
+    run.add_argument("--instance", default=None, help="711 or a benchmark name (overrides the config)")
+    run.add_argument("--generations", type=int, default=None, help="override every stage budget (diagnostics)")
+    run.add_argument("--backend", default=None, choices=["sequential", "tbb"])
+    run.add_argument("--threads", type=int, default=None)
+    run.add_argument("--name", default=None, help="run directory name under results/")
+    run.add_argument("--no-build", action="store_true", help="skip the cmake build step")
+    run.add_argument("--no-analysis", action="store_true", help="skip compare/plot/map/report for the run")
+
+    sweep = sub.add_parser("sweep", help="run one configuration over a seed range (gate V6 input)")
+    sweep.add_argument("--config", default="smoke.json")
+    sweep.add_argument("--seeds", type=int, default=10, help="number of seeds starting at --seed")
+    sweep.add_argument("--seed", type=int, default=1)
+    sweep.add_argument("--instance", default=None)
+    sweep.add_argument("--generations", type=int, default=None)
+    sweep.add_argument("--backend", default=None, choices=["sequential", "tbb"])
+    sweep.add_argument("--threads", type=int, default=None)
+
+    for name, help_text in (
+        ("compare", "compare a run with the published legacy results (V5/V7)"),
+        ("plot", "convergence and per-trip charts for a run"),
+        ("map", "route overlay on the legacy map for a run"),
+        ("report", "Markdown summary of a run"),
+    ):
+        tool = sub.add_parser(name, help=help_text)
+        tool.add_argument("run", help="run directory name under results/, or a path to one")
+        if name == "map":
+            tool.add_argument("--per-trip", action="store_true", help="also write one figure per trip")
+            tool.add_argument("--crop", type=int, default=None, help="crop to this many pixels around the depot")
+            tool.add_argument("--no-numbers", action="store_true", help="skip store numbers")
 
     args = parser.parse_args(argv)
 
@@ -70,6 +116,47 @@ def main(argv: list[str] | None = None) -> int:
             return 1 if bad else 0
         out = write_checksums()
         print(f"wrote {out.relative_to(REPO_ROOT)}")
+    elif args.cmd == "run":
+        from .runner import run_once
+        directory = run_once(
+            config=args.config, seed=args.seed, instance=args.instance, generations=args.generations,
+            backend=args.backend, threads=args.threads, out_name=args.name, build=not args.no_build,
+        )
+        print(f"run written to {directory.relative_to(REPO_ROOT)}")
+        if not args.no_analysis:
+            _analyse(directory)
+    elif args.cmd == "sweep":
+        from .runner import sweep as run_sweep
+        summary = run_sweep(
+            config=args.config, seeds=list(range(args.seed, args.seed + args.seeds)), instance=args.instance,
+            generations=args.generations, backend=args.backend, threads=args.threads,
+        )
+        stats = summary["statistics"]
+        print(f"sweep {summary['config']} over {stats['count']} seeds -> "
+              f"{(RESULTS_DIR / (summary['config'] + '-sweep')).relative_to(REPO_ROOT)}")
+        print(f"  total px  min {stats['total_px_min']:.0f}  median {stats['total_px_median']:.0f}  "
+              f"max {stats['total_px_max']:.0f}  stdev {stats['total_px_stdev']:.1f}")
+        print(f"  trips     min {stats['trips_min']}  mode {stats['trips_mode']}  max {stats['trips_max']}")
+    elif args.cmd == "compare":
+        from .compare import compare_run, render_compare
+        from .results import find_run
+        print(render_compare(compare_run(find_run(args.run))))
+    elif args.cmd == "plot":
+        from .plots import plot_all
+        from .results import find_run
+        for path in plot_all(find_run(args.run)):
+            print(f"figure: {path.relative_to(REPO_ROOT)}")
+    elif args.cmd == "map":
+        from .mapplot import plot_routes
+        from .results import find_run
+        for path in plot_routes(find_run(args.run), per_trip=args.per_trip, crop_radius=args.crop,
+                                show_store_numbers=not args.no_numbers):
+            print(f"figure: {path.relative_to(REPO_ROOT)}")
+    elif args.cmd == "report":
+        from .report import write_report
+        from .results import find_run
+        path = write_report(find_run(args.run))
+        print(f"report: {path.relative_to(REPO_ROOT)}")
     elif args.cmd == "all":
         convert()
         print("converted")

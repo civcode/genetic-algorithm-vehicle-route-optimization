@@ -1,0 +1,327 @@
+{
+  "schema_version": 1,
+  "tool": {
+    "name": "vrp-cli",
+    "version": "0.5.0",
+    "toolchain": "compiler 13.3.0, tbb=off, NDEBUG",
+    "container": ""
+  },
+  "instance": {
+    "name": "711",
+    "nodes": 189,
+    "stores": 188,
+    "capacity": 500,
+    "total_demand": 3200
+  },
+  "provenance": {
+    "config": "config/smoke.json",
+    "config_sha256": "0c9c9f7322cd3c3105be829deda0d462c454935bf24d9347664bf6980cf76090",
+    "data_digest": "31ea2929becea81d7f443687514e658ba80c2f36349b36916d687660c0a10099",
+    "data_files": [
+      {
+        "name": "instance.csv",
+        "sha256": "7f64e050461ca4e059c43a74e43ab41f1ba8cf2d132fd8589ce765a2f2766928"
+      },
+      {
+        "name": "distance_matrix.csv",
+        "sha256": "f8e2e161e15e230759936203223df68b62f0307bd695875ea037f3aeff79ce44"
+      },
+      {
+        "name": "instance_meta.json",
+        "sha256": "043035569e472fb3504f21e837997219db46bef7acb5b61be4170fdf4c9569ae"
+      },
+      {
+        "name": "store_to_node.csv",
+        "sha256": "bb7c7398e66443d76352f389f19aa56981186b54a2d24fe2c88a0ef3af3a6df8"
+      },
+      {
+        "name": "road_nodes.csv",
+        "sha256": "f40864fef232bdd0a2c1bfb772d0e84401e0700d91dee45bc18174a16d206fbf"
+      },
+      {
+        "name": "road_edges.csv",
+        "sha256": "9ed1db9fa51f22161f93959a110afffde9f3ad1406ef8d6c3a0af7b0f6c2ae6e"
+      }
+    ]
+  },
+  "runtime": {
+    "backend": "sequential",
+    "threads_requested": 0,
+    "threads_observed": 1,
+    "seed": 7,
+    "wall_ms": 23.306729000000001,
+    "evaluations": 1031
+  },
+  "results": {
+    "tsp_px": 40348,
+    "total_px": 54186,
+    "trips": 7,
+    "trip_lengths_px": [
+      12446,
+      5244,
+      9347,
+      7369,
+      4967,
+      7316,
+      7497
+    ],
+    "limit_violations": []
+  },
+  "stages": [
+    {
+      "name": "tsp",
+      "population_size": 12,
+      "generations": 60,
+      "evaluations": 449,
+      "wall_ms": 0.60789300000000002,
+      "best_px": 40348,
+      "init_mode": "NearestNeighbour",
+      "two_opt": false,
+      "history_stride": 5,
+      "history": [
+        {
+          "generation": 1,
+          "best_px": 40348,
+          "mean_px": 41038,
+          "worst_px": 42439,
+          "swap_rate": 0.00050000000000000001,
+          "inversion_rate": 0.070000000000000007
+        },
+        {
+          "generation": 6,
+          "best_px": 40348,
+          "mean_px": 43029.416666666664,
+          "worst_px": 48914,
+          "swap_rate": 0.00050000000000000001,
+          "inversion_rate": 0.070000000000000007
+        },
+        {
+          "generation": 11,
+          "best_px": 40348,
+          "mean_px": 42020,
+          "worst_px": 44869,
+          "swap_rate": 0.00050000000000000001,
+          "inversion_rate": 0.070000000000000007
+        },
+        {
+          "generation": 16,
+          "best_px": 40348,
+          "mean_px": 41194.25,
+          "worst_px": 43785,
+          "swap_rate": 0.00050000000000000001,
+          "inversion_rate": 0.070000000000000007
+        },
+        {
+          "generation": 21,
+          "best_px": 40348,
+          "mean_px": 42957.416666666664,
+          "worst_px": 47222,
+          "swap_rate": 0.00050000000000000001,
+          "inversion_rate": 0.070000000000000007
+        },
+        {
+          "generation": 26,
+          "best_px": 40348,
+          "mean_px": 42491.166666666664,
+          "worst_px": 46089,
+          "swap_rate": 0.00050000000000000001,
+          "inversion_rate": 0.070000000000000007
+        },
+        {
+          "generation": 31,
+          "best_px": 40348,
+          "mean_px": 42172,
+          "worst_px": 49266,
+          "swap_rate": 0.00050000000000000001,
+          "inversion_rate": 0.070000000000000007
+        },
+        {
+          "generation": 36,
+          "best_px": 40348,
+          "mean_px": 41630.416666666664,
+          "worst_px": 44341,
+          "swap_rate": 0.00050000000000000001,
+          "inversion_rate": 0.070000000000000007
+        },
+        {
+          "generation": 41,
+          "best_px": 40348,
+          "mean_px": 41386.833333333336,
+          "worst_px": 43736,
+          "swap_rate": 0.00050000000000000001,
+          "inversion_rate": 0.070000000000000007
+        },
+        {
+          "generation": 46,
+          "best_px": 40348,
+          "mean_px": 41536.833333333336,
+          "worst_px": 44433,
+          "swap_rate": 0.00050000000000000001,
+          "inversion_rate": 0.070000000000000007
+        },
+        {
+          "generation": 51,
+          "best_px": 40348,
+          "mean_px": 41922.666666666664,
+          "worst_px": 44812,
+          "swap_rate": 0.00050000000000000001,
+          "inversion_rate": 0.070000000000000007
+        },
+        {
+          "generation": 56,
+          "best_px": 40348,
+          "mean_px": 42243.083333333336,
+          "worst_px": 46381,
+          "swap_rate": 0.00050000000000000001,
+          "inversion_rate": 0.070000000000000007
+        },
+        {
+          "generation": 60,
+          "best_px": 40348,
+          "mean_px": 43637.583333333336,
+          "worst_px": 46381,
+          "swap_rate": 0.00050000000000000001,
+          "inversion_rate": 0.070000000000000007
+        }
+      ]
+    },
+    {
+      "name": "vrp",
+      "population_size": 12,
+      "generations": 60,
+      "evaluations": 582,
+      "wall_ms": 21.237877999999998,
+      "best_px": 54186,
+      "init_mode": "Seeded",
+      "two_opt": false,
+      "history_stride": 5,
+      "history": [
+        {
+          "generation": 1,
+          "best_px": 54577,
+          "mean_px": 57329.5,
+          "worst_px": 61497,
+          "swap_rate": 0.001,
+          "inversion_rate": 0.080000000000000002
+        },
+        {
+          "generation": 6,
+          "best_px": 54577,
+          "mean_px": 56542.5,
+          "worst_px": 59829,
+          "swap_rate": 0.001,
+          "inversion_rate": 0.080000000000000002
+        },
+        {
+          "generation": 11,
+          "best_px": 54577,
+          "mean_px": 59072.333333333336,
+          "worst_px": 62859,
+          "swap_rate": 0.001,
+          "inversion_rate": 0.080000000000000002
+        },
+        {
+          "generation": 16,
+          "best_px": 54577,
+          "mean_px": 57356.666666666664,
+          "worst_px": 63368,
+          "swap_rate": 0.001,
+          "inversion_rate": 0.080000000000000002
+        },
+        {
+          "generation": 21,
+          "best_px": 54577,
+          "mean_px": 57070.5,
+          "worst_px": 64459,
+          "swap_rate": 0.001,
+          "inversion_rate": 0.080000000000000002
+        },
+        {
+          "generation": 26,
+          "best_px": 54577,
+          "mean_px": 57377.333333333336,
+          "worst_px": 65627,
+          "swap_rate": 0.001,
+          "inversion_rate": 0.080000000000000002
+        },
+        {
+          "generation": 31,
+          "best_px": 54577,
+          "mean_px": 58284.75,
+          "worst_px": 61693,
+          "swap_rate": 0.001,
+          "inversion_rate": 0.080000000000000002
+        },
+        {
+          "generation": 36,
+          "best_px": 54577,
+          "mean_px": 56204.166666666664,
+          "worst_px": 60858,
+          "swap_rate": 0.001,
+          "inversion_rate": 0.080000000000000002
+        },
+        {
+          "generation": 41,
+          "best_px": 54186,
+          "mean_px": 56464.583333333336,
+          "worst_px": 61041,
+          "swap_rate": 0.001,
+          "inversion_rate": 0.080000000000000002
+        },
+        {
+          "generation": 46,
+          "best_px": 54186,
+          "mean_px": 57594.666666666664,
+          "worst_px": 63104,
+          "swap_rate": 0.001,
+          "inversion_rate": 0.080000000000000002
+        },
+        {
+          "generation": 51,
+          "best_px": 54186,
+          "mean_px": 57842.166666666664,
+          "worst_px": 68052,
+          "swap_rate": 0.001,
+          "inversion_rate": 0.080000000000000002
+        },
+        {
+          "generation": 56,
+          "best_px": 54186,
+          "mean_px": 55960.083333333336,
+          "worst_px": 58403,
+          "swap_rate": 0.001,
+          "inversion_rate": 0.080000000000000002
+        },
+        {
+          "generation": 60,
+          "best_px": 54186,
+          "mean_px": 55529.833333333336,
+          "worst_px": 57931,
+          "swap_rate": 0.001,
+          "inversion_rate": 0.080000000000000002
+        }
+      ]
+    },
+    {
+      "name": "trips",
+      "population_size": 12,
+      "generations": 30,
+      "evaluations": 1451,
+      "wall_ms": 0.57045299999999999,
+      "best_px": 54186,
+      "init_mode": "RandomPermutation",
+      "two_opt": false,
+      "history_stride": 5,
+      "history": [
+        {
+          "generation": 30,
+          "best_px": 54186,
+          "mean_px": 54186,
+          "worst_px": 54186,
+          "swap_rate": 0.00050000000000000001,
+          "inversion_rate": 0.070000000000000007
+        }
+      ]
+    }
+  ]
+}

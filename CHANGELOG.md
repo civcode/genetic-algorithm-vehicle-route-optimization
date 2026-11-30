@@ -7,6 +7,34 @@ release tags `v0.x-<milestone>` as defined in §17.3 of `work/port-to-cpp-concep
 ## [Unreleased]
 
 ### Added
+- M6 Python toolchain outputs (`v0.6-toolchain-visuals`): `vrptools run` and `vrptools sweep` drive
+  `vrp-cli` inside the `cpp-dev` container and collect runs under `work/port-cpp/results/<name>/`;
+  `vrptools compare` scores a run against `reference/published_results.json` (gates V5 and V7, including
+  the 43 700–45 200 px band for the 7-Eleven total and the sorted trip-length distribution), `vrptools plot`
+  writes convergence (best/mean/worst per generation, log scale) and per-trip distance/load/operating-time
+  charts, `vrptools map` draws the routes on the legacy 2547×3520 map with one colour per truck, a depot
+  marker, store numbers and an optional depot crop — routes follow the road skeleton (weights recomputed
+  as `hypot(dRow, dCol)`) instead of straight lines — and `vrptools report` writes the Markdown summary
+  beside `run.json`. `vrptools.runner.summarise` computes the sweep statistics gate V6 consumes.
+- Committed reference run bundles `work/port-cpp/results/reference-parity_code-20090614/` and
+  `results/reference-smoke-7/` (run.json, solution.json, solution.csv, compare.json, report.md); figure
+  PNGs stay ignored.
+- Nine pytest cases for the toolchain (19 total): artifact consistency across `run.json`,
+  `solution.json` and `solution.csv`, comparison arithmetic against the published numbers, report
+  contents, figure generation, and a cross-check that the drawn route geometry reproduces the frozen
+  distance matrix within the stored rounding.
+
+### Found
+- Road-skeleton ids are 1-based with id 0 unused, so node tables must be indexed by id rather than by row
+  order; `vrptools map` now builds a `(max_id+1) × 2` coordinate array like the C++ `RoadGraph`.
+- Costs in `run.json` are exact integers because the frozen `distance_matrix.csv` carries the legacy
+  integer-rounded matrix. The graph-rebuilt distances are fractional and are used for parity checks
+  (`verify-graph`), not for the GA cost function — the stored matrix is the authoritative cost contract.
+- `vrptools run` initially passed a relative CMake source directory, which resolved to `/work/cpp/cpp`
+  inside the container.
+
+
+### Added
 - M5 GA engine and sequential three-stage pipeline (`v0.5-sequential-pipeline`): `vrp_genetic`
   (flat-row `Population`, keyed RNG `StreamKey{run_seed, stage, generation, index, op}`, roulette on the
   inverse cost fraction, two-cut segment-exchange crossover, swap and inversion mutation, ticket-rate

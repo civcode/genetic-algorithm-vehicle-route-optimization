@@ -164,7 +164,18 @@ Notes and deviations:
 | T5.8 | `vrp-cli` with cxxopts: `run`, `tsp`, `vrp`, `trips`, `check`, `--config`, `--seed`, `--threads`, `--backend` | CLI smoke tests |
 | T5.9 | `run.json` metadata complete (data hash, config hash, image digest, backend, requested/observed threads, per-stage timings) | schema test |
 
-### M6 — Python toolchain outputs (`v0.6-toolchain-visuals`)
+### M6 — Python toolchain outputs (`v0.6-toolchain-visuals`) — done
+
+Implemented as `python/vrptools/{results,compare,plots,mapplot,report,runner}.py` with the CLI commands
+`run`, `sweep`, `compare`, `plot`, `map`, `report`. `vrptools run` drives `vrp-cli` in `cpp-dev` and
+writes `results/<config>-<seed>/`; `vrptools sweep` produces `results/<config>-sweep/summary.json`
+(gate V6 input). Route overlays follow the road skeleton, matching the C++ graph weights. Reference
+bundles `results/reference-parity_code-20090614/` (full archived budget: TSP 38 205 px, 7 trips,
+46 479 px total) and `results/reference-smoke-7/` are committed with their `report.md`; figures are
+gitignored. 19 pytest cases pass.
+
+Note: no Python optimisation logic was added — the toolchain only reads artifacts, scores them and plots
+them.
 
 | ID | Task | Acceptance |
 |---|---|---|

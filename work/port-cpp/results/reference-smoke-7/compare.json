@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "run": "reference-smoke-7",
+  "config": "config/smoke.json",
+  "backend": "sequential",
+  "seed": 7,
+  "evaluations": 1031,
+  "wall_ms": 23.306729,
+  "calibration_px_per_km": 470.1190476190476,
+  "eleven": {
+    "gate": "V7",
+    "instance": "711",
+    "seed": 7,
+    "tsp": {
+      "published_px": 31592.0,
+      "ours_px": 40348.0,
+      "delta_px": 8756.0,
+      "relative_pct": 27.715877437325904
+    },
+    "vrp": {
+      "published_total_px": 43711.66904761905,
+      "published_total_km": 92.98,
+      "ours_total_px": 54186.0,
+      "ours_total_km": 115.26016713091923,
+      "delta_px": 10474.330952380951,
+      "relative_pct": 23.962322145535833,
+      "gate_band_px": [
+        43700.0,
+        45200.0
+      ],
+      "band_status": "outside",
+      "published_trips": 7,
+      "ours_trips": 7,
+      "trip_count_match": true,
+      "published_trip_km": [
+        10.01,
+        15.47,
+        9.48,
+        20.25,
+        11.61,
+        9.71,
+        16.45
+      ],
+      "ours_trip_km": [
+        26.47414535325399,
+        11.1546214231451,
+        19.88219802481641,
+        15.674753102051152,
+        10.56540896429476,
+        15.56201570017726,
+        15.947024563180554
+      ],
+      "published_trip_km_sorted": [
+        9.48,
+        9.71,
+        10.01,
+        11.61,
+        15.47,
+        16.45,
+        20.25
+      ],
+      "ours_trip_km_sorted": [
+        10.56540896429476,
+        11.1546214231451,
+        15.56201570017726,
+        15.674753102051152,
+        15.947024563180554,
+        19.88219802481641,
+        26.47414535325399
+      ],
+      "sorted_trip_abs_diff_km": 22.280167130919228
+    },
+    "limit_violations": []
+  }
+}

@@ -26,9 +26,11 @@ __pycache__/
 /exports/
 work/port-cpp/build-*/
 work/port-cpp/figures/
-work/port-cpp/results/*
-!work/port-cpp/results/*.json
-!work/port-cpp/results/*.csv
+# Generated run bundles stay out of the repository, except the reference runs that the docs point at.
+work/port-cpp/results/**
+!work/port-cpp/results/reference-*/
+!work/port-cpp/results/reference-*/**
+work/port-cpp/results/**/figures/
 *.asv
 
 # Third-party dependency archives (re-fetched and verified via docker/deps-manifest.json)
