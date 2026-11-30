@@ -6,9 +6,11 @@ import json
 import sys
 
 from .checksums import verify, write_checksums
+from .benchmarks import export_benchmarks
 from .convert import convert
 from .freeze import freeze
 from .paths import DATA_DIR, REFERENCE_DIR, REPO_ROOT
+from .benchmarks import BENCHMARK_DIR
 from .rebuild import rebuild
 from .validate import validate
 
@@ -21,6 +23,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("validate", help="schema and physical sanity checks")
     sub.add_parser("rebuild", help="rebuild distances from the road skeleton, compare to legacy (V1/V2)")
     sub.add_parser("freeze", help="write golden values and expected bands into reference/")
+    sub.add_parser("benchmarks", help="export archived benchmark instances as plain-text contracts")
     checksums = sub.add_parser("checksums", help="write sha256 manifest for data/, reference/, legacy/")
     checksums.add_argument("--verify", action="store_true", help="verify an existing manifest")
     sub.add_parser("all", help="convert + validate + rebuild + freeze + checksums")
@@ -51,6 +54,12 @@ def main(argv: list[str] | None = None) -> int:
     elif args.cmd == "freeze":
         stats = freeze()
         print(f"frozen: {stats}")
+    elif args.cmd == "benchmarks":
+        records = export_benchmarks()
+        for record in records:
+            print(f"  {record['name']:<10} nodes={record['nodes']:<4} capacity={record['capacity']:<4} "
+                  f"optimal={record['optimal_cost_from_archive']}")
+        print(f"exported {len(records)} benchmark instances -> {BENCHMARK_DIR}")
     elif args.cmd == "checksums":
         target = REFERENCE_DIR / "checksums.txt"
         if args.verify:
@@ -64,6 +73,8 @@ def main(argv: list[str] | None = None) -> int:
     elif args.cmd == "all":
         convert()
         print("converted")
+        export_benchmarks()
+        print("benchmarks exported")
         validate()
         rebuild()
         freeze()

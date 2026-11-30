@@ -1,5 +1,10 @@
 #include "vrp/pipeline/parity.hpp"
 
+#include <algorithm>
+#include <cmath>
+
+#include "vrp/vrp/split.hpp"
+
 #include <cmath>
 #include <iomanip>
 #include <sstream>
@@ -91,6 +96,149 @@ std::string render_parity(const GraphParity& p) {
       << std::setprecision(9)
       << "  csv weight dev.   : " << p.edge_weight_csv_deviation_px << " px\n"
       << "  parity            : " << (p.ok ? "OK" : "FAILED") << (p.failure.empty() ? "" : " - " + p.failure);
+  return out.str();
+}
+
+
+namespace {
+
+double tolerance_for(double magnitude) {
+  return 1e-9 * std::max(1.0, std::fabs(magnitude));
+}
+
+}  // namespace
+
+SplitParity compare_split_with_golden(const std::vector<io::SplitGoldenRow>& rows, const Instance& inst,
+                                     const DistanceMatrix& dist) {
+  SplitParity parity;
+  for (const io::SplitGoldenRow& row : rows) {
+    if (row.n != inst.node_count - 1) {
+      if (parity.first_failure.empty()) {
+        parity.first_failure = row.instance + ": n=" + std::to_string(row.n) + " but instance has " +
+                               std::to_string(inst.node_count - 1) + " stores";
+      }
+      ++parity.rows_failed;
+      continue;
+    }
+
+    SplitOptions options;
+    options.capacity = static_cast<double>(row.capacity);
+    options.max_route_length_px = row.D;
+    options.max_operating_hours = row.T;
+    options.time_model.k1_hours_per_px = row.k1;
+    options.time_model.k2_hours_per_stop = row.k2;
+    options.mode = row.variant == "capacity" ? SplitMode::CapacityOnly : SplitMode::Extended;
+
+    const SplitResult result = split_cyclic_sequence(inst, dist, row.order, options);
+    ++parity.rows_compared;
+    if (!row.extraction_check.empty() && row.extraction_check != "ok") ++parity.rows_without_extraction_check;
+
+    const bool expected_infeasible = row.expected_cum_cost_px >= 1e90;
+    if (expected_infeasible != result.infeasible) {
+      parity.infeasibility_matches = false;
+      ++parity.rows_failed;
+      if (parity.first_failure.empty()) {
+        parity.first_failure = row.instance + "/" + row.variant + ": infeasibility mismatch (legacy " +
+                               (expected_infeasible ? "infeasible" : "feasible") + ", port " +
+                               (result.infeasible ? "infeasible" : "feasible") + ")";
+      }
+      continue;
+    }
+    if (expected_infeasible) continue;
+
+    const double cost_tolerance = tolerance_for(row.expected_cum_cost_px);
+    const double cost_delta = std::fabs(result.total_length_px - row.expected_cum_cost_px);
+    parity.max_cost_delta_px = std::max(parity.max_cost_delta_px, cost_delta);
+
+    // Legacy P(j), j = 2..n+1, holds i-1; canonical P[b] = legacy P(b+1) - 1.
+    for (int b = 1; b <= row.n; ++b) {
+      const int expected = row.expected_p_legacy[static_cast<std::size_t>(b)] - 1;
+      if (result.predecessor[static_cast<std::size_t>(b)] != expected) {
+        parity.trips_match = false;
+        parity.predecessors_match = false;
+        ++parity.rows_failed;
+        if (parity.first_failure.empty()) {
+          parity.first_failure = row.instance + "/" + row.variant + ": predecessor differs at b=" +
+                                 std::to_string(b) + " (legacy " + std::to_string(expected) + ", port " +
+                                 std::to_string(result.predecessor[static_cast<std::size_t>(b)]) + ")";
+        }
+        break;
+      }
+    }
+
+    if (result.routes.size() != row.expected_trips.size()) {
+      parity.trips_match = false;
+      ++parity.rows_failed;
+      if (parity.first_failure.empty()) {
+        parity.first_failure = row.instance + "/" + row.variant + ": " + std::to_string(row.expected_trips.size()) +
+                               " legacy trips vs " + std::to_string(result.routes.size()) + " port trips";
+      }
+      continue;
+    }
+
+    bool row_ok = cost_delta <= cost_tolerance;
+    if (!row_ok && parity.first_failure.empty()) {
+      parity.first_failure = row.instance + "/" + row.variant + ": cost delta " + std::to_string(cost_delta) +
+                             " px exceeds tolerance " + std::to_string(cost_tolerance) + " px";
+    }
+    for (std::size_t t = 0; t < result.routes.size(); ++t) {
+      const std::vector<int>& expected_trip = row.expected_trips[t];
+      // Golden trips are depot-prefixed only; port routes are closed with a trailing depot.
+      const std::size_t open_length = result.routes[t].nodes.size() - 1;
+      if (expected_trip.size() != open_length) {
+        parity.trips_match = false;
+        row_ok = false;
+        ++parity.rows_failed;
+        if (parity.first_failure.empty()) {
+          parity.first_failure = row.instance + "/" + row.variant + ": trip " + std::to_string(t) +
+                                 " has " + std::to_string(expected_trip.size()) + " entries vs " +
+                                 std::to_string(open_length);
+        }
+        break;
+      }
+      for (std::size_t k = 0; k < open_length; ++k) {
+        if (result.routes[t].nodes[k] != expected_trip[k]) {
+          parity.trips_match = false;
+          row_ok = false;
+          ++parity.rows_failed;
+          if (parity.first_failure.empty()) {
+            parity.first_failure = row.instance + "/" + row.variant + ": trip " + std::to_string(t) +
+                                   " membership differs at position " + std::to_string(k);
+          }
+          break;
+        }
+      }
+      const double length_tolerance = tolerance_for(row.expected_trip_lengths_px[t]);
+      const double length_delta = std::fabs(result.route_lengths_px[t] - row.expected_trip_lengths_px[t]);
+      parity.max_trip_length_delta_px = std::max(parity.max_trip_length_delta_px, length_delta);
+      if (length_delta > length_tolerance) {
+        row_ok = false;
+        ++parity.rows_failed;
+        if (parity.first_failure.empty()) {
+          parity.first_failure = row.instance + "/" + row.variant + ": trip " + std::to_string(t) +
+                                 " length delta " + std::to_string(length_delta) + " px";
+        }
+      }
+    }
+    if (!row_ok && parity.rows_failed == 0) ++parity.rows_failed;
+  }
+
+  parity.ok = parity.rows_failed == 0 && parity.rows_compared > 0 && parity.predecessors_match &&
+              parity.trips_match && parity.infeasibility_matches;
+  return parity;
+}
+
+std::string render_split_parity(const SplitParity& p) {
+  std::ostringstream out;
+  out << std::fixed << std::setprecision(12)
+      << "  golden rows       : " << p.rows_compared << " compared, " << p.rows_failed << " failed\n"
+      << "  extraction checks : " << p.rows_without_extraction_check << " rows without the legacy cross-check\n"
+      << "  max cost delta    : " << p.max_cost_delta_px << " px\n"
+      << "  max trip delta    : " << p.max_trip_length_delta_px << " px\n"
+      << "  predecessors      : " << (p.predecessors_match ? "identical" : "MISMATCH") << "\n"
+      << "  trip membership   : " << (p.trips_match ? "identical" : "MISMATCH") << "\n"
+      << "  infeasibility     : " << (p.infeasibility_matches ? "identical" : "MISMATCH") << "\n"
+      << "  parity            : " << (p.ok ? "OK" : "FAILED") << (p.first_failure.empty() ? "" : " - " + p.first_failure);
   return out.str();
 }
 

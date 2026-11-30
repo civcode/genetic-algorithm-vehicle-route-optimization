@@ -1,0 +1,13 @@
+{
+  "name": "A-n80-k10",
+  "nodes": 80,
+  "stores": 79,
+  "capacity": 100,
+  "fleet_hint_from_legacy": 10,
+  "total_demand": 942,
+  "optimal_cost_from_archive": 1766.4999433704204,
+  "edge_weight_type": "EUC_2D",
+  "source": "legacy/matlab/final_711_vrp/benchmark/A-n80-k10.mat",
+  "source_sha256": "bcffef5f70914f7ed65f7268957f794792fe74dbae2c7e0bdd28af9a6b0a1380",
+  "matrix_note": "Euclidean sqrt(dRow^2 + dCol^2) in double, canonical depot-first indices"
+}

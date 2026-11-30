@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "instances": [
+    {
+      "name": "A-n32-k5",
+      "nodes": 32,
+      "stores": 31,
+      "capacity": 100,
+      "fleet_hint_from_legacy": 5,
+      "total_demand": 410,
+      "optimal_cost_from_archive": 787.0819,
+      "edge_weight_type": "EUC_2D",
+      "source": "legacy/matlab/final_711_vrp/benchmark/A-n32-k5.mat",
+      "source_sha256": "173cc7ab746929c7894037d10548ec9659bb724ea7d32a53a463844eb81fe754",
+      "matrix_note": "Euclidean sqrt(dRow^2 + dCol^2) in double, canonical depot-first indices"
+    },
+    {
+      "name": "A-n45-k6",
+      "nodes": 45,
+      "stores": 44,
+      "capacity": 100,
+      "fleet_hint_from_legacy": 6,
+      "total_demand": 593,
+      "optimal_cost_from_archive": 944.8763669421223,
+      "edge_weight_type": "EUC_2D",
+      "source": "legacy/matlab/final_711_vrp/benchmark/A-n45-k6.mat",
+      "source_sha256": "cd2e6a5cc11f848976c149cecdf2a060a0bc9ef5400bbc920d78d0e9d5ddfaf3",
+      "matrix_note": "Euclidean sqrt(dRow^2 + dCol^2) in double, canonical depot-first indices"
+    },
+    {
+      "name": "A-n80-k10",
+      "nodes": 80,
+      "stores": 79,
+      "capacity": 100,
+      "fleet_hint_from_legacy": 10,
+      "total_demand": 942,
+      "optimal_cost_from_archive": 1766.4999433704204,
+      "edge_weight_type": "EUC_2D",
+      "source": "legacy/matlab/final_711_vrp/benchmark/A-n80-k10.mat",
+      "source_sha256": "bcffef5f70914f7ed65f7268957f794792fe74dbae2c7e0bdd28af9a6b0a1380",
+      "matrix_note": "Euclidean sqrt(dRow^2 + dCol^2) in double, canonical depot-first indices"
+    },
+    {
+      "name": "B-n39-k5",
+      "nodes": 39,
+      "stores": 38,
+      "capacity": 100,
+      "fleet_hint_from_legacy": 5,
+      "total_demand": 440,
+      "optimal_cost_from_archive": 553.2673599367333,
+      "edge_weight_type": "EUC_2D",
+      "source": "legacy/matlab/final_711_vrp/benchmark/B-n39-k5.mat",
+      "source_sha256": "2aa0890c8aa21762cfa4f4170468a6f2795d06a76ec0c9f38aa4763d10d2be1e",
+      "matrix_note": "Euclidean sqrt(dRow^2 + dCol^2) in double, canonical depot-first indices"
+    },
+    {
+      "name": "F-n135-k7",
+      "nodes": 135,
+      "stores": 134,
+      "capacity": 2210,
+      "fleet_hint_from_legacy": 7,
+      "total_demand": 14620,
+      "optimal_cost_from_archive": 1170.6531100619734,
+      "edge_weight_type": "EUC_2D",
+      "source": "legacy/matlab/final_711_vrp/benchmark/F-n135-k7.mat",
+      "source_sha256": "ae9f96578c352c9e1e54968706018db6cfa59df8d8bf16803572131e797d1db9",
+      "matrix_note": "Euclidean sqrt(dRow^2 + dCol^2) in double, canonical depot-first indices"
+    },
+    {
+      "name": "M-n200-k17",
+      "nodes": 200,
+      "stores": 199,
+      "capacity": 200,
+      "fleet_hint_from_legacy": 17,
+      "total_demand": 3186,
+      "optimal_cost_from_archive": 1373.0,
+      "edge_weight_type": "EUC_2D",
+      "source": "legacy/matlab/final_711_vrp/benchmark/M-n200-k17.mat",
+      "source_sha256": "276699d87c519ebc8879faa32cfebbe253dc90e12efb17b77f0d3e7aa5016032",
+      "matrix_note": "Euclidean sqrt(dRow^2 + dCol^2) in double, canonical depot-first indices"
+    }
+  ]
+}

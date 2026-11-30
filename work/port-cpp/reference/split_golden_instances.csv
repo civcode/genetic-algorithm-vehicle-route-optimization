@@ -1,0 +1,6 @@
+instance,n,capacity,coords,demands
+edge_single,1,10,"0 0 3 4","0 10"
+edge_exact_fit,3,12,"0 0 0 10 10 10 10 0","0 3 3 3"
+edge_pair_fit,3,6,"0 0 0 10 10 10 10 0","0 3 3 3"
+edge_infeasible,2,5,"0 0 0 10 10 10","0 20 3"
+edge_two_stops,4,8,"0 0 1 0 2 0 3 0 4 0","0 4 4 4 4"

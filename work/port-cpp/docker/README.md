@@ -37,6 +37,9 @@ scripts/docker.sh run --rm cpp-dev gdb ./build-dev/app/vrp-cli
 scripts/ci.sh
 scripts/ci.sh --tbb                   # same with the oneTBB backend enabled
 
+# regenerate the splitting golden values from the archived MATLAB code (Octave container)
+scripts/golden-split.sh
+
 scripts/pin-images.sh                 # write docker/images.lock.json (image ids + toolchain versions)
 ```
 
@@ -71,8 +74,14 @@ network. If no archive is given it falls back to the upstream URL unless
 - CI build/artifact directories are `/ci/build` and `/ci/results`, not `/work/build-ci`: a mountpoint
   cannot be created inside the read-only `/work` mount.
 - `mem_limit` is the service key (compose spec rejects service-level `memory`).
-- `octave-parity` is behind the compose profile `parity` and is **not pulled yet** (≈1.5 GB, disk at
-  87 %); it is needed at milestone M4. Enable with `scripts/docker.sh --profile parity run --rm octave-parity octave --version`.
+- `octave-parity` is behind the compose profile `parity` and is now pulled (gnuoctave/octave:9.1.0,
+  ≈450 MB unpacked). `scripts/golden-split.sh` runs `octave/golden_split.m` in it to regenerate
+  `reference/split_golden.csv` from the archived MATLAB splitting code; C++ builds never touch it.
+- Relative volume paths resolve against the directory holding `compose.yaml` (`work/port-cpp/docker/`),
+  so the legacy mount is `../../../legacy/matlab:/work/legacy:ro`. A wrong level does not fail loudly:
+  Docker creates an empty mount point instead (that cost an hour of debugging). Octave cannot run
+  `extractVRP_Solution.m` when tours + 1 > n (it relies on MATLAB's implicit cell growth), so the golden
+  harness records an `extraction_check` status per row.
 - Images are pinned by local image id today; `RepoDigest` pinning lands when images are pushed to a
   registry (GitHub Actions, roadmap §CI).
 

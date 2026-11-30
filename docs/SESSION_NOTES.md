@@ -303,3 +303,28 @@ PY
    evaluation and store the resulting routes so results are reproducible from the data file alone.
 5. Recover the missing map bitmaps (`original_map.bmp`, `roi_711_map_edit.bmp`, …) if the upstream
    map/graph stage is ever to be re-run; only its outputs survive in the archive.
+
+## Splitting semantics confirmed during the C++ port (M4)
+
+Evidence: `work/port-cpp/octave/golden_split.m` runs the archived `splittingAlgorithm.m`,
+`splittingAlgorithmExtended.m` and `extractVRP_Solution.m` under Octave and writes 249 golden rows to
+`work/port-cpp/reference/split_golden.csv`. The C++ DP reproduces all of them exactly (cost, predecessor
+table, trip membership, infeasibility).
+
+1. **Indexing.** Legacy store index `i` (1..n) is the same store as canonical index `i`, and the legacy
+   depot index `n+1` is canonical depot `0`. Both drivers rotate `storeCoord`/`demandData` so the depot
+   ends up last; the golden rows keep that legacy order, and the port maps it 1:1.
+2. **Cost model.** The splitter does not recompute a tour cost per segment; it maintains it incrementally
+   as `cost - d(depot,prev) + d(prev,cur) + d(depot,cur)`, which telescopes to the depot-closed tour cost.
+   `V(n+1)` therefore equals the sum of `getTruckPathLength` over the extracted trips.
+3. **Tie-breaking is strict `<`.** Equal-cost alternatives keep the first found, so the predecessor table
+   (and thus the trip partition) is reproducible only if the DP iterates in the legacy order.
+4. **The extended time constraint is distance only**: `cost * k1 < T`. The documented `k2` per-stop term
+   appears in `extractVRP_Solution` reporting but not in the feasibility test.
+5. **Limits can make the instance infeasible.** If no admissible segment can cover a store (D or T tighter
+   than the cheapest out-and-back tour reaching it), the legacy splitter returns its `1e100` sentinel
+   rather than a partial solution. With `D = 9000`, `T = 8` the archived 7-Eleven runs avoid that regime,
+   and the GA fitness path uses the capacity-only splitter anyway.
+6. **Portability quirk.** `extractVRP_Solution.m` writes `trip{tours+1}` after allocating `trip{1..n}`,
+   relying on MATLAB implicit cell growth; Octave raises "out of bound" when tours + 1 > n. Golden rows
+   from such instances carry `extraction_check = skipped: ...` (2 rows) or `skipped: infeasible` (11 rows).

@@ -1,0 +1,13 @@
+{
+  "name": "M-n200-k17",
+  "nodes": 200,
+  "stores": 199,
+  "capacity": 200,
+  "fleet_hint_from_legacy": 17,
+  "total_demand": 3186,
+  "optimal_cost_from_archive": 1373.0,
+  "edge_weight_type": "EUC_2D",
+  "source": "legacy/matlab/final_711_vrp/benchmark/M-n200-k17.mat",
+  "source_sha256": "276699d87c519ebc8879faa32cfebbe253dc90e12efb17b77f0d3e7aa5016032",
+  "matrix_note": "Euclidean sqrt(dRow^2 + dCol^2) in double, canonical depot-first indices"
+}

@@ -104,6 +104,21 @@ after M1.
 
 ### M4 — splitting DP and parity harness (`v0.4-splitter-parity`)
 
+> **Status: complete.** The splitting DP mirrors the archived `splittingAlgorithm.m` /
+> `splittingAlgorithmExtended.m` (incremental telescoping tour cost, legacy strict `<` tie-breaking,
+> `1e100` sentinel) with route extraction matching `extractVRP_Solution.m` minus its trailing junk trip.
+> **249/249 golden rows** produced by Octave running the legacy code reproduce exactly: max cost delta
+> 0.000000000000 px, max per-trip length delta 0.000000000000 px, identical predecessor tables, identical
+> trip membership, identical infeasibility decisions. Coverage: 6 AUGER benchmarks + 7-Eleven + 5 synthetic
+> cases across `capacity`, `extended_open`, `extended_distance`, `extended_time`. 31 Catch2 cases pass in
+> `cpp-ci` release (`-Werror`) and under ASan; `vrp-cli verify-split --instance <name>` runs the gate.
+> New inputs: `data/benchmarks/*.{instance,matrix}.csv` (`vrptools benchmarks`),
+> `reference/split_golden.csv`, `reference/split_golden_instances.csv` (`scripts/golden-split.sh`).
+> Legacy behaviour found: `splittingAlgorithmExtended` tests only `cost*k1 < T` (the documented k2 per-stop
+> term is absent); when no admissible segment can cover a store the legacy splitter returns its `1e100`
+> sentinel instead of a partial solution (why the archived drivers set `D = 9000`, `T = 8`);
+> `extractVRP_Solution.m` relies on MATLAB implicit cell growth and fails in Octave when tours + 1 > n.
+
 | ID | Task | Acceptance |
 |---|---|---|
 | T4.1 | Hand-solved tiny instances (n = 3, 4) with expected splits, capacity-boundary and singleton-trip cases | Catch2 unit tests |

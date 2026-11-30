@@ -4,9 +4,10 @@ from __future__ import annotations
 from pathlib import Path
 
 from .legacy import sha256
+from .benchmarks import BENCHMARK_DIR
 from .paths import DATA_DIR, REFERENCE_DIR, REPO_ROOT
 
-TRACKED_DIRS = [DATA_DIR, REFERENCE_DIR, REPO_ROOT / "legacy" / "matlab"]
+TRACKED_DIRS = [DATA_DIR, REFERENCE_DIR, BENCHMARK_DIR, REPO_ROOT / "legacy" / "matlab"]
 
 
 def write_checksums(extra: list[Path] | None = None) -> Path:

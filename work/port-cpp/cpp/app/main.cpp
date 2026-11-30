@@ -11,6 +11,7 @@
 #include "vrp/graph/tour.hpp"
 #include "vrp/parallel/execution.hpp"
 #include "vrp/pipeline/parity.hpp"
+#include "vrp/vrp/split.hpp"
 #include "vrp/pipeline/report.hpp"
 
 int main(int argc, char** argv) {
@@ -20,10 +21,11 @@ int main(int argc, char** argv) {
   options.add_options()
       ("h,help", "show usage")
       ("version", "print version and toolchain")
-      ("command", "version | info | verify-graph | run (default info)", cxxopts::value<std::string>())
+      ("command", "version | info | verify-graph | verify-split | run (default info)", cxxopts::value<std::string>())
       ("data", "data contract directory (default $VRP_DATA_DIR)", cxxopts::value<std::string>()->default_value(""))
       ("config", "run configuration file (enabled in milestone M5)", cxxopts::value<std::string>()->default_value(""))
-      ("reference", "reference directory (default $VRP_REFERENCE_DIR)", cxxopts::value<std::string>()->default_value(""));
+      ("reference", "reference directory (default $VRP_REFERENCE_DIR)", cxxopts::value<std::string>()->default_value(""))
+      ("instance", "instance name for verify-split (711 or a benchmark name)", cxxopts::value<std::string>()->default_value("711"));
 
   options.parse_positional({"command"});
   auto args = options.parse(argc, argv);
@@ -58,6 +60,38 @@ int main(int argc, char** argv) {
               << "  graph             : " << graph.node_count() << " nodes, " << graph.edge_count()
               << " undirected edges, source node " << mapping[0] << "\n"
               << vrp::render_parity(parity) << "\n";
+    return parity.ok ? 0 : 1;
+  }
+
+  if (command == "verify-split") {
+    const std::filesystem::path data = vrp::io::resolve_data_dir(args["data"].as<std::string>());
+    const std::filesystem::path reference_dir = vrp::io::resolve_reference_dir(args["reference"].as<std::string>());
+    const std::string name = args["instance"].as<std::string>();
+
+    vrp::Instance instance;
+    vrp::DistanceMatrix dist;
+    if (name == "711") {
+      instance = vrp::io::load_instance_csv(data / "instance.csv");
+      instance.capacity = vrp::io::read_json_int(data / "instance_meta.json", "capacity", 0);
+      dist = vrp::io::load_distance_matrix_csv(data / "distance_matrix.csv");
+    } else {
+      const std::filesystem::path dir = data / "benchmarks";
+      instance = vrp::io::load_instance_csv(dir / (name + ".instance.csv"));
+      instance.capacity = vrp::io::read_json_int(dir / (name + ".meta.json"), "capacity", 0);
+      dist = vrp::io::load_distance_matrix_csv(dir / (name + ".matrix.csv"));
+    }
+
+    std::vector<vrp::io::SplitGoldenRow> selected;
+    for (const auto& row : vrp::io::load_split_golden(reference_dir / "split_golden.csv")) {
+      if (row.instance == name) selected.push_back(row);
+    }
+    if (selected.empty()) {
+      std::cerr << "no golden split rows for instance '" << name << "'\n";
+      return 2;
+    }
+
+    const vrp::SplitParity parity = vrp::compare_split_with_golden(selected, instance, dist);
+    std::cout << "vrp-cli verify-split (gate V4, instance " << name << ")\n" << vrp::render_split_parity(parity) << "\n";
     return parity.ok ? 0 : 1;
   }
 

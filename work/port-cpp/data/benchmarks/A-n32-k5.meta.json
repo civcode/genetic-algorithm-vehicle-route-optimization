@@ -1,0 +1,13 @@
+{
+  "name": "A-n32-k5",
+  "nodes": 32,
+  "stores": 31,
+  "capacity": 100,
+  "fleet_hint_from_legacy": 5,
+  "total_demand": 410,
+  "optimal_cost_from_archive": 787.0819,
+  "edge_weight_type": "EUC_2D",
+  "source": "legacy/matlab/final_711_vrp/benchmark/A-n32-k5.mat",
+  "source_sha256": "173cc7ab746929c7894037d10548ec9659bb724ea7d32a53a463844eb81fe754",
+  "matrix_note": "Euclidean sqrt(dRow^2 + dCol^2) in double, canonical depot-first indices"
+}

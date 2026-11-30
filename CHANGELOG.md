@@ -7,6 +7,27 @@ release tags `v0.x-<milestone>` as defined in §17.3 of `work/port-to-cpp-concep
 ## [Unreleased]
 
 ### Added
+- M4 splitting parity (`v0.4-splitter-parity`): `vrp_vrp` splitting DP mirroring `splittingAlgorithm.m`
+  and `splittingAlgorithmExtended.m` (incremental telescoping tour cost, legacy strict `<` tie-breaking,
+  `1e100` infeasibility sentinel), route extraction matching `extractVRP_Solution.m` without its trailing
+  junk trip, `compare_split_with_golden` in `vrp_pipeline`, `vrp-cli verify-split`, `vrptools benchmarks`
+  (plain-text benchmark contracts in `data/benchmarks/`), the Octave golden harness
+  `octave/golden_split.m` + `scripts/golden-split.sh`, and `reference/split_golden.csv` (
+  249 rows) plus `reference/split_golden_instances.csv`.
+
+### Found
+- `splittingAlgorithmExtended.m` only tests `cost * k1 < T`; the documented per-stop `k2` term is absent
+  from the constraint even though `extractVRP_Solution.m` uses it for reporting tour durations.
+- The extended splitter reports its `1e100` sentinel whenever no admissible segment can cover a store
+  (a D/T limit that is tighter than the cheapest out-and-back tour of the farthest store), instead of
+  returning a partial solution. This explains the archived drivers setting `D = 9000`, `T = 8`.
+- `extractVRP_Solution.m` allocates `trip{1..n}` and then writes `trip{tours+1}`, relying on MATLAB's
+  implicit cell growth; Octave raises "out of bound", so that cross-check is skipped for 2 golden rows.
+- Relative paths in `compose.yaml` resolve against the directory containing the compose file: the legacy
+  mount had to become `../../../legacy/matlab` (Docker had silently created empty `work/legacy/matlab`
+  and `work/port-cpp/legacy` mount points, since removed).
+
+### Added
 - M3 C++ core and graph (`v0.3-core-and-graph`): `core` unit types and limits (`Pixel`, `Demand`,
   `Capacity`, `CostLimits`, `TimeModel`, `kDepotId`, `VrpInstance`), `graph` road-skeleton loading with
   CSR plus binary-heap Dijkstra and predecessor tables, store-to-store matrix rebuild, path

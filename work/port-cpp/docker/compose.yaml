@@ -41,7 +41,7 @@ services:
       - ../:/work
       - ../data:/work/data:ro
       - ../reference:/work/reference:ro
-      - ../../legacy/matlab:/work/legacy:ro
+      - ../../../legacy/matlab:/work/legacy:ro
       - vrp-deps:/opt/vrp-deps
       - vrp-ccache:/opt/ccache
     cap_add: [SYS_PTRACE]        # gdb
@@ -80,7 +80,7 @@ services:
     volumes:
       - ../:/work
       - ../reference:/work/reference
-      - ../../legacy/matlab:/work/legacy:ro
+      - ../../../legacy/matlab:/work/legacy:ro
     cpus: "2"
     mem_limit: 4g
 

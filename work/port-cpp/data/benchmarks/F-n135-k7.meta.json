@@ -1,0 +1,13 @@
+{
+  "name": "F-n135-k7",
+  "nodes": 135,
+  "stores": 134,
+  "capacity": 2210,
+  "fleet_hint_from_legacy": 7,
+  "total_demand": 14620,
+  "optimal_cost_from_archive": 1170.6531100619734,
+  "edge_weight_type": "EUC_2D",
+  "source": "legacy/matlab/final_711_vrp/benchmark/F-n135-k7.mat",
+  "source_sha256": "ae9f96578c352c9e1e54968706018db6cfa59df8d8bf16803572131e797d1db9",
+  "matrix_note": "Euclidean sqrt(dRow^2 + dCol^2) in double, canonical depot-first indices"
+}

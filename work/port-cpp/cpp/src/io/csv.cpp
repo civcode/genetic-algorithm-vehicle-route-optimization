@@ -130,6 +130,53 @@ Instance load_instance_dir(const std::filesystem::path& data_dir) {
 }
 
 
+
+std::vector<std::string> split_csv_quoted(const std::string& line) {
+  std::vector<std::string> fields;
+  std::string field;
+  bool quoted = false;
+  for (std::size_t i = 0; i < line.size(); ++i) {
+    const char c = line[i];
+    if (quoted) {
+      if (c == '"') {
+        if (i + 1 < line.size() && line[i + 1] == '"') {
+          field += '"';
+          ++i;
+        } else {
+          quoted = false;
+        }
+      } else {
+        field += c;
+      }
+    } else if (c == '"') {
+      quoted = true;
+    } else if (c == ',') {
+      fields.push_back(field);
+      field.clear();
+    } else {
+      field += c;
+    }
+  }
+  fields.push_back(field);
+  return fields;
+}
+
+std::vector<double> parse_numbers(const std::string& text) {
+  std::vector<double> values;
+  std::istringstream stream(text);
+  std::string token;
+  while (stream >> token) values.push_back(std::stod(token));
+  return values;
+}
+
+std::vector<int> parse_ints(const std::string& text) {
+  std::vector<int> values;
+  std::istringstream stream(text);
+  std::string token;
+  while (stream >> token) values.push_back(std::stoi(token));
+  return values;
+}
+
 std::vector<RoadNode> load_road_nodes_csv(const std::filesystem::path& path) {
   std::ifstream in(path);
   if (!in) throw std::runtime_error("cannot open " + path.string());
@@ -244,6 +291,106 @@ OptPathReference load_optpath_reference(const std::filesystem::path& min_length_
     throw std::runtime_error("optpath reference files disagree on node count");
   }
   return reference;
+}
+
+
+std::vector<GoldenInstance> load_golden_instances(const std::filesystem::path& path) {
+  std::ifstream in(path);
+  if (!in) throw std::runtime_error("cannot open " + path.string());
+  std::string line;
+  if (!std::getline(in, line)) throw std::runtime_error("empty golden instance file: " + path.string());
+  const auto header = split_csv(line);
+  const int name_i = field_index(header, "instance");
+  const int n_i = field_index(header, "n");
+  const int cap_i = field_index(header, "capacity");
+  const int coords_i = field_index(header, "coords");
+  const int demand_i = field_index(header, "demands");
+  if (name_i < 0 || n_i < 0 || cap_i < 0 || coords_i < 0 || demand_i < 0) {
+    throw std::runtime_error("unexpected golden instance header: " + line);
+  }
+
+  std::vector<GoldenInstance> instances;
+  for (; std::getline(in, line);) {
+    if (trim(line).empty()) continue;
+    const auto fields = split_csv_quoted(line);
+    GoldenInstance golden;
+    golden.name = trim(fields[static_cast<std::size_t>(name_i)]);
+    golden.n = std::stoi(fields[static_cast<std::size_t>(n_i)]);
+    golden.capacity = std::stoi(fields[static_cast<std::size_t>(cap_i)]);
+    const auto coords = parse_numbers(fields[static_cast<std::size_t>(coords_i)]);
+    golden.demand = parse_numbers(fields[static_cast<std::size_t>(demand_i)]);
+    if (coords.size() != static_cast<std::size_t>(2 * (golden.n + 1))) {
+      throw std::runtime_error(golden.name + ": coords do not match n");
+    }
+    if (golden.demand.size() != static_cast<std::size_t>(golden.n + 1)) {
+      throw std::runtime_error(golden.name + ": demands do not match n");
+    }
+    for (int i = 0; i <= golden.n; ++i) {
+      Point point;
+      point.row_px = coords[static_cast<std::size_t>(2 * i)];
+      point.col_px = coords[static_cast<std::size_t>(2 * i + 1)];
+      golden.coords.push_back(point);
+    }
+    instances.push_back(std::move(golden));
+  }
+  return instances;
+}
+
+std::vector<SplitGoldenRow> load_split_golden(const std::filesystem::path& path) {
+  std::ifstream in(path);
+  if (!in) throw std::runtime_error("cannot open " + path.string());
+  std::string line;
+  if (!std::getline(in, line)) throw std::runtime_error("empty golden split file: " + path.string());
+  const auto header = split_csv(line);
+  auto index = [&](const char* name) {
+    const int i = field_index(header, name);
+    if (i < 0) throw std::runtime_error(std::string("split golden header lacks ") + name);
+    return i;
+  };
+  const int instance_i = index("instance"), variant_i = index("variant"), n_i = index("n");
+  const int cap_i = index("capacity"), d_i = index("D"), t_i = index("T"), k1_i = index("k1");
+  const int k2_i = index("k2"), order_i = index("order"), cost_i = index("expected_cum_cost");
+  const int p_i = index("expected_p"), trips_i = index("expected_trips");
+  const int lens_i = index("expected_trip_lengths"), check_i = index("extraction_check");
+
+  std::vector<SplitGoldenRow> rows;
+  for (; std::getline(in, line);) {
+    if (trim(line).empty()) continue;
+    const auto fields = split_csv_quoted(line);
+    SplitGoldenRow row;
+    row.instance = trim(fields[static_cast<std::size_t>(instance_i)]);
+    row.variant = trim(fields[static_cast<std::size_t>(variant_i)]);
+    row.n = std::stoi(fields[static_cast<std::size_t>(n_i)]);
+    row.capacity = std::stoi(fields[static_cast<std::size_t>(cap_i)]);
+    row.D = std::stod(fields[static_cast<std::size_t>(d_i)]);
+    row.T = std::stod(fields[static_cast<std::size_t>(t_i)]);
+    row.k1 = std::stod(fields[static_cast<std::size_t>(k1_i)]);
+    row.k2 = std::stod(fields[static_cast<std::size_t>(k2_i)]);
+    row.order = parse_ints(fields[static_cast<std::size_t>(order_i)]);
+    row.expected_p_legacy = parse_ints(fields[static_cast<std::size_t>(p_i)]);
+    row.extraction_check = trim(fields[static_cast<std::size_t>(check_i)]);
+
+    const std::string cost_text = trim(fields[static_cast<std::size_t>(cost_i)]);
+    row.expected_cum_cost_px = std::stod(cost_text);
+
+    const std::string trips_text = trim(fields[static_cast<std::size_t>(trips_i)]);
+    if (trips_text != "infeasible") {
+      std::istringstream stream(trips_text);
+      std::string chunk;
+      while (std::getline(stream, chunk, ';')) {
+        row.expected_trips.push_back(parse_ints(chunk));
+      }
+      row.expected_trip_lengths_px = parse_numbers(trim(fields[static_cast<std::size_t>(lens_i)]));
+    }
+    if (static_cast<int>(row.order.size()) != row.n) {
+      throw std::runtime_error(row.instance + ": order length does not match n");
+    }
+    if (static_cast<int>(row.expected_p_legacy.size()) != row.n + 1) {
+      throw std::runtime_error(row.instance + ": P length does not match n+1");
+    }
+    rows.push_back(std::move(row));
+  }
+  return rows;
 }
 
 std::filesystem::path resolve_reference_dir(const std::string& from_option) {
