@@ -21,6 +21,8 @@ from .legacy import map_image_path
 from .paths import DATA_DIR, MAP_HEIGHT, MAP_WIDTH
 from .results import RunResult
 
+ROUTE_LINE_WIDTH = 10  # px at the native 3520x2547 map resolution
+
 TRIP_COLORS = [
     (228, 26, 28), (55, 126, 184), (77, 175, 74), (152, 78, 152),
     (255, 127, 0), (166, 86, 40), (224, 138, 174), (44, 160, 44),
@@ -193,13 +195,14 @@ def study_area_box(base: Image.Image, margin: int = 12) -> tuple[int, int, int, 
             min(base.width - 1, int(cols.max()) + margin), min(base.height - 1, int(rows.max()) + margin))
 
 
-def _draw_legend(draw: ImageDraw.ImageDraw, run: RunResult, selected: list[int]) -> None:
+def _draw_legend(draw: ImageDraw.ImageDraw, run: RunResult, selected: list[int], *, scale: float = 1.0,
+                 height: int = MAP_HEIGHT) -> None:
     """Colour key in the lower-left corner, the way the term-project slides labelled each truck.
 
     Pixels are the authoritative cost unit, so the legend shows pixels first and the calibrated km next to
-    it (PX_PER_KM is a presentation conversion only).
+    it (PX_PER_KM is a presentation conversion only). `scale` shrinks the key for cropped figures.
     """
-    font = _font(18)
+    font = _font(max(11, int(round(18 * scale))))
     rows = [
         f"truck {run.routes[i].route_id}: {run.routes[i].stores} stops, {run.routes[i].truck_demand:.0f} units, "
         f"{run.routes[i].tour_distance_px:,.0f} px = {run.routes[i].tour_distance_km:.2f} km"
@@ -207,16 +210,18 @@ def _draw_legend(draw: ImageDraw.ImageDraw, run: RunResult, selected: list[int])
     ]
     rows.append(f"total {run.total_px:,.0f} px = {run.total_km:.2f} km   seed {run.seed}")
 
-    pad, line_height, swatch, box_width = 14, 30, 34, 640
-    height = pad * 2 + line_height * len(rows)
-    x0, y0 = 28, MAP_HEIGHT - height - 28
-    draw.rectangle((x0, y0, x0 + box_width, y0 + height), fill=(255, 255, 255, 215),
+    pad, line_height, swatch = int(14 * scale), int(30 * scale), int(34 * scale)
+    box_width = int(640 * scale)
+    key_height = pad * 2 + line_height * len(rows)
+    x0, y0 = 28, height - key_height - 28
+    draw.rectangle((x0, y0, x0 + box_width, y0 + key_height), fill=(255, 255, 255, 215),
                    outline=(0, 0, 0, 255), width=3)
     for offset, (text, index) in enumerate(zip(rows, selected + [None])):
         y = y0 + pad + offset * line_height
         if index is not None:
             color = TRIP_COLORS[run.routes[index].route_id % len(TRIP_COLORS)]
-            draw.line((x0 + pad, y + 12, x0 + pad + swatch, y + 12), fill=color + (255,), width=8)
+            draw.line((x0 + pad, y + line_height // 2, x0 + pad + swatch, y + line_height // 2),
+                      fill=color + (255,), width=max(4, int(8 * scale)))
         draw.text((x0 + pad + swatch + 14, y + 2), text, fill=(10, 10, 10, 255), font=font)
 
 
@@ -246,7 +251,7 @@ def _draw(
             points += [_image_xy(coords[node]) for node in paths.get((store_from, store_to), [])]
             points.append(_image_xy(positions[store_to]))
             if len(points) >= 2:
-                draw.line(points, fill=color + (215,), width=5, joint="curve")
+                draw.line(points, fill=color + (215,), width=ROUTE_LINE_WIDTH, joint="curve")
 
     for index in selected:
         route = run.routes[index]
@@ -262,9 +267,6 @@ def _draw(
                  fill=(255, 215, 0, 255), outline=(0, 0, 0, 255), width=3)
     draw.text((depot_col + 12, depot_row - 14), "DEPOT", fill=(0, 0, 0, 255), font=_font(16))
 
-    if route_indices is None:
-        _draw_legend(draw, run, selected)
-
     merged = Image.alpha_composite(base.convert("RGBA"), overlay)
     if crop_box:
         merged = merged.crop(crop_box)
@@ -275,6 +277,12 @@ def _draw(
             min(base.width, depot_col + crop_radius),
             min(base.height, depot_row + crop_radius),
         ))
+
+    if route_indices is None:
+        # After the crop, so a cropped figure keeps its complete colour key instead of losing the bottom
+        # rows of the key that were placed relative to the uncropped map height.
+        _draw_legend(ImageDraw.Draw(merged), run, selected,
+                     scale=min(1.0, merged.width / 2200.0), height=merged.height)
 
     figure_dir = run.figure_dir()
     figure_dir.mkdir(parents=True, exist_ok=True)
