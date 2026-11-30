@@ -23,6 +23,19 @@ release tags `v0.x-<milestone>` as defined in §17.3 of `work/port-to-cpp-concep
 - `legacy/matlab/`: committed frozen copy of the legacy MATLAB code and small data (4.8 MB) used to
   regenerate golden values.
 - Project venv `.venv` (system-site-packages) with pinned `work/port-cpp/python/requirements.txt`.
+- M2 container toolchain: `work/port-cpp/docker/Dockerfile` (Ubuntu 24.04, g++ 13.3, cmake 3.28.3,
+  ninja, gdb, valgrind, ccache, sanitizer libs, uid 1000 identity, recorded `/opt/toolchain.txt`),
+  `compose.yaml` (`cpp-dev`, `cpp-ci` with read-only sources + fixed 8-CPU budget, `octave-parity`
+  behind the `parity` profile), `docker/.dockerignore`, `docker/images.lock.json`.
+- `work/port-cpp/scripts/`: `docker.sh` (buildx/CLI state redirected because `~/.docker` is read-only),
+  `fetch-deps.sh` (sha256 verification of pinned archives), `ci.sh` (release `-Werror` + ASan + tracer),
+  `pin-images.sh` (image ids and resolved toolchain versions).
+- `work/port-cpp/cpp/`: CMake skeleton with the seven domain libraries (`vrp_core`, `vrp_graph`,
+  `vrp_io`, `vrp_parallel`, `vrp_genetic`, `vrp_vrp`, `vrp_pipeline`), `vrp_parallel_tbb` behind
+  `VRP_ENABLE_TBB`, FetchContent pins with `URL_HASH` plus local-archive bridging, `vrp-cli`
+  (cxxopts, positional `version|info|run`), and 7 Catch2 test files (14 test cases).
+- `work/port-cpp/docker/README.md`: container layout, commands, toolchain ledger, verified results and
+  the documented deviations from the concept sketch.
 
 ### Verified (gate results)
 - **V0** data contract validation: 17/17 checks OK.
@@ -30,6 +43,11 @@ release tags `v0.x-<milestone>` as defined in §17.3 of `work/port-to-cpp-concep
   0.000000 px, 100 % predecessor agreement, 39 unreachable nodes matched (source node 2437).
 - **V2** rebuilt pairwise matrix within legacy rounding: max 0.500 px, 100 % within 1 px,
   min/mean/max 15 / 1471 / 3661 px — matching the archive audit.
+- **M2 build environment**: 14 Catch2 cases pass inside `cpp-ci` in release with `-Werror` and under
+  AddressSanitizer; oneTBB 2023.2.0 builds from its pinned archive with `VRP_ENABLE_TBB=ON` and
+  `reduce_sum` is bit-identical between the sequential and TBB paths; gdb breakpoints work in-container;
+  `valgrind -q vrp-cli info` reports no errors; `vrp-cli info` reproduces the audited instance facts
+  (189 nodes, capacity 500, demand 3200, 7 implied vehicles, 15 / 1470.5 / 3661 px).
 
 ## [v0.0-concept] - 2026-11-30
 

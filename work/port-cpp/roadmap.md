@@ -64,6 +64,15 @@ after M1.
 
 ### M2 — containerized build environment (`v0.2-container-build`)
 
+> **Status: complete.** `cpp-dev` + `cpp-ci` images build from `docker/Dockerfile`; `compose.yaml` implements
+> the mount/volume policy; `scripts/fetch-deps.sh` verifies the pinned archives; CMake skeleton with seven
+> library targets configures and builds, 14 Catch2 tests pass in release (`-Werror`), debug and ASan runs,
+> and the tracer bullet works (`vrp-cli --version`, `vrp-cli info` reading `/work/data`). `oneTBB` builds
+> from its pinned archive with `-DVRP_ENABLE_TBB=ON` and the sequential/TBB determinism test passes.
+> Deviations (documented in `docker/README.md`): CI build dir is `/ci/build` because mountpoints cannot be
+> created inside the read-only `/work` mount; `mem_limit` instead of `memory`; `octave-parity` defined but
+> not pulled yet (disk + M4); images pinned by local image id pending registry digests.
+
 | ID | Task | Output |
 |---|---|---|
 | T2.1 | `work/port-cpp/docker/Dockerfile` for `cpp-dev` (Ubuntu base, gcc 13, cmake, ninja, gdb, valgrind, ccache) and `cpp-ci` (pinned by digest) | 2 images |

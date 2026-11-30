@@ -1,0 +1,4 @@
+# The image is a toolchain only: sources are bind-mounted, dependency archives come from the repo.
+# Keep the build context tiny.
+deps/
+*.md

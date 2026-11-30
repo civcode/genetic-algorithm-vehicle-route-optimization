@@ -1,0 +1,91 @@
+# Docker topology for the C++ port (work/port-to-cpp-concept.md §16.2).
+#
+# This compose file lives in work/port-cpp/docker/, and the canonical container path is
+# /work == work/port-cpp. Repo root is two levels up (../../).
+#
+# Rules encoded here:
+#   * sources are bind-mounted, never a named volume -> git/IDE/grep all work on the host;
+#   * data/ and reference/ are read-only, so no test or CLI run can move a golden value;
+#   * containers run as the host uid/gid (1000:1000);
+#   * FetchContent cache and ccache are named volumes, keeping ~1 GB out of the project tree;
+#   * cpp-ci has a fixed CPU budget, because performance gates (V8) are meaningless otherwise;
+#   * octave-parity is behind the "parity" profile so a normal build does not pull ~1.5 GB.
+
+name: vrp-port
+
+x-toolchain-env: &toolchain_env
+  VRP_DATA_DIR: /work/data
+  VRP_REFERENCE_DIR: /work/reference
+  VRP_LEGACY_DIR: /work/legacy
+  VRP_DEPS_DIR: /opt/vrp-deps
+  CCACHE_DIR: /opt/ccache
+  CATCH2_ARCHIVE: /work/docker/deps/catch2-3.16.1.tar.gz
+  CXXOPTS_ARCHIVE: /work/docker/deps/cxxopts-3.3.1.tar.gz
+  TBB_ARCHIVE: /work/docker/deps/onetbb-2023.2.0.tar.gz
+
+x-toolchain-build: &toolchain_build
+  context: .
+  dockerfile: Dockerfile
+
+services:
+  cpp-dev:
+    build:
+      <<: *toolchain_build
+    image: vrp-cpp-dev:local
+    user: "1000:1000"
+    working_dir: /work
+    environment:
+      <<: *toolchain_env
+      CMAKE_BUILD_PARALLEL_LEVEL: "16"
+    volumes:
+      - ../:/work
+      - ../data:/work/data:ro
+      - ../reference:/work/reference:ro
+      - ../../legacy/matlab:/work/legacy:ro
+      - vrp-deps:/opt/vrp-deps
+      - vrp-ccache:/opt/ccache
+    cap_add: [SYS_PTRACE]        # gdb
+    cpus: "16"
+    mem_limit: 12g
+    stdin_open: true
+    tty: true
+
+  cpp-ci:
+    build:
+      <<: *toolchain_build
+    image: vrp-cpp-ci:local
+    user: "1000:1000"
+    working_dir: /work
+    environment:
+      <<: *toolchain_env
+      CMAKE_BUILD_PARALLEL_LEVEL: "8"
+    volumes:
+      - ../:/work:ro                     # immutable tree for benchmark/parity numbers
+      - ci-build:/ci/build              # CI build tree lives outside the read-only source mount
+      - ci-results:/ci/results          # CI artifacts, host-readable through docker cp / volume
+      - vrp-deps:/opt/vrp-deps
+      - vrp-ccache:/opt/ccache
+    cpus: "8"
+    mem_limit: 8g
+
+  octave-parity:
+    profiles: ["parity"]
+    # Pinned by digest before first use (scripts/pin-images.sh writes docker/images.lock.json).
+    image: gnuoctave/octave:9.1.0
+    user: "1000:1000"
+    working_dir: /work
+    environment:
+      HOME: /tmp
+      OCTAVE_PATH: /work/legacy/final_711_vrp
+    volumes:
+      - ../:/work
+      - ../reference:/work/reference
+      - ../../legacy/matlab:/work/legacy:ro
+    cpus: "2"
+    mem_limit: 4g
+
+volumes:
+  vrp-deps: {}
+  vrp-ccache: {}
+  ci-build: {}
+  ci-results: {}
