@@ -6,6 +6,23 @@ release tags `v0.x-<milestone>` as defined in §17.3 of `work/port-to-cpp-concep
 
 ## [Unreleased]
 
+### Added (independent reference solver, test-only)
+- `tools/ortools_reference.py` + `scripts/ortools-ref.sh` + a profile-gated `ortools` compose service
+  (`docker/Dockerfile.ortools`, `python:3.12-slim`, `ortools==9.14.6206`). Google OR-Tools' routing model runs
+  against the frozen distance matrices to put an independently computed cost under the port's answers. It is
+  outside the `vrptools` package, is never imported by the port, and feeds no gate.
+- `results/ortools-reference.json` (120 s guided-local-search bound per instance, unrounded metric):
+  A-n32-k5 787.0819 - exactly the archive's stored optimum, which validates the frozen instance data and the
+  cost convention; B-n39-k5 553.1565, which is *below* the archive's stored 553.2674 and confirms the archive's
+  table holds upper bounds rather than proven optima; M-n200-k17 1329.22.
+- Against the port's `benchmark_pop40` best of 30 seeds: equal on A-n32-k5 and B-n39-k5, port better on
+  A-n80-k10 (−1.34 %) and F-n135-k7 (−3.08 %), OR-Tools better on A-n45-k6 (+0.32 %) and M-n200-k17 (+2.68 %).
+- **711 finding:** OR-Tools reaches 42 499 px with seven vehicles, 2.8 % below the legacy's published
+  43 712 px. The published term-project solution is a strong GA result, not an optimum, and the port's
+  authoritative 44 229 px sits 4.1 % above a modern solver on the same frozen map data. Gate V7 is unchanged -
+  it measures parity with the published band, not distance from an optimum - and the gap is now documented
+  rather than assumed away.
+
 ### Added (M9 units, calibration, time model, export and benchmark metric, `v0.9-units-and-geo`)
 - `vrptools calibrate` → `reference/calibration.json`: the adopted 470.12 px/km anchor (67.2 km = 31 592 px,
   the only px/km pair in the archive), the archived `k1`/`k2` operating-time model, and an independent

@@ -61,6 +61,9 @@ work/port-cpp/docker/deps/*.tar.gz
 .cache/
 
 
+# External reference solver output (test-only evidence, kept small)
+!work/port-cpp/results/ortools-reference.json
+
 # Regenerable exports from vrptools export (GeoJSON / KML)
 work/port-cpp/results/**/*.geojson
 work/port-cpp/results/**/*.kml

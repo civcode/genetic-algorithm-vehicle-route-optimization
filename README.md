@@ -68,6 +68,7 @@ Python toolchain (`vrptools`, in the project venv from `work/port-cpp/python`):
 .venv/bin/python -m vrptools calibrate                                      # px/km, time model, gate V7 band
 .venv/bin/python -m vrptools bench-metrics results/benchmark_pop40-M-n200-k17-sweep  # CVRPLIB metric re-scoring
 .venv/bin/python -m vrptools export reference-parity_full-20090614 --format both     # GeoJSON / KML
+scripts/ortools-ref.sh --instances all --time-limit 120                      # independent reference (test-only)
 .venv/bin/python -m vrptools compare <run>   # gates V5/V7 against reference/published_results.json
 .venv/bin/python -m vrptools plot <run>      # convergence + per-trip charts
 .venv/bin/python -m vrptools map <run>       # route overlay on the 2009 map, one colour per truck
@@ -169,6 +170,35 @@ the M-n200-k17 best run moves from +3.24 % to -0.60 % (on the port's unrounded m
 modern CVRPLIB best-known cost on the rounded metric). It also moves the parallel ceiling, which is set by
 how many independent evaluations a generation exposes: 6.81× at 16 threads with population 40, against
 4.6-4.8× at 8 threads with population 20.
+
+## Independent reference solver (test-only)
+
+`scripts/ortools-ref.sh` runs Google OR-Tools' routing model against the same frozen distance matrices, in a
+pinned container (`docker/Dockerfile.ortools`, `ortools==9.14.6206`). It is deliberately outside the
+`vrptools` package, is never imported by the port, and feeds no gate: its only job is to answer "how good is
+the port's answer in absolute terms", which the archive cannot answer because its own optimum table is
+historical AUGER-era data.
+
+Costs below are on the port's unrounded metric. Port column is `benchmark_pop40`, best of 30 seeds; OR-Tools
+is a 120 s guided-local-search bound (not a proof of optimality).
+
+| instance | port best | port mean | OR-Tools | port vs OR-Tools |
+|---|---|---|---|---|
+| A-n32-k5 | 787.08 | 787.18 | 787.08 | −0.00 % |
+| B-n39-k5 | 553.16 | 561.05 | 553.16 | −0.00 % |
+| A-n45-k6 | 956.00 | 963.78 | 952.91 | +0.32 % |
+| A-n80-k10 | 1776.03 | 1822.88 | 1800.07 | −1.34 % |
+| F-n135-k7 | 1172.63 | 1199.53 | 1209.84 | −3.08 % |
+| M-n200-k17 | 1364.79 | 1397.34 | 1329.22 | +2.68 % |
+| 711 (parity_full) | 44 229 | 44 229 | 42 499 | +4.07 % |
+
+Three things follow from this table. The port ties an independent solver exactly on the two instances where
+both reach the same tour, and beats a 120 s OR-Tools run on A-n80-k10 and F-n135-k7, so the C++ GA and the
+splitting DP are doing real work rather than reproducing a weak baseline. OR-Tools also reproduces the
+archive's stored optimum for A-n32-k5 exactly (787.0819), which validates the frozen instance data and the
+cost convention. And on 711 the independent solver reaches 42 499 px with seven vehicles, 2.8 % *below* the
+legacy's published 43 712 px - so the published term-project solution is a good GA result, not an optimum,
+and the port's 44 229 px sits 4.1 % above what a modern solver finds on the same frozen map data.
 
 ## Current gate status
 

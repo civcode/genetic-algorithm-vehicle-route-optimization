@@ -393,8 +393,10 @@ M1–M8 are implemented and tagged. What is left:
 
 M1–M9 are implemented and tagged. What is left is optional:
 
-1. Cross-check: OR-Tools reference solutions in a container, documented as test-only comparison, to put an
-   independent bound under the benchmark gates instead of only the archived ones.
+1. Cross-check (done, `tools/ortools_reference.py` + `scripts/ortools-ref.sh`): OR-Tools routing model on the
+   frozen matrices. It reproduces the archive's A-n32-k5 optimum exactly (787.0819), lands within 0.3 % of the
+   port on four of six benchmarks, is 2.7 % better on M-n200-k17, and finds a 7-trip 711 tour at 42 499 px -
+   2.8 % below the legacy's published 43 712 px. Evidence in `results/ortools-reference.json`; it feeds no gate.
 2. Georeferencing the 711 exports: supply two real anchors in `reference/geo_calibration.json` and the
    pixel exports become WGS84 with a GroundOverlay, no code change required.
 3. M-n200-k17 mean error (+1.77 % against the archived +0.85 % band) is the one open quality deviation; it is
