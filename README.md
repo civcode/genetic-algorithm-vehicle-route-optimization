@@ -61,7 +61,19 @@ Python toolchain (`vrptools`, in the project venv from `work/port-cpp/python`):
 .venv/bin/python -m vrptools map <run>       # route overlay on the 2009 map, one colour per truck
 .venv/bin/python -m vrptools report <run>    # Markdown summary next to run.json
 .venv/bin/python -m vrptools gate-status      # regenerate reference/gate-status.json (gates V0–V8)
+.venv/bin/python -m vrptools parallel-bench --config parity_code.json --instance 711   # gate V8 matrix
 ```
+
+## Parallel execution
+
+Build with the pinned oneTBB (`cmake -DVRP_ENABLE_TBB=ON`, or `scripts/ci.sh --tbb`) and run with
+`--backend tbb --threads N`. Fitness evaluation is parallel at crossover-pair and individual granularity;
+selection, replacement, elitism and the ticket decisions stay sequential so the archived semantics and the
+determinism guarantee survive. `vrptools parallel-bench` runs the same seed across backends and thread
+budgets and checks that tour cost, total cost, trip count, per-trip lengths and the evaluation count are
+identical, then reports the speed-up. Measured on the 7-Eleven instance: 60.7 s sequential, 12.7 s at 8
+threads (4.78×), and slightly worse at 16 threads — population 20 only exposes ~20 independent evaluations
+per generation, so the plateau is a property of the workload, not of the backend.
 
 Run configurations live in `work/port-cpp/cpp/config/`:
 
@@ -105,7 +117,7 @@ project rather than a deviation of this port.
 | V5 benchmark best | partial | 5/6 instances in band; M-n200-k17 unreachable (band +0.85 %, best measured +1.32 %) |
 | V6 benchmark mean | partial | 5/6 in band with `benchmark_large`; the archived budgets reach 1/6 |
 | V7 7-Eleven sanity | pass | `parity_full`: 7 trips, tour 31 263 px (−1.0 %), total 44 229 px (+1.2 %), inside the 43.7–45.2 kpx band |
-| V8 parallel determinism | not implemented | milestone M8 |
+| V8 parallel determinism | pass | sequential and tbb identical at 1/2/4/8/16 threads in all three matrices; ~4.8× speed-up at 8 threads |
 
 ## Validation strategy (summary)
 

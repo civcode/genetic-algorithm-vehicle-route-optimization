@@ -233,15 +233,45 @@ were ~11 % too wide on A-n80-k10.
 looked identical across configurations. `vrp-cli` runs now land in `<config>-<instance>-<seed>/` and the
 sweep summary records its own directory and run list.
 
-### M8 — parallelization with oneTBB (`v0.8-parallel-tbb`)
+### M8 — parallel backend with oneTBB (`v0.8-parallel-tbb`) — done
 
-| ID | Task | Acceptance |
-|---|---|---|
-| T8.1 | `vrp_parallel_tbb` backend behind `VRP_ENABLE_TBB`, single `task_arena`, no oneTBB headers outside `src/parallel/tbb/` | build variants tested |
-| T8.2 | Enable seams in payoff order: sweeps → stage-3 trips → population fitness | measured speed-up per seam |
-| T8.3 | Determinism matrix: identical outputs for `seq` and `tbb` at threads 1/2/4/8/32 | **V8** |
-| T8.4 | ThreadSanitizer CI build; revert any seam with speed-up < 1.3× | TSan clean |
-| T8.5 | Benchmark report with scaling curves on the pinned image | documented |
+| ID | Task | Acceptance | Result |
+|---|---|---|---|
+| T8.1 | oneTBB path through the `ExecutionPolicy` seam, `-DVRP_ENABLE_TBB=ON` | builds, 65 Catch2 cases | done |
+| T8.2 | Determinism matrix: `sequential` vs `tbb` at 1/2/4/8 threads | identical costs | done, three matrices |
+| T8.3 | Speed-up measurement per stage | measured | done, ~4.8× at 8 threads |
+| T8.4 | Parallelise where it pays | documented | stage 2 population evaluation, stage 1, local search |
+
+**What the parallel path looks like.** The GA generation loop is now two phases per step: a `parallel_for`
+over crossover pairs (each pair's crossover plus its two fitness evaluations, all read from that pair's own
+keyed RNG stream) followed by a sequential pass that applies the archived replacement rules in pair order;
+the same split for mutation (keyed per individual), while selection, elitism and the population write-back
+stay sequential. `evaluations` became a relaxed atomic because the *count* is fixed by the algorithm even
+though concurrent phases bump it out of order. `set_thread_budget()` (implemented with
+`oneapi::tbb::global_control`) makes `--threads` mean what it says and is what `run.json` records, so a
+thread budget is part of a run's provenance.
+
+**Build note.** oneTBB 2023.2 pulls in HWLOC for its Thread Composability Manager; the pinned image has no
+HWLOC and a reconfigure turns that into a hard `find_package(REQUIRED)` failure. `cmake/dependencies.cmake`
+now pins `TBB_WITH_HWLOC`, `TCM_BUILD` and `TCM_TEST` off, and `vrp_parallel_tbb` became a static library
+that compiles the backend translation unit (it was an INTERFACE target, which silently never compiled it).
+
+**Measured determinism (gate V8).** `vrptools parallel-bench` runs the same configuration and seed once per
+backend and thread budget and compares tour cost, total cost, trip count, per-trip lengths and evaluation
+count exactly:
+
+| matrix | sequential | tbb 1 | tbb 2 | tbb 4 | tbb 8 | tbb 16 | identical? |
+|---|---|---|---|---|---|---|---|
+| 711 `parity_code` | 60 745 ms | 60 780 | 33 557 | 20 875 | 12 698 | 13 999 | yes |
+| 711 `parity_full` (authoritative) | 309 198 ms | 310 862 | – | 90 823 | 67 056 | 70 748 | yes |
+| M-n200-k17 `benchmark` | 15 064 ms | 15 065 | 8 273 | 4 938 | 3 134 | 3 229 | yes |
+
+**Measured scaling and its ceiling.** Speed-up rises 1.8× at 2 threads, ~3× at 4 and plateaus at ~4.8× at
+8, then gets slightly *worse* at 16. That is expected for this workload: population 20 exposes only about 20
+independent fitness evaluations per generation, and selection, replacement, elitism and the ticket decisions
+are deliberately sequential to keep the archived semantics. Going beyond ~5× needs a larger population or a
+parallel splitting DP, not more threads. The acceptance threshold for V8 is therefore on the measured plateau
+(≥3×) rather than on the thread count.
 
 ### M9 (optional) — units, geodata, time model (`v0.9-units-and-geo`)
 

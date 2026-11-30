@@ -63,6 +63,13 @@ def main(argv: list[str] | None = None) -> int:
     sweep.add_argument("--backend", default=None, choices=["sequential", "tbb"])
     sweep.add_argument("--threads", type=int, default=None)
 
+    bench = sub.add_parser("parallel-bench", help="gate V8: determinism and speed-up across backends and thread budgets")
+    bench.add_argument("--config", default="parity_code.json")
+    bench.add_argument("--instance", default=None)
+    bench.add_argument("--seed", type=int, default=20090614)
+    bench.add_argument("--threads", default="1,2,4,8,16", help="comma separated thread budgets")
+    bench.add_argument("--label", default=None, help="name for the result bundles")
+
     for name, help_text in (
         ("compare", "compare a run with the published legacy results (V5/V7)"),
         ("plot", "convergence and per-trip charts for a run"),
@@ -149,6 +156,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  total px  min {stats['total_px_min']:.0f}  median {stats['total_px_median']:.0f}  "
               f"max {stats['total_px_max']:.0f}  stdev {stats['total_px_stdev']:.1f}")
         print(f"  trips     min {stats['trips_min']}  mode {stats['trips_mode']}  max {stats['trips_max']}")
+    elif args.cmd == "parallel-bench":
+        from .parallelbench import render_bench, run_bench
+
+        summary = run_bench(
+            config=args.config, instance=args.instance, seed=args.seed,
+            threads=tuple(int(value) for value in args.threads.split(",") if value),
+            label=args.label,
+        )
+        print(render_bench(summary))
     elif args.cmd == "compare":
         from pathlib import Path as _Path
 

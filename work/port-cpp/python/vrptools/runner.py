@@ -14,18 +14,23 @@ from .paths import PROJECT_ROOT, RESULTS_DIR
 
 DOCKER_SCRIPT = PROJECT_ROOT / "scripts" / "docker.sh"
 CLI_BUILD_DIR = "/work/build-ci"
+CLI_TBB_BUILD_DIR = "/work/build-tbb"
 
 
 def _command(config: str, seed: int, out_name: str, *, instance: str | None,
              generations: int | None, backend: str | None, threads: int | None,
              build: bool) -> str:
+    # The oneTBB variant gets its own build tree and its own configure flag, so a determinism matrix does
+    # not keep reconfiguring the sequential build back and forth.
+    build_dir = CLI_TBB_BUILD_DIR if backend == "tbb" else CLI_BUILD_DIR
     parts = [f"cd /work/cpp &&"]
     if build:
         parts.append(
-            f"cmake -B {CLI_BUILD_DIR} -S /work/cpp -G Ninja -DCMAKE_BUILD_TYPE=Release >/dev/null && "
-            f"cmake --build {CLI_BUILD_DIR} >/dev/null &&"
+            f"cmake -B {build_dir} -S /work/cpp -G Ninja -DCMAKE_BUILD_TYPE=Release "
+            f"-DVRP_ENABLE_TBB={'ON' if backend == 'tbb' else 'OFF'} >/dev/null && "
+            f"cmake --build {build_dir} >/dev/null &&"
         )
-    parts.append(f"{CLI_BUILD_DIR}/app/vrp-cli run --config config/{config}")
+    parts.append(f"{build_dir}/app/vrp-cli run --config config/{config}")
     parts.append(f"--seed {seed} --out /work/results/{out_name}")
     if instance:
         parts.append(f"--instance {instance}")

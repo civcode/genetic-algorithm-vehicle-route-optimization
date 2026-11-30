@@ -60,6 +60,9 @@ PipelineResult run_pipeline(const Instance& inst, const DistanceMatrix& dist, co
   PipelineResult result;
   result.seed = config.seed;
   result.config = config;
+  // The thread budget is applied before the backend is described, so run.json records the budget the run
+  // actually ran with, which is what the gate V8 determinism matrix depends on.
+  set_thread_budget(static_cast<std::size_t>(config.threads > 0 ? config.threads : 0));
   const BackendInfo info = backend_info(policy);
   result.backend = info.name;
   result.threads = config.threads > 0 ? config.threads : static_cast<int>(info.threads);

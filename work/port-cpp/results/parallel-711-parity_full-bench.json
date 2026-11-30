@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "label": "711-parity_full",
+  "config": "parity_full.json",
+  "instance": "711",
+  "seed": 20090614,
+  "runs": [
+    {
+      "bundle": "parallel-711-parity_full-sequential",
+      "backend": "sequential",
+      "threads": 1,
+      "threads_requested": 0,
+      "wall_ms": 242210.133565,
+      "evaluations": 9648817,
+      "tsp_px": 31263.0,
+      "total_px": 44229.0,
+      "trips": 7,
+      "trip_px": [
+        2911.0,
+        7081.0,
+        5160.0,
+        5465.0,
+        8416.0,
+        8178.0,
+        7018.0
+      ]
+    },
+    {
+      "bundle": "parallel-711-parity_full-tbb1",
+      "backend": "tbb",
+      "threads": 1,
+      "threads_requested": 1,
+      "wall_ms": 243053.142424,
+      "evaluations": 9648817,
+      "tsp_px": 31263.0,
+      "total_px": 44229.0,
+      "trips": 7,
+      "trip_px": [
+        2911.0,
+        7081.0,
+        5160.0,
+        5465.0,
+        8416.0,
+        8178.0,
+        7018.0
+      ],
+      "speedup_vs_sequential": 0.997
+    },
+    {
+      "bundle": "parallel-711-parity_full-tbb4",
+      "backend": "tbb",
+      "threads": 4,
+      "threads_requested": 4,
+      "wall_ms": 84516.220191,
+      "evaluations": 9648817,
+      "tsp_px": 31263.0,
+      "total_px": 44229.0,
+      "trips": 7,
+      "trip_px": [
+        2911.0,
+        7081.0,
+        5160.0,
+        5465.0,
+        8416.0,
+        8178.0,
+        7018.0
+      ],
+      "speedup_vs_sequential": 2.866
+    },
+    {
+      "bundle": "parallel-711-parity_full-tbb8",
+      "backend": "tbb",
+      "threads": 8,
+      "threads_requested": 8,
+      "wall_ms": 52212.432233,
+      "evaluations": 9648817,
+      "tsp_px": 31263.0,
+      "total_px": 44229.0,
+      "trips": 7,
+      "trip_px": [
+        2911.0,
+        7081.0,
+        5160.0,
+        5465.0,
+        8416.0,
+        8178.0,
+        7018.0
+      ],
+      "speedup_vs_sequential": 4.639
+    },
+    {
+      "bundle": "parallel-711-parity_full-tbb16",
+      "backend": "tbb",
+      "threads": 16,
+      "threads_requested": 16,
+      "wall_ms": 60020.367498,
+      "evaluations": 9648817,
+      "tsp_px": 31263.0,
+      "total_px": 44229.0,
+      "trips": 7,
+      "trip_px": [
+        2911.0,
+        7081.0,
+        5160.0,
+        5465.0,
+        8416.0,
+        8178.0,
+        7018.0
+      ],
+      "speedup_vs_sequential": 4.035
+    }
+  ],
+  "deterministic": true,
+  "disagreements": [],
+  "best_speedup": 4.639,
+  "best_speedup_threads": 8
+}

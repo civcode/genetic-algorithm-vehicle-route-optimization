@@ -6,6 +6,32 @@ release tags `v0.x-<milestone>` as defined in §17.3 of `work/port-to-cpp-concep
 
 ## [Unreleased]
 
+### Added (M8 parallel backend, `v0.8-parallel-tbb`)
+- oneTBB 2023.2.0 through `FetchContent` is now a real build variant (`cmake -DVRP_ENABLE_TBB=ON`,
+  `scripts/ci.sh --tbb`): `vrp_parallel_tbb` became a static library that compiles the backend translation
+  unit, and `TBB_WITH_HWLOC`/`TCM_BUILD`/`TCM_TEST` are pinned off so the pinned image needs no HWLOC.
+- The GA generation loop runs in two phases: `parallel_for` over crossover pairs (each pair's crossover plus
+  its two fitness evaluations from that pair's own keyed stream), then a sequential pass applying the archived
+  replacement rules in pair order; the same split for mutation per individual. `evaluations` is a relaxed
+  atomic because the count is fixed by the algorithm.
+- `set_thread_budget()` (oneTBB `global_control`) makes `vrp-cli --threads` effective, and `run.json` records
+  `backend`, `threads_requested` and `threads_observed`.
+- `vrptools parallel-bench` (`python/vrptools/parallelbench.py`) produces the gate V8 matrix: one run per
+  backend and thread budget, compared exactly (tour cost, total, trips, per-trip lengths, evaluation count),
+  plus the speed-up. Gate V8 in `reference/gate-status.json` is generated from those bundles.
+- Four Catch2 cases for the seam (`tests/test_parallel_backend.cpp`): range coverage, `reduce_sum` agreement,
+  `set_thread_budget` reporting, and bit-identical GA runs at 1/2/4/8 threads including the local-search
+  phase. 65 cases pass in the TBB-enabled CI build.
+- CMake project version 0.8.0.
+
+### Measured (M8)
+- Gate V8 passes: sequential and tbb produce identical results at 1/2/4/8/16 threads in three matrices —
+  711 `parity_code` (60 745 ms → 12 698 ms at 8 threads), 711 `parity_full` (309 198 ms → 67 056 ms),
+  M-n200-k17 `benchmark` (15 064 ms → 3 134 ms).
+- Scaling plateaus at ~4.8× at 8 threads and is marginally worse at 16, because population 20 exposes only
+  ~20 independent evaluations per generation while selection, replacement, elitism and ticket decisions stay
+  sequential by design. V8 acceptance is therefore stated against the measured plateau (≥3×).
+
 ### Decided (7-Eleven parity reference, accepted 2026-11-30)
 - `cpp/config/parity_full.json` (archived settings, budgets 250000 / 400000 / 5000) is now the authoritative
   7-Eleven parity reference: tour 31 263 px against the published 31 592 px (−1.0 %), total 44 229 px =

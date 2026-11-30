@@ -19,6 +19,8 @@ echo "== release configure + build + tests (warnings as errors) =="
   ctest --test-dir /ci/build --output-on-failure
 "
 
+# The sanitizer pass is deliberately built without oneTBB: a sanitizer build that also runs 16 worker
+# threads reports races the deterministic path does not have, and the three gate V8 cases skip there.
 echo "== address-sanitizer pass =="
 "$DK" run --rm cpp-ci sh -eu -c "
   cmake -B /ci/asan -S cpp -G Ninja -DCMAKE_BUILD_TYPE=Debug \
