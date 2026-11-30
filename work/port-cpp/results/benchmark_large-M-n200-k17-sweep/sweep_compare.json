@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "gate": "V5+V6",
+  "kind": "sweep",
+  "instance": "M-n200-k17",
+  "config": "benchmark_large.json",
+  "runs": 10,
+  "optimum": 1373.0,
+  "archived_ga_error_pct": 0.85,
+  "archived_variance_cost_units": 0.0,
+  "acceptance_band_note": "archived relative error plus two standard deviations of the archived runs",
+  "acceptance_error_pct": 0.85,
+  "ours": {
+    "best_error_pct": 1.3227048482972679,
+    "mean_error_pct": 3.03266989618009,
+    "worst_error_pct": 4.348457530774301,
+    "error_stdev_pct": 0.9998302889428273,
+    "best_px": 1391.1607375671215,
+    "mean_px": 1414.6385576745527
+  },
+  "passes_v5": false,
+  "passes_v6": false
+}

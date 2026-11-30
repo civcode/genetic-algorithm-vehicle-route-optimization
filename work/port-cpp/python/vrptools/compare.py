@@ -28,6 +28,21 @@ def _band(value: float, low: float, high: float) -> str:
     return "outside"
 
 
+def acceptance_band(entry: dict) -> float:
+    """V5/V6 acceptance band in percent for one benchmark instance.
+
+    reference/published_results.json records the archived GA's run-to-run variance in *cost units* (the
+    spread of the archived GA's 30-100 runs), so it has to be converted to a percentage of the optimum
+    before it can be added to the archived relative error. The band is the archived error plus two
+    standard deviations of the archived runs.
+    """
+    optimum = float(entry["optimal"])
+    archived_error = float(entry["ga_relative_error_pct"])
+    variance = published()["benchmark_results"]["ga_variance_by_run_set"].get(entry["name"]) or 0.0
+    sigma_pct = 100.0 * (variance ** 0.5) / optimum
+    return archived_error + 2.0 * sigma_pct
+
+
 def compare_eleven(run: RunResult) -> dict:
     """7-Eleven comparison against the published TSP tour, VRP total and trip structure."""
     reference = published()["eleven_results"]
@@ -86,7 +101,7 @@ def compare_benchmarks(run: RunResult) -> dict | None:
     optimum = float(entry["optimal"])
     archived_ga = float(entry["ga"])
     ours = run.total_px
-    variance = published()["benchmark_results"]["ga_variance_by_run_set"].get(run.instance)
+    band = acceptance_band(entry)
     return {
         "gate": "V5",
         "instance": run.instance,
@@ -97,14 +112,12 @@ def compare_benchmarks(run: RunResult) -> dict | None:
         "error_vs_optimum_pct": 100.0 * (ours - optimum) / optimum,
         "archived_error_vs_optimum_pct": float(entry["ga_relative_error_pct"]),
         "delta_vs_archived_ga": ours - archived_ga,
-        "archived_variance": variance,
+        "archived_variance_cost_units": variance,
+        "acceptance_band_note": "archived relative error plus two standard deviations of the archived runs",
         # V5 acceptance in work/port-cpp/roadmap.md: within the archived GA's stated error band plus the
         # run-to-run variance of that band.
-        "acceptance_error_pct": float(entry["ga_relative_error_pct"]) + 2.0 * (
-            (variance ** 0.5) if variance else 0.0
-        ),
-        "passes_v5": 100.0 * (ours - optimum) / optimum
-        <= float(entry["ga_relative_error_pct"]) + 2.0 * ((variance ** 0.5) if variance else 0.0),
+        "acceptance_error_pct": band,
+        "passes_v5": 100.0 * (ours - optimum) / optimum <= band,
         "units": "cost unit of the instance matrix (AUGER coordinate scale, not map pixels)",
     }
 
@@ -129,6 +142,116 @@ def compare_run(run: RunResult, write: bool = True) -> dict:
     if write:
         (run.directory / "compare.json").write_text(json.dumps(report, indent=2) + "\n")
     return report
+
+
+def compare_sweep(directory, write: bool = True) -> dict:
+    """Score a seed sweep (results/<...>-sweep/summary.json) against the archived GA quality.
+
+    The archived solver reported its benchmark numbers as the best result over 30-100 runs, so V5 is
+    judged on the best run of the sweep and V6 on the distribution (mean and spread) of the sweep.
+    """
+    import json
+    import statistics
+
+    directory = Path(directory)
+    summary = json.loads((directory / "summary.json").read_text())
+    entry = next(
+        (item for item in published()["benchmark_results"]["instances"] if item["name"] == summary["instance"]),
+        None,
+    )
+    if entry is None:
+        # A 711 sweep has no AUGER entry; score it against the published 711 total instead.
+        totals = [float(record["total_px"]) for record in summary["runs"]]
+        low, high = ELEVEN_TOTAL_BAND_PX
+        trips = [int(record["trips"]) for record in summary["runs"]]
+        report = {
+            "schema_version": 1,
+            "gate": "V7",
+            "kind": "sweep",
+            "instance": summary["instance"],
+            "config": summary["config"],
+            "runs": summary["statistics"]["count"],
+            "total_px": {
+                "min": min(totals),
+                "median": statistics.median(totals),
+                "max": max(totals),
+                "stdev": summary["statistics"]["total_px_stdev"],
+                "band_px": [low, high],
+                "best_inside_band": low <= min(totals) <= high,
+                "runs_inside_band": sum(1 for total in totals if low <= total <= high),
+            },
+            "trips": {
+                "published": ELEVEN_TRIPS,
+                "min": min(trips),
+                "max": max(trips),
+                "mode": statistics.mode(trips),
+                "mode_matches_published": statistics.mode(trips) == ELEVEN_TRIPS,
+            },
+        }
+        if write:
+            (directory / "sweep_compare.json").write_text(json.dumps(report, indent=2) + "\n")
+        return report
+
+    optimum = float(entry["optimal"])
+    archived_error = float(entry["ga_relative_error_pct"])
+    variance = published()["benchmark_results"]["ga_variance_by_run_set"].get(entry["name"]) or 0.0
+    errors = [100.0 * (float(record["total_px"]) - optimum) / optimum for record in summary["runs"]]
+    band = acceptance_band(entry)
+    report = {
+        "schema_version": 1,
+        "gate": "V5+V6",
+        "kind": "sweep",
+        "instance": entry["name"],
+        "config": summary["config"],
+        "runs": len(errors),
+        "optimum": optimum,
+        "archived_ga_error_pct": archived_error,
+        "archived_variance_cost_units": variance,
+        "acceptance_band_note": "archived relative error plus two standard deviations of the archived runs",
+        "acceptance_error_pct": band,
+        "ours": {
+            "best_error_pct": min(errors),
+            "mean_error_pct": statistics.fmean(errors),
+            "worst_error_pct": max(errors),
+            "error_stdev_pct": statistics.pstdev(errors) if len(errors) > 1 else 0.0,
+            "best_px": min(float(record["total_px"]) for record in summary["runs"]),
+            "mean_px": statistics.fmean(float(record["total_px"]) for record in summary["runs"]),
+        },
+        "passes_v5": min(errors) <= band,
+        # V6: our distribution has to sit in the same quality band as the archived GA runs, i.e. the mean
+        # error is within the acceptance band and the spread is not dramatically wider.
+        "passes_v6": statistics.fmean(errors) <= band,
+    }
+    if write:
+        (directory / "sweep_compare.json").write_text(json.dumps(report, indent=2) + "\n")
+    return report
+
+
+def render_sweep(report: dict) -> str:
+    if report.get("gate") == "V7":
+        total, trips = report["total_px"], report["trips"]
+        return "\n".join([
+            f"sweep {report['config']} on {report['instance']}: {report['runs']} runs",
+            f"  total px : min {total['min']:.0f}  median {total['median']:.0f}  max {total['max']:.0f} "
+            f"(stdev {total['stdev']:.1f})",
+            f"  V7 band  : {total['band_px'][0]:.0f}-{total['band_px'][1]:.0f} px -> "
+            f"{'PASS' if total['best_inside_band'] else 'FAIL'} "
+            f"({total['runs_inside_band']}/{report['runs']} runs inside)",
+            f"  trips    : mode {trips['mode']} vs published {trips['published']} "
+            f"({'match' if trips['mode_matches_published'] else 'MISMATCH'})",
+        ])
+    ours = report["ours"]
+    return "\n".join([
+        f"sweep {report['config']} on {report['instance']}: {report['runs']} runs vs optimum "
+        f"{report['optimum']:.2f}",
+        f"  error    : best {ours['best_error_pct']:+.2f} %  mean {ours['mean_error_pct']:+.2f} %  "
+        f"worst {ours['worst_error_pct']:+.2f} % (stdev {ours['error_stdev_pct']:.2f} %)",
+        f"  archived : {report['archived_ga_error_pct']:+.2f} % (run-set variance "
+        f"{report['archived_variance_cost_units']} cost units), acceptance band "
+        f"{report['acceptance_error_pct']:.2f} %",
+        f"  gates    : V5 {'PASS' if report['passes_v5'] else 'FAIL'}, "
+        f"V6 {'PASS' if report['passes_v6'] else 'FAIL'}",
+    ])
 
 
 def render_compare(report: dict) -> str:

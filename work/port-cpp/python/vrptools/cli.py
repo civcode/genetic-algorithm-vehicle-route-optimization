@@ -9,7 +9,7 @@ from .checksums import verify, write_checksums
 from .benchmarks import export_benchmarks
 from .convert import convert
 from .freeze import freeze
-from .paths import DATA_DIR, REFERENCE_DIR, REPO_ROOT
+from .paths import DATA_DIR, REFERENCE_DIR, REPO_ROOT, RESULTS_DIR
 from .benchmarks import BENCHMARK_DIR
 from .rebuild import rebuild
 from .validate import validate
@@ -40,6 +40,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("freeze", help="write golden values and expected bands into reference/")
     sub.add_parser("benchmarks", help="export archived benchmark instances as plain-text contracts")
     checksums = sub.add_parser("checksums", help="write sha256 manifest for data/, reference/, legacy/")
+    gate = sub.add_parser("gate-status", help="regenerate reference/gate-status.json from the stored artifacts")
+    gate.add_argument("--no-write", action="store_true", help="print the table without touching reference/")
     checksums.add_argument("--verify", action="store_true", help="verify an existing manifest")
     run = sub.add_parser("run", help="run vrp-cli in the cpp-dev container and store the artifacts")
     run.add_argument("--config", default="parity_code.json", help="configuration file name in cpp/config/")
@@ -116,6 +118,14 @@ def main(argv: list[str] | None = None) -> int:
             return 1 if bad else 0
         out = write_checksums()
         print(f"wrote {out.relative_to(REPO_ROOT)}")
+    elif args.cmd == "gate-status":
+        from .gatestatus import build_gate_status, render_gate_status, write_gate_status
+
+        status = build_gate_status()
+        if not args.no_write:
+            path = write_gate_status()
+            print(f"gate status -> {path.relative_to(REPO_ROOT)}")
+        print(render_gate_status(status))
     elif args.cmd == "run":
         from .runner import run_once
         directory = run_once(
@@ -132,15 +142,24 @@ def main(argv: list[str] | None = None) -> int:
             generations=args.generations, backend=args.backend, threads=args.threads,
         )
         stats = summary["statistics"]
-        print(f"sweep {summary['config']} over {stats['count']} seeds -> "
-              f"{(RESULTS_DIR / (summary['config'] + '-sweep')).relative_to(REPO_ROOT)}")
+        print(f"sweep {summary['config']} on {summary['instance']} over {stats['count']} seeds -> "
+              f"{(RESULTS_DIR / summary['summary_dir']).relative_to(REPO_ROOT)}")
         print(f"  total px  min {stats['total_px_min']:.0f}  median {stats['total_px_median']:.0f}  "
               f"max {stats['total_px_max']:.0f}  stdev {stats['total_px_stdev']:.1f}")
         print(f"  trips     min {stats['trips_min']}  mode {stats['trips_mode']}  max {stats['trips_max']}")
     elif args.cmd == "compare":
-        from .compare import compare_run, render_compare
+        from pathlib import Path as _Path
+
+        from .compare import compare_run, compare_sweep, render_compare, render_sweep
         from .results import find_run
-        print(render_compare(compare_run(find_run(args.run))))
+
+        candidate = RESULTS_DIR / args.run
+        if not (candidate / "summary.json").is_file() and not (candidate / "run.json").is_file():
+            candidate = _Path(args.run)
+        if (candidate / "summary.json").is_file():
+            print(render_sweep(compare_sweep(candidate)))
+        else:
+            print(render_compare(compare_run(find_run(args.run))))
     elif args.cmd == "plot":
         from .plots import plot_all
         from .results import find_run

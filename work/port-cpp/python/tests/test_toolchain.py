@@ -143,3 +143,38 @@ def test_iter_runs_finds_committed_bundles():
     assert "reference-parity_code-20090614" in names
     assert all((RESULTS_DIR / name / "run.json").is_file() for name in names)
     assert find_run("reference-parity_code-20090614").seed == 20090614
+
+
+def test_acceptance_band_converts_archived_variance_to_percent():
+    """The archived run-set variance is in cost units, so it must be scaled by the optimum."""
+    from vrptools.compare import acceptance_band, published
+
+    entry = {item["name"]: item for item in published()["benchmark_results"]["instances"]}["A-n80-k10"]
+    variance = published()["benchmark_results"]["ga_variance_by_run_set"]["A-n80-k10"]
+    expected = entry["ga_relative_error_pct"] + 2.0 * (100.0 * variance ** 0.5 / entry["optimal"])
+    assert acceptance_band(entry) == pytest.approx(expected)
+    # 114.65 cost units of variance on a 1766.5 optimum is 0.61 %, not 11.2 %.
+    assert acceptance_band(entry) < 5.0
+
+
+def test_gate_status_covers_every_gate():
+    from vrptools.gatestatus import BENCHMARK_INSTANCES, build_gate_status, render_gate_status
+
+    status = build_gate_status()
+    gates = status["gates"]
+    assert set(gates) == {
+        "V0_data_integrity", "V1_dijkstra_tree", "V2_store_matrix", "V3_tour_cost",
+        "V4_splitter_parity", "V5_benchmark_best", "V6_benchmark_mean", "V7_711_sanity",
+        "V8_parallel_determinism",
+    }
+    for gate in ("V0_data_integrity", "V1_dijkstra_tree", "V2_store_matrix", "V3_tour_cost", "V4_splitter_parity"):
+        assert gates[gate]["status"] == "pass"
+    assert gates["V8_parallel_determinism"]["status"] == "not_implemented"
+    rows = gates["V5_benchmark_best"]["rows"]
+    assert [row["instance"] for row in rows] == list(BENCHMARK_INSTANCES)
+    assert all(row["acceptance_band_pct"] >= row["archived_ga_error_pct"] for row in rows)
+    assert "M-n200-k17" in gates["V5_benchmark_best"]["detail"]
+    rendered = render_gate_status(status)
+    assert "M-n200-k17" in rendered and "band" in rendered
+    assert gates["V7_711_sanity"]["runs"], "the 711 candidate bundles should be present"
+    assert all(run["trips"] == 7 for run in gates["V7_711_sanity"]["runs"])

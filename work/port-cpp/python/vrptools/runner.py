@@ -56,7 +56,10 @@ def run_once(
     build: bool = True,
     timeout: int = 3600,
 ) -> Path:
-    name = out_name or f"{config}-{seed}"
+    stem = config.rsplit(".", 1)[0]
+    # The instance belongs in the directory name: a sweep over several instances of the same
+    # configuration must not overwrite its own runs.
+    name = out_name or (f"{stem}-{instance}-{seed}" if instance else f"{stem}-{seed}")
     process = _docker(
         "run", "--rm", "cpp-dev", "bash", "-o", "pipefail", "-c",
         _command(config, seed, name, instance=instance, generations=generations,
@@ -108,6 +111,7 @@ def sweep(
     """Run the same configuration over a seed list and write a statistics summary (gate V6 input)."""
     from .results import load_run
 
+    stem = config.rsplit(".", 1)[0]
     runs: list[Path] = []
     for index, seed in enumerate(seeds):
         directory = run_once(
@@ -132,15 +136,19 @@ def sweep(
             "limit_violations": run.limit_violations,
         })
 
+    label = instance or "711"
+    summary_dir = RESULTS_DIR / f"{stem}-{label}-sweep"
     summary = {
         "schema_version": 1,
         "config": config,
-        "instance": instance or "711",
+        "config_stem": stem,
+        "instance": label,
         "seeds": seeds,
         "runs": records,
         "statistics": summarise(records),
+        "summary_dir": summary_dir.name,
+        "run_directories": [run.name for run in runs],
     }
-    summary_dir = RESULTS_DIR / f"{config}-sweep"
     summary_dir.mkdir(parents=True, exist_ok=True)
     (summary_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     return summary

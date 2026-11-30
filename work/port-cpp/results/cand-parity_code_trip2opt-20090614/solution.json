@@ -1,0 +1,1658 @@
+{
+  "schema_version": 1,
+  "units": {
+    "cost": "map pixel",
+    "demand": "legacy unit-less demand",
+    "distance_matrix_note": "integer at output only; internal arithmetic is double"
+  },
+  "provenance": {
+    "config": "config/parity_code_trip2opt.json",
+    "config_sha256": "acab6e79e95177650431f86ae737d385bb030793dcfca7aecff5e2270e3ca988",
+    "data_digest": "31ea2929becea81d7f443687514e658ba80c2f36349b36916d687660c0a10099"
+  },
+  "total_px": 46003,
+  "trips": 7,
+  "trip_lengths_px": [
+    6152,
+    7006,
+    8107,
+    9054,
+    7850,
+    2832,
+    5002
+  ],
+  "limit_violations": [],
+  "routes": [
+    {
+      "route_id": 0,
+      "store_ids": [
+        127,
+        132,
+        96,
+        93,
+        108,
+        123,
+        125,
+        128,
+        133,
+        137,
+        136,
+        144,
+        145,
+        151,
+        154,
+        155,
+        157,
+        153,
+        147,
+        143,
+        158,
+        150,
+        149,
+        141,
+        139
+      ],
+      "stores": 25,
+      "truck_demand": 498,
+      "tour_distance_px": 6152,
+      "operating_time_h": 6.4020000000000001,
+      "legs": [
+        {
+          "seq": 0,
+          "from_id": 0,
+          "to_id": 127,
+          "leg_px": 1121,
+          "load_cum": 498
+        },
+        {
+          "seq": 1,
+          "from_id": 127,
+          "to_id": 132,
+          "leg_px": 150,
+          "load_cum": 485
+        },
+        {
+          "seq": 2,
+          "from_id": 132,
+          "to_id": 96,
+          "leg_px": 777,
+          "load_cum": 477
+        },
+        {
+          "seq": 3,
+          "from_id": 96,
+          "to_id": 93,
+          "leg_px": 145,
+          "load_cum": 452
+        },
+        {
+          "seq": 4,
+          "from_id": 93,
+          "to_id": 108,
+          "leg_px": 247,
+          "load_cum": 415
+        },
+        {
+          "seq": 5,
+          "from_id": 108,
+          "to_id": 123,
+          "leg_px": 269,
+          "load_cum": 389
+        },
+        {
+          "seq": 6,
+          "from_id": 123,
+          "to_id": 125,
+          "leg_px": 241,
+          "load_cum": 361
+        },
+        {
+          "seq": 7,
+          "from_id": 125,
+          "to_id": 128,
+          "leg_px": 217,
+          "load_cum": 332
+        },
+        {
+          "seq": 8,
+          "from_id": 128,
+          "to_id": 133,
+          "leg_px": 103,
+          "load_cum": 310
+        },
+        {
+          "seq": 9,
+          "from_id": 133,
+          "to_id": 137,
+          "leg_px": 112,
+          "load_cum": 302
+        },
+        {
+          "seq": 10,
+          "from_id": 137,
+          "to_id": 136,
+          "leg_px": 27,
+          "load_cum": 261
+        },
+        {
+          "seq": 11,
+          "from_id": 136,
+          "to_id": 144,
+          "leg_px": 190,
+          "load_cum": 249
+        },
+        {
+          "seq": 12,
+          "from_id": 144,
+          "to_id": 145,
+          "leg_px": 140,
+          "load_cum": 223
+        },
+        {
+          "seq": 13,
+          "from_id": 145,
+          "to_id": 151,
+          "leg_px": 129,
+          "load_cum": 205
+        },
+        {
+          "seq": 14,
+          "from_id": 151,
+          "to_id": 154,
+          "leg_px": 207,
+          "load_cum": 188
+        },
+        {
+          "seq": 15,
+          "from_id": 154,
+          "to_id": 155,
+          "leg_px": 50,
+          "load_cum": 147
+        },
+        {
+          "seq": 16,
+          "from_id": 155,
+          "to_id": 157,
+          "leg_px": 74,
+          "load_cum": 134
+        },
+        {
+          "seq": 17,
+          "from_id": 157,
+          "to_id": 153,
+          "leg_px": 261,
+          "load_cum": 122
+        },
+        {
+          "seq": 18,
+          "from_id": 153,
+          "to_id": 147,
+          "leg_px": 124,
+          "load_cum": 121
+        },
+        {
+          "seq": 19,
+          "from_id": 147,
+          "to_id": 143,
+          "leg_px": 171,
+          "load_cum": 102
+        },
+        {
+          "seq": 20,
+          "from_id": 143,
+          "to_id": 158,
+          "leg_px": 175,
+          "load_cum": 96
+        },
+        {
+          "seq": 21,
+          "from_id": 158,
+          "to_id": 150,
+          "leg_px": 186,
+          "load_cum": 68
+        },
+        {
+          "seq": 22,
+          "from_id": 150,
+          "to_id": 149,
+          "leg_px": 167,
+          "load_cum": 50
+        },
+        {
+          "seq": 23,
+          "from_id": 149,
+          "to_id": 141,
+          "leg_px": 378,
+          "load_cum": 37
+        },
+        {
+          "seq": 24,
+          "from_id": 141,
+          "to_id": 139,
+          "leg_px": 218,
+          "load_cum": 19
+        },
+        {
+          "seq": 25,
+          "from_id": 139,
+          "to_id": 0,
+          "leg_px": 273,
+          "load_cum": 0
+        }
+      ]
+    },
+    {
+      "route_id": 1,
+      "store_ids": [
+        146,
+        142,
+        138,
+        131,
+        122,
+        114,
+        120,
+        116,
+        119,
+        113,
+        109,
+        101,
+        97,
+        98,
+        106,
+        105,
+        102,
+        104,
+        99,
+        82,
+        78,
+        71,
+        63,
+        56,
+        65,
+        77,
+        80,
+        85,
+        84,
+        94,
+        112,
+        117
+      ],
+      "stores": 32,
+      "truck_demand": 477,
+      "tour_distance_px": 7006,
+      "operating_time_h": 7.3260000000000005,
+      "legs": [
+        {
+          "seq": 0,
+          "from_id": 0,
+          "to_id": 146,
+          "leg_px": 915,
+          "load_cum": 477
+        },
+        {
+          "seq": 1,
+          "from_id": 146,
+          "to_id": 142,
+          "leg_px": 97,
+          "load_cum": 460
+        },
+        {
+          "seq": 2,
+          "from_id": 142,
+          "to_id": 138,
+          "leg_px": 126,
+          "load_cum": 451
+        },
+        {
+          "seq": 3,
+          "from_id": 138,
+          "to_id": 131,
+          "leg_px": 154,
+          "load_cum": 430
+        },
+        {
+          "seq": 4,
+          "from_id": 131,
+          "to_id": 122,
+          "leg_px": 208,
+          "load_cum": 424
+        },
+        {
+          "seq": 5,
+          "from_id": 122,
+          "to_id": 114,
+          "leg_px": 274,
+          "load_cum": 421
+        },
+        {
+          "seq": 6,
+          "from_id": 114,
+          "to_id": 120,
+          "leg_px": 138,
+          "load_cum": 397
+        },
+        {
+          "seq": 7,
+          "from_id": 120,
+          "to_id": 116,
+          "leg_px": 210,
+          "load_cum": 392
+        },
+        {
+          "seq": 8,
+          "from_id": 116,
+          "to_id": 119,
+          "leg_px": 211,
+          "load_cum": 368
+        },
+        {
+          "seq": 9,
+          "from_id": 119,
+          "to_id": 113,
+          "leg_px": 119,
+          "load_cum": 352
+        },
+        {
+          "seq": 10,
+          "from_id": 113,
+          "to_id": 109,
+          "leg_px": 123,
+          "load_cum": 342
+        },
+        {
+          "seq": 11,
+          "from_id": 109,
+          "to_id": 101,
+          "leg_px": 245,
+          "load_cum": 336
+        },
+        {
+          "seq": 12,
+          "from_id": 101,
+          "to_id": 97,
+          "leg_px": 160,
+          "load_cum": 323
+        },
+        {
+          "seq": 13,
+          "from_id": 97,
+          "to_id": 98,
+          "leg_px": 72,
+          "load_cum": 305
+        },
+        {
+          "seq": 14,
+          "from_id": 98,
+          "to_id": 106,
+          "leg_px": 196,
+          "load_cum": 280
+        },
+        {
+          "seq": 15,
+          "from_id": 106,
+          "to_id": 105,
+          "leg_px": 74,
+          "load_cum": 271
+        },
+        {
+          "seq": 16,
+          "from_id": 105,
+          "to_id": 102,
+          "leg_px": 35,
+          "load_cum": 248
+        },
+        {
+          "seq": 17,
+          "from_id": 102,
+          "to_id": 104,
+          "leg_px": 178,
+          "load_cum": 237
+        },
+        {
+          "seq": 18,
+          "from_id": 104,
+          "to_id": 99,
+          "leg_px": 83,
+          "load_cum": 225
+        },
+        {
+          "seq": 19,
+          "from_id": 99,
+          "to_id": 82,
+          "leg_px": 463,
+          "load_cum": 220
+        },
+        {
+          "seq": 20,
+          "from_id": 82,
+          "to_id": 78,
+          "leg_px": 270,
+          "load_cum": 197
+        },
+        {
+          "seq": 21,
+          "from_id": 78,
+          "to_id": 71,
+          "leg_px": 89,
+          "load_cum": 162
+        },
+        {
+          "seq": 22,
+          "from_id": 71,
+          "to_id": 63,
+          "leg_px": 119,
+          "load_cum": 151
+        },
+        {
+          "seq": 23,
+          "from_id": 63,
+          "to_id": 56,
+          "leg_px": 282,
+          "load_cum": 143
+        },
+        {
+          "seq": 24,
+          "from_id": 56,
+          "to_id": 65,
+          "leg_px": 358,
+          "load_cum": 135
+        },
+        {
+          "seq": 25,
+          "from_id": 65,
+          "to_id": 77,
+          "leg_px": 177,
+          "load_cum": 118
+        },
+        {
+          "seq": 26,
+          "from_id": 77,
+          "to_id": 80,
+          "leg_px": 106,
+          "load_cum": 105
+        },
+        {
+          "seq": 27,
+          "from_id": 80,
+          "to_id": 85,
+          "leg_px": 135,
+          "load_cum": 89
+        },
+        {
+          "seq": 28,
+          "from_id": 85,
+          "to_id": 84,
+          "leg_px": 87,
+          "load_cum": 73
+        },
+        {
+          "seq": 29,
+          "from_id": 84,
+          "to_id": 94,
+          "leg_px": 170,
+          "load_cum": 59
+        },
+        {
+          "seq": 30,
+          "from_id": 94,
+          "to_id": 112,
+          "leg_px": 286,
+          "load_cum": 54
+        },
+        {
+          "seq": 31,
+          "from_id": 112,
+          "to_id": 117,
+          "leg_px": 86,
+          "load_cum": 28
+        },
+        {
+          "seq": 32,
+          "from_id": 117,
+          "to_id": 0,
+          "leg_px": 760,
+          "load_cum": 0
+        }
+      ]
+    },
+    {
+      "route_id": 2,
+      "store_ids": [
+        95,
+        91,
+        51,
+        47,
+        31,
+        39,
+        28,
+        38,
+        43,
+        46,
+        45,
+        48,
+        49,
+        61,
+        55,
+        57,
+        53,
+        54,
+        59,
+        62,
+        66,
+        67,
+        68,
+        74,
+        64,
+        58,
+        69,
+        75,
+        76,
+        83,
+        90,
+        87,
+        86,
+        92,
+        126
+      ],
+      "stores": 35,
+      "truck_demand": 489,
+      "tour_distance_px": 8107,
+      "operating_time_h": 8.456999999999999,
+      "legs": [
+        {
+          "seq": 0,
+          "from_id": 0,
+          "to_id": 95,
+          "leg_px": 1024,
+          "load_cum": 489
+        },
+        {
+          "seq": 1,
+          "from_id": 95,
+          "to_id": 91,
+          "leg_px": 184,
+          "load_cum": 478
+        },
+        {
+          "seq": 2,
+          "from_id": 91,
+          "to_id": 51,
+          "leg_px": 784,
+          "load_cum": 477
+        },
+        {
+          "seq": 3,
+          "from_id": 51,
+          "to_id": 47,
+          "leg_px": 119,
+          "load_cum": 466
+        },
+        {
+          "seq": 4,
+          "from_id": 47,
+          "to_id": 31,
+          "leg_px": 220,
+          "load_cum": 460
+        },
+        {
+          "seq": 5,
+          "from_id": 31,
+          "to_id": 39,
+          "leg_px": 319,
+          "load_cum": 449
+        },
+        {
+          "seq": 6,
+          "from_id": 39,
+          "to_id": 28,
+          "leg_px": 393,
+          "load_cum": 429
+        },
+        {
+          "seq": 7,
+          "from_id": 28,
+          "to_id": 38,
+          "leg_px": 286,
+          "load_cum": 411
+        },
+        {
+          "seq": 8,
+          "from_id": 38,
+          "to_id": 43,
+          "leg_px": 72,
+          "load_cum": 410
+        },
+        {
+          "seq": 9,
+          "from_id": 43,
+          "to_id": 46,
+          "leg_px": 116,
+          "load_cum": 392
+        },
+        {
+          "seq": 10,
+          "from_id": 46,
+          "to_id": 45,
+          "leg_px": 27,
+          "load_cum": 366
+        },
+        {
+          "seq": 11,
+          "from_id": 45,
+          "to_id": 48,
+          "leg_px": 62,
+          "load_cum": 350
+        },
+        {
+          "seq": 12,
+          "from_id": 48,
+          "to_id": 49,
+          "leg_px": 207,
+          "load_cum": 332
+        },
+        {
+          "seq": 13,
+          "from_id": 49,
+          "to_id": 61,
+          "leg_px": 370,
+          "load_cum": 309
+        },
+        {
+          "seq": 14,
+          "from_id": 61,
+          "to_id": 55,
+          "leg_px": 31,
+          "load_cum": 282
+        },
+        {
+          "seq": 15,
+          "from_id": 55,
+          "to_id": 57,
+          "leg_px": 92,
+          "load_cum": 271
+        },
+        {
+          "seq": 16,
+          "from_id": 57,
+          "to_id": 53,
+          "leg_px": 81,
+          "load_cum": 269
+        },
+        {
+          "seq": 17,
+          "from_id": 53,
+          "to_id": 54,
+          "leg_px": 115,
+          "load_cum": 266
+        },
+        {
+          "seq": 18,
+          "from_id": 54,
+          "to_id": 59,
+          "leg_px": 156,
+          "load_cum": 252
+        },
+        {
+          "seq": 19,
+          "from_id": 59,
+          "to_id": 62,
+          "leg_px": 93,
+          "load_cum": 245
+        },
+        {
+          "seq": 20,
+          "from_id": 62,
+          "to_id": 66,
+          "leg_px": 129,
+          "load_cum": 228
+        },
+        {
+          "seq": 21,
+          "from_id": 66,
+          "to_id": 67,
+          "leg_px": 29,
+          "load_cum": 217
+        },
+        {
+          "seq": 22,
+          "from_id": 67,
+          "to_id": 68,
+          "leg_px": 51,
+          "load_cum": 200
+        },
+        {
+          "seq": 23,
+          "from_id": 68,
+          "to_id": 74,
+          "leg_px": 22,
+          "load_cum": 186
+        },
+        {
+          "seq": 24,
+          "from_id": 74,
+          "to_id": 64,
+          "leg_px": 136,
+          "load_cum": 171
+        },
+        {
+          "seq": 25,
+          "from_id": 64,
+          "to_id": 58,
+          "leg_px": 135,
+          "load_cum": 158
+        },
+        {
+          "seq": 26,
+          "from_id": 58,
+          "to_id": 69,
+          "leg_px": 217,
+          "load_cum": 145
+        },
+        {
+          "seq": 27,
+          "from_id": 69,
+          "to_id": 75,
+          "leg_px": 115,
+          "load_cum": 142
+        },
+        {
+          "seq": 28,
+          "from_id": 75,
+          "to_id": 76,
+          "leg_px": 70,
+          "load_cum": 116
+        },
+        {
+          "seq": 29,
+          "from_id": 76,
+          "to_id": 83,
+          "leg_px": 229,
+          "load_cum": 102
+        },
+        {
+          "seq": 30,
+          "from_id": 83,
+          "to_id": 90,
+          "leg_px": 79,
+          "load_cum": 66
+        },
+        {
+          "seq": 31,
+          "from_id": 90,
+          "to_id": 87,
+          "leg_px": 70,
+          "load_cum": 63
+        },
+        {
+          "seq": 32,
+          "from_id": 87,
+          "to_id": 86,
+          "leg_px": 123,
+          "load_cum": 49
+        },
+        {
+          "seq": 33,
+          "from_id": 86,
+          "to_id": 92,
+          "leg_px": 198,
+          "load_cum": 22
+        },
+        {
+          "seq": 34,
+          "from_id": 92,
+          "to_id": 126,
+          "leg_px": 1314,
+          "load_cum": 15
+        },
+        {
+          "seq": 35,
+          "from_id": 126,
+          "to_id": 0,
+          "leg_px": 439,
+          "load_cum": 0
+        }
+      ]
+    },
+    {
+      "route_id": 3,
+      "store_ids": [
+        88,
+        70,
+        52,
+        42,
+        41,
+        36,
+        35,
+        27,
+        9,
+        3,
+        2,
+        1,
+        6,
+        4,
+        5,
+        7,
+        8,
+        10,
+        12,
+        23,
+        21,
+        18,
+        16,
+        24,
+        34,
+        40,
+        73,
+        111
+      ],
+      "stores": 28,
+      "truck_demand": 497,
+      "tour_distance_px": 9054,
+      "operating_time_h": 9.3339999999999996,
+      "legs": [
+        {
+          "seq": 0,
+          "from_id": 0,
+          "to_id": 88,
+          "leg_px": 1622,
+          "load_cum": 497
+        },
+        {
+          "seq": 1,
+          "from_id": 88,
+          "to_id": 70,
+          "leg_px": 445,
+          "load_cum": 467
+        },
+        {
+          "seq": 2,
+          "from_id": 70,
+          "to_id": 52,
+          "leg_px": 570,
+          "load_cum": 426
+        },
+        {
+          "seq": 3,
+          "from_id": 52,
+          "to_id": 42,
+          "leg_px": 225,
+          "load_cum": 406
+        },
+        {
+          "seq": 4,
+          "from_id": 42,
+          "to_id": 41,
+          "leg_px": 47,
+          "load_cum": 398
+        },
+        {
+          "seq": 5,
+          "from_id": 41,
+          "to_id": 36,
+          "leg_px": 104,
+          "load_cum": 369
+        },
+        {
+          "seq": 6,
+          "from_id": 36,
+          "to_id": 35,
+          "leg_px": 49,
+          "load_cum": 358
+        },
+        {
+          "seq": 7,
+          "from_id": 35,
+          "to_id": 27,
+          "leg_px": 163,
+          "load_cum": 330
+        },
+        {
+          "seq": 8,
+          "from_id": 27,
+          "to_id": 9,
+          "leg_px": 546,
+          "load_cum": 322
+        },
+        {
+          "seq": 9,
+          "from_id": 9,
+          "to_id": 3,
+          "leg_px": 350,
+          "load_cum": 317
+        },
+        {
+          "seq": 10,
+          "from_id": 3,
+          "to_id": 2,
+          "leg_px": 93,
+          "load_cum": 306
+        },
+        {
+          "seq": 11,
+          "from_id": 2,
+          "to_id": 1,
+          "leg_px": 82,
+          "load_cum": 291
+        },
+        {
+          "seq": 12,
+          "from_id": 1,
+          "to_id": 6,
+          "leg_px": 214,
+          "load_cum": 256
+        },
+        {
+          "seq": 13,
+          "from_id": 6,
+          "to_id": 4,
+          "leg_px": 329,
+          "load_cum": 239
+        },
+        {
+          "seq": 14,
+          "from_id": 4,
+          "to_id": 5,
+          "leg_px": 78,
+          "load_cum": 221
+        },
+        {
+          "seq": 15,
+          "from_id": 5,
+          "to_id": 7,
+          "leg_px": 139,
+          "load_cum": 209
+        },
+        {
+          "seq": 16,
+          "from_id": 7,
+          "to_id": 8,
+          "leg_px": 172,
+          "load_cum": 202
+        },
+        {
+          "seq": 17,
+          "from_id": 8,
+          "to_id": 10,
+          "leg_px": 105,
+          "load_cum": 184
+        },
+        {
+          "seq": 18,
+          "from_id": 10,
+          "to_id": 12,
+          "leg_px": 195,
+          "load_cum": 177
+        },
+        {
+          "seq": 19,
+          "from_id": 12,
+          "to_id": 23,
+          "leg_px": 301,
+          "load_cum": 176
+        },
+        {
+          "seq": 20,
+          "from_id": 23,
+          "to_id": 21,
+          "leg_px": 124,
+          "load_cum": 155
+        },
+        {
+          "seq": 21,
+          "from_id": 21,
+          "to_id": 18,
+          "leg_px": 138,
+          "load_cum": 134
+        },
+        {
+          "seq": 22,
+          "from_id": 18,
+          "to_id": 16,
+          "leg_px": 132,
+          "load_cum": 111
+        },
+        {
+          "seq": 23,
+          "from_id": 16,
+          "to_id": 24,
+          "leg_px": 115,
+          "load_cum": 102
+        },
+        {
+          "seq": 24,
+          "from_id": 24,
+          "to_id": 34,
+          "leg_px": 170,
+          "load_cum": 73
+        },
+        {
+          "seq": 25,
+          "from_id": 34,
+          "to_id": 40,
+          "leg_px": 102,
+          "load_cum": 51
+        },
+        {
+          "seq": 26,
+          "from_id": 40,
+          "to_id": 73,
+          "leg_px": 776,
+          "load_cum": 35
+        },
+        {
+          "seq": 27,
+          "from_id": 73,
+          "to_id": 111,
+          "leg_px": 795,
+          "load_cum": 2
+        },
+        {
+          "seq": 28,
+          "from_id": 111,
+          "to_id": 0,
+          "leg_px": 873,
+          "load_cum": 0
+        }
+      ]
+    },
+    {
+      "route_id": 4,
+      "store_ids": [
+        103,
+        100,
+        79,
+        72,
+        60,
+        50,
+        33,
+        29,
+        17,
+        15,
+        11,
+        13,
+        14,
+        20,
+        19,
+        26,
+        25,
+        22,
+        30,
+        32,
+        37,
+        44,
+        81,
+        89,
+        107,
+        115,
+        118,
+        110,
+        121
+      ],
+      "stores": 29,
+      "truck_demand": 500,
+      "tour_distance_px": 7850,
+      "operating_time_h": 8.1400000000000006,
+      "legs": [
+        {
+          "seq": 0,
+          "from_id": 0,
+          "to_id": 103,
+          "leg_px": 892,
+          "load_cum": 500
+        },
+        {
+          "seq": 1,
+          "from_id": 103,
+          "to_id": 100,
+          "leg_px": 75,
+          "load_cum": 487
+        },
+        {
+          "seq": 2,
+          "from_id": 100,
+          "to_id": 79,
+          "leg_px": 671,
+          "load_cum": 480
+        },
+        {
+          "seq": 3,
+          "from_id": 79,
+          "to_id": 72,
+          "leg_px": 89,
+          "load_cum": 453
+        },
+        {
+          "seq": 4,
+          "from_id": 72,
+          "to_id": 60,
+          "leg_px": 276,
+          "load_cum": 436
+        },
+        {
+          "seq": 5,
+          "from_id": 60,
+          "to_id": 50,
+          "leg_px": 253,
+          "load_cum": 417
+        },
+        {
+          "seq": 6,
+          "from_id": 50,
+          "to_id": 33,
+          "leg_px": 419,
+          "load_cum": 414
+        },
+        {
+          "seq": 7,
+          "from_id": 33,
+          "to_id": 29,
+          "leg_px": 105,
+          "load_cum": 404
+        },
+        {
+          "seq": 8,
+          "from_id": 29,
+          "to_id": 17,
+          "leg_px": 173,
+          "load_cum": 377
+        },
+        {
+          "seq": 9,
+          "from_id": 17,
+          "to_id": 15,
+          "leg_px": 144,
+          "load_cum": 363
+        },
+        {
+          "seq": 10,
+          "from_id": 15,
+          "to_id": 11,
+          "leg_px": 128,
+          "load_cum": 349
+        },
+        {
+          "seq": 11,
+          "from_id": 11,
+          "to_id": 13,
+          "leg_px": 54,
+          "load_cum": 330
+        },
+        {
+          "seq": 12,
+          "from_id": 13,
+          "to_id": 14,
+          "leg_px": 95,
+          "load_cum": 309
+        },
+        {
+          "seq": 13,
+          "from_id": 14,
+          "to_id": 20,
+          "leg_px": 68,
+          "load_cum": 300
+        },
+        {
+          "seq": 14,
+          "from_id": 20,
+          "to_id": 19,
+          "leg_px": 108,
+          "load_cum": 271
+        },
+        {
+          "seq": 15,
+          "from_id": 19,
+          "to_id": 26,
+          "leg_px": 136,
+          "load_cum": 255
+        },
+        {
+          "seq": 16,
+          "from_id": 26,
+          "to_id": 25,
+          "leg_px": 122,
+          "load_cum": 246
+        },
+        {
+          "seq": 17,
+          "from_id": 25,
+          "to_id": 22,
+          "leg_px": 118,
+          "load_cum": 228
+        },
+        {
+          "seq": 18,
+          "from_id": 22,
+          "to_id": 30,
+          "leg_px": 295,
+          "load_cum": 208
+        },
+        {
+          "seq": 19,
+          "from_id": 30,
+          "to_id": 32,
+          "leg_px": 15,
+          "load_cum": 191
+        },
+        {
+          "seq": 20,
+          "from_id": 32,
+          "to_id": 37,
+          "leg_px": 71,
+          "load_cum": 182
+        },
+        {
+          "seq": 21,
+          "from_id": 37,
+          "to_id": 44,
+          "leg_px": 483,
+          "load_cum": 162
+        },
+        {
+          "seq": 22,
+          "from_id": 44,
+          "to_id": 81,
+          "leg_px": 884,
+          "load_cum": 153
+        },
+        {
+          "seq": 23,
+          "from_id": 81,
+          "to_id": 89,
+          "leg_px": 143,
+          "load_cum": 142
+        },
+        {
+          "seq": 24,
+          "from_id": 89,
+          "to_id": 107,
+          "leg_px": 507,
+          "load_cum": 128
+        },
+        {
+          "seq": 25,
+          "from_id": 107,
+          "to_id": 115,
+          "leg_px": 249,
+          "load_cum": 98
+        },
+        {
+          "seq": 26,
+          "from_id": 115,
+          "to_id": 118,
+          "leg_px": 65,
+          "load_cum": 62
+        },
+        {
+          "seq": 27,
+          "from_id": 118,
+          "to_id": 110,
+          "leg_px": 128,
+          "load_cum": 53
+        },
+        {
+          "seq": 28,
+          "from_id": 110,
+          "to_id": 121,
+          "leg_px": 195,
+          "load_cum": 41
+        },
+        {
+          "seq": 29,
+          "from_id": 121,
+          "to_id": 0,
+          "leg_px": 889,
+          "load_cum": 0
+        }
+      ]
+    },
+    {
+      "route_id": 5,
+      "store_ids": [
+        152,
+        156,
+        164,
+        166,
+        168,
+        172,
+        179,
+        182,
+        180,
+        178,
+        176,
+        169
+      ],
+      "stores": 12,
+      "truck_demand": 253,
+      "tour_distance_px": 2832,
+      "operating_time_h": 2.952,
+      "legs": [
+        {
+          "seq": 0,
+          "from_id": 0,
+          "to_id": 152,
+          "leg_px": 383,
+          "load_cum": 253
+        },
+        {
+          "seq": 1,
+          "from_id": 152,
+          "to_id": 156,
+          "leg_px": 106,
+          "load_cum": 243
+        },
+        {
+          "seq": 2,
+          "from_id": 156,
+          "to_id": 164,
+          "leg_px": 215,
+          "load_cum": 229
+        },
+        {
+          "seq": 3,
+          "from_id": 164,
+          "to_id": 166,
+          "leg_px": 241,
+          "load_cum": 208
+        },
+        {
+          "seq": 4,
+          "from_id": 166,
+          "to_id": 168,
+          "leg_px": 151,
+          "load_cum": 180
+        },
+        {
+          "seq": 5,
+          "from_id": 168,
+          "to_id": 172,
+          "leg_px": 56,
+          "load_cum": 160
+        },
+        {
+          "seq": 6,
+          "from_id": 172,
+          "to_id": 179,
+          "leg_px": 408,
+          "load_cum": 139
+        },
+        {
+          "seq": 7,
+          "from_id": 179,
+          "to_id": 182,
+          "leg_px": 54,
+          "load_cum": 122
+        },
+        {
+          "seq": 8,
+          "from_id": 182,
+          "to_id": 180,
+          "leg_px": 182,
+          "load_cum": 86
+        },
+        {
+          "seq": 9,
+          "from_id": 180,
+          "to_id": 178,
+          "leg_px": 167,
+          "load_cum": 65
+        },
+        {
+          "seq": 10,
+          "from_id": 178,
+          "to_id": 176,
+          "leg_px": 196,
+          "load_cum": 34
+        },
+        {
+          "seq": 11,
+          "from_id": 176,
+          "to_id": 169,
+          "leg_px": 132,
+          "load_cum": 5
+        },
+        {
+          "seq": 12,
+          "from_id": 169,
+          "to_id": 0,
+          "leg_px": 541,
+          "load_cum": 0
+        }
+      ]
+    },
+    {
+      "route_id": 6,
+      "store_ids": [
+        134,
+        130,
+        124,
+        129,
+        135,
+        140,
+        148,
+        159,
+        161,
+        160,
+        167,
+        171,
+        165,
+        173,
+        174,
+        163,
+        162,
+        170,
+        175,
+        177,
+        184,
+        185,
+        187,
+        188,
+        186,
+        183,
+        181
+      ],
+      "stores": 27,
+      "truck_demand": 486,
+      "tour_distance_px": 5002,
+      "operating_time_h": 5.2720000000000002,
+      "legs": [
+        {
+          "seq": 0,
+          "from_id": 0,
+          "to_id": 134,
+          "leg_px": 265,
+          "load_cum": 486
+        },
+        {
+          "seq": 1,
+          "from_id": 134,
+          "to_id": 130,
+          "leg_px": 299,
+          "load_cum": 445
+        },
+        {
+          "seq": 2,
+          "from_id": 130,
+          "to_id": 124,
+          "leg_px": 137,
+          "load_cum": 440
+        },
+        {
+          "seq": 3,
+          "from_id": 124,
+          "to_id": 129,
+          "leg_px": 270,
+          "load_cum": 412
+        },
+        {
+          "seq": 4,
+          "from_id": 129,
+          "to_id": 135,
+          "leg_px": 123,
+          "load_cum": 383
+        },
+        {
+          "seq": 5,
+          "from_id": 135,
+          "to_id": 140,
+          "leg_px": 194,
+          "load_cum": 364
+        },
+        {
+          "seq": 6,
+          "from_id": 140,
+          "to_id": 148,
+          "leg_px": 233,
+          "load_cum": 337
+        },
+        {
+          "seq": 7,
+          "from_id": 148,
+          "to_id": 159,
+          "leg_px": 204,
+          "load_cum": 327
+        },
+        {
+          "seq": 8,
+          "from_id": 159,
+          "to_id": 161,
+          "leg_px": 157,
+          "load_cum": 319
+        },
+        {
+          "seq": 9,
+          "from_id": 161,
+          "to_id": 160,
+          "leg_px": 167,
+          "load_cum": 297
+        },
+        {
+          "seq": 10,
+          "from_id": 160,
+          "to_id": 167,
+          "leg_px": 115,
+          "load_cum": 294
+        },
+        {
+          "seq": 11,
+          "from_id": 167,
+          "to_id": 171,
+          "leg_px": 119,
+          "load_cum": 274
+        },
+        {
+          "seq": 12,
+          "from_id": 171,
+          "to_id": 165,
+          "leg_px": 203,
+          "load_cum": 246
+        },
+        {
+          "seq": 13,
+          "from_id": 165,
+          "to_id": 173,
+          "leg_px": 100,
+          "load_cum": 239
+        },
+        {
+          "seq": 14,
+          "from_id": 173,
+          "to_id": 174,
+          "leg_px": 134,
+          "load_cum": 223
+        },
+        {
+          "seq": 15,
+          "from_id": 174,
+          "to_id": 163,
+          "leg_px": 104,
+          "load_cum": 196
+        },
+        {
+          "seq": 16,
+          "from_id": 163,
+          "to_id": 162,
+          "leg_px": 110,
+          "load_cum": 191
+        },
+        {
+          "seq": 17,
+          "from_id": 162,
+          "to_id": 170,
+          "leg_px": 76,
+          "load_cum": 185
+        },
+        {
+          "seq": 18,
+          "from_id": 170,
+          "to_id": 175,
+          "leg_px": 123,
+          "load_cum": 148
+        },
+        {
+          "seq": 19,
+          "from_id": 175,
+          "to_id": 177,
+          "leg_px": 105,
+          "load_cum": 146
+        },
+        {
+          "seq": 20,
+          "from_id": 177,
+          "to_id": 184,
+          "leg_px": 171,
+          "load_cum": 127
+        },
+        {
+          "seq": 21,
+          "from_id": 184,
+          "to_id": 185,
+          "leg_px": 52,
+          "load_cum": 102
+        },
+        {
+          "seq": 22,
+          "from_id": 185,
+          "to_id": 187,
+          "leg_px": 160,
+          "load_cum": 90
+        },
+        {
+          "seq": 23,
+          "from_id": 187,
+          "to_id": 188,
+          "leg_px": 337,
+          "load_cum": 59
+        },
+        {
+          "seq": 24,
+          "from_id": 188,
+          "to_id": 186,
+          "leg_px": 78,
+          "load_cum": 51
+        },
+        {
+          "seq": 25,
+          "from_id": 186,
+          "to_id": 183,
+          "leg_px": 220,
+          "load_cum": 30
+        },
+        {
+          "seq": 26,
+          "from_id": 183,
+          "to_id": 181,
+          "leg_px": 116,
+          "load_cum": 6
+        },
+        {
+          "seq": 27,
+          "from_id": 181,
+          "to_id": 0,
+          "leg_px": 630,
+          "load_cum": 0
+        }
+      ]
+    }
+  ],
+  "instance_store_count": 188
+}

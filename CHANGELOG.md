@@ -6,6 +6,41 @@ release tags `v0.x-<milestone>` as defined in §17.3 of `work/port-to-cpp-concep
 
 ## [Unreleased]
 
+### Added (M7 quality and parity, `v0.7-quality-and-parity`)
+- `vrptools gate-status` and `python/vrptools/gatestatus.py`: regenerate `reference/gate-status.json`
+  (gates V0–V8 with the benchmark rows and the 7-Eleven candidates) from the stored artifacts instead of
+  transcribing them; `README.md` now carries the same table.
+- Benchmark configurations that separate fidelity from quality: `benchmark.json` mirrors the archived
+  benchmark driver (`xMain_tests_benchmark2.m`: 50 / 10 000 / 1 000 generations, stage-1 2-opt every
+  generation with 15 nearest neighbours because `p.two_opt_search = 1` at line 27 selects that branch),
+  `benchmark_tuned.json` (3 000 / 30 000 / 5 000), `benchmark_large.json` (3 000 / 120 000 / 10 000) and
+  `benchmark_xlarge.json` (5 000 / 250 000 / 20 000 at population 30) are our budgets.
+- `reference/config_legacy.json` now also records `from_archived_benchmark_driver`, the parameter set used
+  for the AUGER benchmark runs in the archived project.
+- `vrptools compare` scores a sweep directory (`summary.json`) as well as a single run and writes
+  `sweep_compare.json`; `vrptools sweep` labels its output with the instance.
+- Two pytest cases for the acceptance band and the gate table (21 Python cases total).
+- 10-seed sweeps for the six AUGER instances are stored under `results/benchmark*-<instance>-sweep/`.
+
+### Found (M7)
+- The acceptance band has to convert the archived run-set variance from cost units to a percentage of the
+  optimum before adding it to the archived relative error (`vrptools.compare.acceptance_band`); adding the
+  raw variance gave bands around 11 % too wide on A-n80-k10 and made gates meaningless.
+- Sweep run directories named `<config>-<seed>` collide across instances: sweeping six instances overwrote
+  its own runs and two different configurations appeared to produce identical results. Directory names now
+  include the instance (`<config>-<instance>-<seed>/`).
+- 2-opt in stage 2 makes the VRP stage worse: it optimises the cyclic tour length while selection uses the
+  split cost. All benchmark configurations keep stage-2 2-opt disabled.
+- M-n200-k17 stays outside its band (+0.85 %, because the archived figure is a single run with variance
+  0.0): best of ten seeds is +3.44 % at the archived budgets, +2.47 % at 30 000 generations, +1.32 % at
+  120 000 and +1.97 % at 250 000 with population 30. Recorded as a measured deviation.
+- A-n80-k10 passes V5 with every configuration but its mean only comes inside the 3.75 % band with
+  `benchmark_large` (+3.61 % against +4.77 % at the archived budgets).
+- Gate V7: 7 trips in all configurations; totals 46 479 px (`parity_code`), 46 003 px
+  (`parity_code_trip2opt`) and 44 558 px (`parity_deck`, inside the 43 700–45 200 px band). The archived
+  code budgets are 1.5–2.5× smaller than the deck budgets, so the published 92.98 km is reproduced only by
+  the deck configuration.
+
 ### Added
 - M6 Python toolchain outputs (`v0.6-toolchain-visuals`): `vrptools run` and `vrptools sweep` drive
   `vrp-cli` inside the `cpp-dev` container and collect runs under `work/port-cpp/results/<name>/`;

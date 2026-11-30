@@ -293,6 +293,299 @@
     "active_stage1_branch": "tsp",
     "note": "the archived driver selects the no-2-opt branch (p.two_opt_search = 0), so tsp_two_opt_alternative is recorded but not active"
   },
+  "from_archived_benchmark_driver": {
+    "source": "/home/chris/tmp/GA/legacy/matlab/final_711_vrp/xMain_tests_benchmark2.m",
+    "settings": {
+      "noOfGenerationsTSP": [
+        "50"
+      ],
+      "noOfGenerationsVRP": [
+        "10000"
+      ],
+      "noOfGenerationsOPT": [
+        "1000"
+      ]
+    },
+    "stage_generation_budgets": {
+      "tsp": [
+        "50"
+      ],
+      "vrp": [
+        "10000"
+      ],
+      "optimization": [
+        "1000"
+      ]
+    },
+    "stage_settings": {
+      "tsp": {
+        "lines": [
+          111,
+          138
+        ],
+        "assignments": {
+          "population": [
+            {
+              "value": 20.0,
+              "line": 114
+            }
+          ],
+          "crossoverRate": [
+            {
+              "value": 0.5,
+              "line": 116
+            }
+          ],
+          "ticketRateInit": [
+            {
+              "value": 0.2,
+              "line": 117
+            }
+          ],
+          "mutationProbSwapInit": [
+            {
+              "value": 0.0005,
+              "line": 118
+            }
+          ],
+          "mutationProbInversion": [
+            {
+              "value": 0.07,
+              "line": 119
+            }
+          ],
+          "mutationSwap": [
+            {
+              "value": 1.0,
+              "line": 121
+            }
+          ],
+          "mutationInversion": [
+            {
+              "value": 1.0,
+              "line": 122
+            }
+          ],
+          "two_opt_search": [
+            {
+              "value": 0.0,
+              "line": 123
+            }
+          ]
+        },
+        "init_mode_effective": {
+          "value": "NearestNeighbour",
+          "line": 94
+        }
+      },
+      "tsp_two_opt_alternative": {
+        "lines": [
+          139,
+          182
+        ],
+        "assignments": {
+          "population": [
+            {
+              "value": 20.0,
+              "line": 142
+            }
+          ],
+          "crossoverRate": [
+            {
+              "value": 0.5,
+              "line": 144
+            }
+          ],
+          "ticketRateInit": [
+            {
+              "value": 0.6,
+              "line": 145
+            }
+          ],
+          "mutationProbSwapInit": [
+            {
+              "value": 0.008,
+              "line": 146
+            }
+          ],
+          "mutationProbInversion": [
+            {
+              "value": 0.05,
+              "line": 147
+            }
+          ],
+          "neighboursToCheck": [
+            {
+              "value": 15.0,
+              "line": 150
+            }
+          ],
+          "period_two_opt": [
+            {
+              "value": 1.0,
+              "line": 151
+            }
+          ],
+          "mutationSwap": [
+            {
+              "value": 1.0,
+              "line": 154
+            }
+          ],
+          "mutationInversion": [
+            {
+              "value": 0.0,
+              "line": 155
+            }
+          ],
+          "two_opt_search": [
+            {
+              "value": 1.0,
+              "line": 156
+            }
+          ]
+        },
+        "init_mode_effective": {
+          "value": "NearestNeighbour",
+          "line": 94
+        }
+      },
+      "vrp": {
+        "lines": [
+          183,
+          253
+        ],
+        "assignments": {
+          "population": [
+            {
+              "value": 20.0,
+              "line": 187
+            }
+          ],
+          "crossoverRate": [
+            {
+              "value": 0.6,
+              "line": 188
+            }
+          ],
+          "ticketRateInit": [
+            {
+              "value": 0.1,
+              "line": 190
+            }
+          ],
+          "mutationProbSwapInit": [
+            {
+              "value": 0.001,
+              "line": 191
+            }
+          ],
+          "mutationProbInversion": [
+            {
+              "value": 0.08,
+              "line": 192
+            }
+          ],
+          "mutationSwap": [
+            {
+              "value": 1.0,
+              "line": 194
+            }
+          ],
+          "mutationInversion": [
+            {
+              "value": 1.0,
+              "line": 195
+            }
+          ],
+          "two_opt_search": [
+            {
+              "value": 0.0,
+              "line": 196
+            }
+          ]
+        },
+        "init_mode_effective": {
+          "value": "NearestNeighbour",
+          "line": 94
+        }
+      },
+      "optimization": {
+        "lines": [
+          254,
+          370
+        ],
+        "assignments": {
+          "populationInitMode": [
+            {
+              "value": "RandomPermutation",
+              "line": 270
+            }
+          ],
+          "mutationSwap": [
+            {
+              "value": 1.0,
+              "line": 271
+            },
+            {
+              "value": 1.0,
+              "line": 280
+            }
+          ],
+          "mutationInversion": [
+            {
+              "value": 1.0,
+              "line": 272
+            },
+            {
+              "value": 1.0,
+              "line": 281
+            }
+          ],
+          "two_opt_search": [
+            {
+              "value": 0.0,
+              "line": 273
+            },
+            {
+              "value": 0.0,
+              "line": 282
+            }
+          ],
+          "crossoverRate": [
+            {
+              "value": 0.5,
+              "line": 275
+            }
+          ],
+          "ticketRateInit": [
+            {
+              "value": 0.2,
+              "line": 276
+            }
+          ],
+          "mutationProbSwapInit": [
+            {
+              "value": 0.0005,
+              "line": 277
+            }
+          ],
+          "mutationProbInversion": [
+            {
+              "value": 0.07,
+              "line": 278
+            }
+          ]
+        },
+        "init_mode_effective": {
+          "value": "NearestNeighbour",
+          "line": 94
+        }
+      }
+    },
+    "active_stage1_branch": "tsp_two_opt_alternative",
+    "note": "the archived driver selects the no-2-opt branch (p.two_opt_search = 0), so tsp_two_opt_alternative is recorded but not active"
+  },
   "from_final_presentation": {
     "generations": [
       250000,

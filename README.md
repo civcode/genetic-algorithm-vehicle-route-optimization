@@ -60,6 +60,7 @@ Python toolchain (`vrptools`, in the project venv from `work/port-cpp/python`):
 .venv/bin/python -m vrptools plot <run>      # convergence + per-trip charts
 .venv/bin/python -m vrptools map <run>       # route overlay on the 2009 map, one colour per truck
 .venv/bin/python -m vrptools report <run>    # Markdown summary next to run.json
+.venv/bin/python -m vrptools gate-status      # regenerate reference/gate-status.json (gates V0–V8)
 ```
 
 Run configurations live in `work/port-cpp/cpp/config/`:
@@ -67,10 +68,30 @@ Run configurations live in `work/port-cpp/cpp/config/`:
 | Configuration | Meaning |
 |---|---|
 | `parity_code.json` | the settings read out of the archived driver (`xMain_tests_711.m`), budgets 1000 / 100000 / 1000 |
+| `parity_code_trip2opt.json` | the same archived budgets with 2-opt enabled in the per-trip stage |
 | `parity_code_two_opt.json` | the archived but inactive stage-1 branch that enabled 2-opt |
 | `parity_deck.json` | the presentation deck's generation budgets 250000 / 200000 / 5000 |
-| `benchmark.json` | AUGER benchmark runs (stage 3 disabled) for gates V5/V6 |
+| `benchmark.json` | the archived benchmark driver settings (`xMain_tests_benchmark2.m`): 50 / 10000 / 1000 with stage-1 2-opt every generation, 15 neighbours |
+| `benchmark_tuned.json` | our benchmark budgets 3000 / 30000 / 5000 |
+| `benchmark_large.json` | 3000 / 120000 / 10000, the budget that reaches the quality band on five of the six instances |
+| `benchmark_xlarge.json` | 5000 / 250000 / 20000 at population 30, budget probe for M-n200-k17 |
 | `smoke.json` | short run used by CI and the end-to-end tests |
+
+## Current gate status
+
+`reference/gate-status.json` is generated from the stored artifacts by `vrptools gate-status`.
+
+| Gate | Status | Note |
+|---|---|---|
+| V0 data integrity | pass | 17/17 checks |
+| V1 shortest-path tree | pass | 0.0000 px maximum difference, 100 % predecessor agreement, 39 unreachable nodes matched |
+| V2 store distance matrix | pass | 100 % of the 189×189 entries within 1 px (mean 0.249 px) |
+| V3 tour cost | pass | hand cases plus golden route lengths |
+| V4 splitting parity | pass | 249/249 golden rows, maximum cost difference 0.0 |
+| V5 benchmark best | partial | 5/6 instances in band; M-n200-k17 unreachable (band +0.85 %, best measured +1.32 %) |
+| V6 benchmark mean | partial | 5/6 in band with `benchmark_large`; the archived budgets reach 1/6 |
+| V7 7-Eleven sanity | partial | 7 trips everywhere; the 43.7–45.2 kpx band is met only with the deck budgets (44 558 px) |
+| V8 parallel determinism | not implemented | milestone M8 |
 
 ## Validation strategy (summary)
 

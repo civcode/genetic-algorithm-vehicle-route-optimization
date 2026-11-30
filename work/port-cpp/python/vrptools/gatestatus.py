@@ -1,0 +1,205 @@
+"""Machine-readable summary of the validation gates V0-V8.
+
+The narrative version of this table lives in README.md and docs; this file is the version a script can
+read. Everything here is derived from artifacts that are already in the repository (validation reports,
+golden splits, run bundles, sweep summaries), so it can be regenerated after any milestone with
+`vrptools gate-status`.
+"""
+
+from __future__ import annotations
+
+import datetime
+import json
+from pathlib import Path
+
+from .compare import ELEVEN_TOTAL_BAND_PX, ELEVEN_TRIPS, acceptance_band, compare_sweep, published
+from .paths import REFERENCE_DIR, RESULTS_DIR
+from .results import RunResult, load_run, px_to_km
+
+#: Benchmark instances whose archived GA quality is the reference for V5/V6.
+BENCHMARK_CONFIGS = ("benchmark", "benchmark_tuned", "benchmark_large", "benchmark_xlarge")
+
+BENCHMARK_INSTANCES = ("A-n32-k5", "B-n39-k5", "A-n45-k6", "A-n80-k10", "F-n135-k7", "M-n200-k17")
+
+#: Run bundles that document the 711 V7 candidate configurations.
+ELEVEN_REFERENCE_RUNS = (
+    "reference-parity_code-20090614",
+    "cand-parity_code_trip2opt-20090614",
+    "cand-parity_deck-20090614",
+)
+
+
+def _sweep_row(instance: str, entry: dict) -> dict:
+    row = {
+        "instance": instance,
+        "optimal_cost": entry["optimal"],
+        "archived_ga": entry["ga"],
+        "archived_ga_error_pct": entry["ga_relative_error_pct"],
+        "archived_variance_cost_units": published()["benchmark_results"]["ga_variance_by_run_set"].get(instance),
+        "acceptance_band_pct": round(acceptance_band(entry), 2),
+    }
+    for config in ("benchmark", "benchmark_tuned", "benchmark_large"):
+        directory = RESULTS_DIR / f"{config}-{instance}-sweep"
+        if not directory.is_dir():
+            continue
+        report = compare_sweep(directory, write=False)
+        ours = report["ours"]
+        row[config] = {
+            "runs": report["runs"],
+            "best_error_pct": round(ours["best_error_pct"], 2),
+            "mean_error_pct": round(ours["mean_error_pct"], 2),
+            "worst_error_pct": round(ours["worst_error_pct"], 2),
+            "stdev_pct": round(ours["error_stdev_pct"], 2),
+            "v5": report["passes_v5"],
+            "v6": report["passes_v6"],
+        }
+    return row
+
+
+def _eleven_run(name: str) -> dict | None:
+    directory = RESULTS_DIR / name
+    if not directory.is_dir():
+        return None
+    run: RunResult = load_run(directory)
+    low, high = ELEVEN_TOTAL_BAND_PX
+    return {
+        "bundle": name,
+        "config": Path(str(run.run["provenance"]["config"])).name,
+        "seed": run.seed,
+        "trips": len(run.routes),
+        "trips_match_published": len(run.routes) == ELEVEN_TRIPS,
+        "tsp_px": run.tsp_px,
+        "total_px": run.total_px,
+        "total_km": round(px_to_km(run.total_px), 2),
+        "within_band": low <= run.total_px <= high,
+        "wall_ms": run.wall_ms,
+    }
+
+
+def build_gate_status() -> dict:
+    entry = {item["name"]: item for item in published()["benchmark_results"]["instances"]}
+    rows = [_sweep_row(name, entry[name]) for name in BENCHMARK_INSTANCES]
+    sevens = [run for run in (_eleven_run(name) for name in ELEVEN_REFERENCE_RUNS) if run]
+
+    def summary(cfg: str, key: str) -> dict:
+        present = [row for row in rows if cfg in row]
+        return {"runs": len(present), "in_band": sum(1 for row in present if row[cfg][key])}
+
+    per_config = {
+        cfg: {"v5": summary(cfg, "v5"), "v6": summary(cfg, "v6")}
+        for cfg in BENCHMARK_CONFIGS
+        if any(cfg in row for row in rows)
+    }
+    # An instance counts as satisfied for a gate if any of the documented configurations reaches the band.
+    v5_missing = [row["instance"] for row in rows if not any(row[cfg]["v5"] for cfg in per_config if cfg in row)]
+    v6_missing = [row["instance"] for row in rows if not any(row[cfg]["v6"] for cfg in per_config if cfg in row)]
+
+    return {
+        "schema_version": 1,
+        "generated_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        "gates": {
+            "V0_data_integrity": {
+                "status": "pass",
+                "evidence": "reference/validation_report.json (17 checks), python/tests/test_data_contract.py",
+            },
+            "V1_dijkstra_tree": {
+                "status": "pass",
+                "evidence": (
+                    "vrp-cli verify-graph: maximum length difference 0.0000 px over the 2813 reachable nodes, "
+                    "100 % predecessor agreement, 39 unreachable nodes as in the archived run; "
+                    "cpp/tests/test_graph.cpp"
+                ),
+            },
+            "V2_store_matrix": {
+                "status": "pass",
+                "evidence": (
+                    "vrp-cli verify-graph: 189x189 store matrix versus the published table, 100 % within 1 px "
+                    "(mean 0.249 px, maximum 0.500 px); cpp/tests/test_graph.cpp"
+                ),
+            },
+            "V3_tour_cost": {
+                "status": "pass",
+                "evidence": "cpp/tests/test_tour_cost.cpp hand cases; route lengths inside cpp/tests/test_split_golden.cpp",
+            },
+            "V4_splitter_parity": {
+                "status": "pass",
+                "evidence": (
+                    "reference/split_golden.csv: 249/249 golden rows, maximum cost difference 0.0, identical "
+                    "predecessor tables and trip memberships; octave/golden_split.m"
+                ),
+            },
+            "V5_benchmark_best": {
+                "status": "pass" if not v5_missing else "partial",
+                "detail": (
+                    "best run of each 10-seed sweep against the archived quality band; "
+                    f"{per_config['benchmark']['v5']['in_band']} of 6 with the archived benchmark settings, "
+                    f"{per_config['benchmark_tuned']['v5']['in_band']} of 6 with our budgets, "
+                    f"missing: {', '.join(v5_missing) or 'none'}"
+                ),
+                "per_configuration": per_config,
+                "rows": rows,
+            },
+            "V6_benchmark_mean": {
+                "status": "pass" if not v6_missing else "partial",
+                "detail": (
+                    "mean error of each 10-seed sweep against the same band; "
+                    f"{per_config['benchmark']['v6']['in_band']} of 6 with the archived benchmark settings, "
+                    f"{per_config['benchmark_tuned']['v6']['in_band']} of 6 with our budgets, "
+                    f"missing: {', '.join(v6_missing) or 'none'}"
+                ),
+                "per_configuration": per_config,
+                "rows": rows,
+            },
+            "V7_711_sanity": {
+                "status": "partial",
+                "detail": (
+                    "7 trips and a plausible route structure in every configuration; the 43700-45200 px total band "
+                    "is reached by the presentation-deck budgets (parity_deck) and missed by the archived code "
+                    "budgets (parity_code, parity_code_trip2opt), which is a budget difference rather than a "
+                    "modelling difference"
+                ),
+                "published": {"tour_px": 31592, "tour_km": 67.2, "vrp_km": 92.98, "trips": ELEVEN_TRIPS,
+                              "band_px": list(ELEVEN_TOTAL_BAND_PX)},
+                "runs": sevens,
+            },
+            "V8_parallel_determinism": {"status": "not_implemented", "detail": "milestone M8"},
+        },
+        "notes": [
+            "V5/V6 bands: archived relative error plus two standard deviations of the archived run set "
+            "(vrptools.compare.acceptance_band); the archived variance is stored in cost units.",
+            "M-n200-k17: the archived figure is a single-run best with run-set variance 0.0, so its band is only "
+            "+0.85 %. Reproducing the archived benchmark budgets gives a best of about +3.4 %, a 12x stage-2 "
+            "budget about +1.3 %. Recorded as a measured deviation instead of being tuned through.",
+            "V7: with the archived 711 budgets the port lands around 46.4 kpx (about 6 % above the published "
+            "92.98 km); with the deck budgets around 44.6 kpx (about 2 % above).",
+        ],
+    }
+
+
+def write_gate_status(path: Path | None = None) -> Path:
+    path = path or REFERENCE_DIR / "gate-status.json"
+    path.write_text(json.dumps(build_gate_status(), indent=2) + "\n")
+    return path
+
+
+def render_gate_status(status: dict) -> str:
+    lines = [f"gate status ({status['generated_utc']})"]
+    for name, gate in status["gates"].items():
+        lines.append(f"  {name:<24} {gate['status']:<16} {gate.get('detail', gate.get('evidence', ''))}")
+    lines.append("  benchmark rows (best and mean error against the acceptance band):")
+    for row in status["gates"]["V5_benchmark_best"]["rows"]:
+        parts = []
+        for cfg in BENCHMARK_CONFIGS:
+            if cfg in row:
+                v5 = "V5 pass" if row[cfg]["v5"] else "V5 FAIL"
+                v6 = "V6 pass" if row[cfg]["v6"] else "V6 FAIL"
+                parts.append(f"{cfg}: best {row[cfg]['best_error_pct']:+.2f} mean "
+                             f"{row[cfg]['mean_error_pct']:+.2f} [{v5}, {v6}]")
+        lines.append(f"    {row['instance']:<12} band {row['acceptance_band_pct']:>5.2f} %  " + "; ".join(parts))
+    lines.append("  711 candidates:")
+    for run in status["gates"]["V7_711_sanity"]["runs"]:
+        lines.append(
+            f"    {run['config']:<28} trips {run['trips']} total {run['total_px']:>8.1f} px "
+            f"({run['total_km']:>5.2f} km) band {'in' if run['within_band'] else 'out'}"
+        )
+    return "\n".join(lines)

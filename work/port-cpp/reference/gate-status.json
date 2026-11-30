@@ -1,0 +1,583 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-11-30T17:58:08+00:00",
+  "gates": {
+    "V0_data_integrity": {
+      "status": "pass",
+      "evidence": "reference/validation_report.json (17 checks), python/tests/test_data_contract.py"
+    },
+    "V1_dijkstra_tree": {
+      "status": "pass",
+      "evidence": "vrp-cli verify-graph: maximum length difference 0.0000 px over the 2813 reachable nodes, 100 % predecessor agreement, 39 unreachable nodes as in the archived run; cpp/tests/test_graph.cpp"
+    },
+    "V2_store_matrix": {
+      "status": "pass",
+      "evidence": "vrp-cli verify-graph: 189x189 store matrix versus the published table, 100 % within 1 px (mean 0.249 px, maximum 0.500 px); cpp/tests/test_graph.cpp"
+    },
+    "V3_tour_cost": {
+      "status": "pass",
+      "evidence": "cpp/tests/test_tour_cost.cpp hand cases; route lengths inside cpp/tests/test_split_golden.cpp"
+    },
+    "V4_splitter_parity": {
+      "status": "pass",
+      "evidence": "reference/split_golden.csv: 249/249 golden rows, maximum cost difference 0.0, identical predecessor tables and trip memberships; octave/golden_split.m"
+    },
+    "V5_benchmark_best": {
+      "status": "partial",
+      "detail": "best run of each 10-seed sweep against the archived quality band; 5 of 6 with the archived benchmark settings, 5 of 6 with our budgets, missing: M-n200-k17",
+      "per_configuration": {
+        "benchmark": {
+          "v5": {
+            "runs": 6,
+            "in_band": 5
+          },
+          "v6": {
+            "runs": 6,
+            "in_band": 1
+          }
+        },
+        "benchmark_tuned": {
+          "v5": {
+            "runs": 6,
+            "in_band": 5
+          },
+          "v6": {
+            "runs": 6,
+            "in_band": 4
+          }
+        },
+        "benchmark_large": {
+          "v5": {
+            "runs": 6,
+            "in_band": 5
+          },
+          "v6": {
+            "runs": 6,
+            "in_band": 5
+          }
+        }
+      },
+      "rows": [
+        {
+          "instance": "A-n32-k5",
+          "optimal_cost": 787.08,
+          "archived_ga": 787.25,
+          "archived_ga_error_pct": 0.02,
+          "archived_variance_cost_units": 0.0979,
+          "acceptance_band_pct": 0.1,
+          "benchmark": {
+            "runs": 10,
+            "best_error_pct": 0.0,
+            "mean_error_pct": 0.03,
+            "worst_error_pct": 0.09,
+            "stdev_pct": 0.04,
+            "v5": true,
+            "v6": true
+          },
+          "benchmark_tuned": {
+            "runs": 10,
+            "best_error_pct": 0.0,
+            "mean_error_pct": 0.0,
+            "worst_error_pct": 0.0,
+            "stdev_pct": 0.0,
+            "v5": true,
+            "v6": true
+          },
+          "benchmark_large": {
+            "runs": 10,
+            "best_error_pct": 0.0,
+            "mean_error_pct": 0.0,
+            "worst_error_pct": 0.0,
+            "stdev_pct": 0.0,
+            "v5": true,
+            "v6": true
+          }
+        },
+        {
+          "instance": "B-n39-k5",
+          "optimal_cost": 553.27,
+          "archived_ga": 556.46,
+          "archived_ga_error_pct": 0.58,
+          "archived_variance_cost_units": 10.6563,
+          "acceptance_band_pct": 1.76,
+          "benchmark": {
+            "runs": 10,
+            "best_error_pct": -0.0,
+            "mean_error_pct": 1.78,
+            "worst_error_pct": 5.76,
+            "stdev_pct": 1.67,
+            "v5": true,
+            "v6": false
+          },
+          "benchmark_tuned": {
+            "runs": 10,
+            "best_error_pct": -0.02,
+            "mean_error_pct": 1.4,
+            "worst_error_pct": 5.76,
+            "stdev_pct": 1.83,
+            "v5": true,
+            "v6": true
+          },
+          "benchmark_large": {
+            "runs": 10,
+            "best_error_pct": -0.02,
+            "mean_error_pct": 0.56,
+            "worst_error_pct": 2.12,
+            "stdev_pct": 0.78,
+            "v5": true,
+            "v6": true
+          }
+        },
+        {
+          "instance": "A-n45-k6",
+          "optimal_cost": 944.8,
+          "archived_ga": 960.83,
+          "archived_ga_error_pct": 1.69,
+          "archived_variance_cost_units": 50.1965,
+          "acceptance_band_pct": 3.19,
+          "benchmark": {
+            "runs": 10,
+            "best_error_pct": 1.84,
+            "mean_error_pct": 3.32,
+            "worst_error_pct": 6.27,
+            "stdev_pct": 1.44,
+            "v5": true,
+            "v6": false
+          },
+          "benchmark_tuned": {
+            "runs": 10,
+            "best_error_pct": 1.19,
+            "mean_error_pct": 2.11,
+            "worst_error_pct": 3.68,
+            "stdev_pct": 0.89,
+            "v5": true,
+            "v6": true
+          },
+          "benchmark_large": {
+            "runs": 10,
+            "best_error_pct": 1.19,
+            "mean_error_pct": 1.75,
+            "worst_error_pct": 3.68,
+            "stdev_pct": 0.84,
+            "v5": true,
+            "v6": true
+          }
+        },
+        {
+          "instance": "A-n80-k10",
+          "optimal_cost": 1766.5,
+          "archived_ga": 1811.36,
+          "archived_ga_error_pct": 2.54,
+          "archived_variance_cost_units": 114.653,
+          "acceptance_band_pct": 3.75,
+          "benchmark": {
+            "runs": 10,
+            "best_error_pct": 2.15,
+            "mean_error_pct": 4.77,
+            "worst_error_pct": 7.89,
+            "stdev_pct": 2.21,
+            "v5": true,
+            "v6": false
+          },
+          "benchmark_tuned": {
+            "runs": 10,
+            "best_error_pct": 2.57,
+            "mean_error_pct": 4.01,
+            "worst_error_pct": 5.31,
+            "stdev_pct": 0.95,
+            "v5": true,
+            "v6": false
+          },
+          "benchmark_large": {
+            "runs": 10,
+            "best_error_pct": 1.78,
+            "mean_error_pct": 3.61,
+            "worst_error_pct": 5.21,
+            "stdev_pct": 1.11,
+            "v5": true,
+            "v6": true
+          }
+        },
+        {
+          "instance": "F-n135-k7",
+          "optimal_cost": 1170.7,
+          "archived_ga": 1233.06,
+          "archived_ga_error_pct": 5.32,
+          "archived_variance_cost_units": null,
+          "acceptance_band_pct": 5.32,
+          "benchmark": {
+            "runs": 10,
+            "best_error_pct": 3.83,
+            "mean_error_pct": 5.4,
+            "worst_error_pct": 7.42,
+            "stdev_pct": 0.95,
+            "v5": true,
+            "v6": false
+          },
+          "benchmark_tuned": {
+            "runs": 10,
+            "best_error_pct": 1.48,
+            "mean_error_pct": 3.6,
+            "worst_error_pct": 5.8,
+            "stdev_pct": 1.33,
+            "v5": true,
+            "v6": true
+          },
+          "benchmark_large": {
+            "runs": 10,
+            "best_error_pct": 0.83,
+            "mean_error_pct": 2.45,
+            "worst_error_pct": 3.46,
+            "stdev_pct": 0.74,
+            "v5": true,
+            "v6": true
+          }
+        },
+        {
+          "instance": "M-n200-k17",
+          "optimal_cost": 1373.0,
+          "archived_ga": 1384.7,
+          "archived_ga_error_pct": 0.85,
+          "archived_variance_cost_units": null,
+          "acceptance_band_pct": 0.85,
+          "benchmark": {
+            "runs": 10,
+            "best_error_pct": 3.44,
+            "mean_error_pct": 5.68,
+            "worst_error_pct": 7.29,
+            "stdev_pct": 1.06,
+            "v5": false,
+            "v6": false
+          },
+          "benchmark_tuned": {
+            "runs": 10,
+            "best_error_pct": 2.47,
+            "mean_error_pct": 4.51,
+            "worst_error_pct": 5.76,
+            "stdev_pct": 0.89,
+            "v5": false,
+            "v6": false
+          },
+          "benchmark_large": {
+            "runs": 10,
+            "best_error_pct": 1.32,
+            "mean_error_pct": 3.03,
+            "worst_error_pct": 4.35,
+            "stdev_pct": 1.0,
+            "v5": false,
+            "v6": false
+          }
+        }
+      ]
+    },
+    "V6_benchmark_mean": {
+      "status": "partial",
+      "detail": "mean error of each 10-seed sweep against the same band; 1 of 6 with the archived benchmark settings, 4 of 6 with our budgets, missing: M-n200-k17",
+      "per_configuration": {
+        "benchmark": {
+          "v5": {
+            "runs": 6,
+            "in_band": 5
+          },
+          "v6": {
+            "runs": 6,
+            "in_band": 1
+          }
+        },
+        "benchmark_tuned": {
+          "v5": {
+            "runs": 6,
+            "in_band": 5
+          },
+          "v6": {
+            "runs": 6,
+            "in_band": 4
+          }
+        },
+        "benchmark_large": {
+          "v5": {
+            "runs": 6,
+            "in_band": 5
+          },
+          "v6": {
+            "runs": 6,
+            "in_band": 5
+          }
+        }
+      },
+      "rows": [
+        {
+          "instance": "A-n32-k5",
+          "optimal_cost": 787.08,
+          "archived_ga": 787.25,
+          "archived_ga_error_pct": 0.02,
+          "archived_variance_cost_units": 0.0979,
+          "acceptance_band_pct": 0.1,
+          "benchmark": {
+            "runs": 10,
+            "best_error_pct": 0.0,
+            "mean_error_pct": 0.03,
+            "worst_error_pct": 0.09,
+            "stdev_pct": 0.04,
+            "v5": true,
+            "v6": true
+          },
+          "benchmark_tuned": {
+            "runs": 10,
+            "best_error_pct": 0.0,
+            "mean_error_pct": 0.0,
+            "worst_error_pct": 0.0,
+            "stdev_pct": 0.0,
+            "v5": true,
+            "v6": true
+          },
+          "benchmark_large": {
+            "runs": 10,
+            "best_error_pct": 0.0,
+            "mean_error_pct": 0.0,
+            "worst_error_pct": 0.0,
+            "stdev_pct": 0.0,
+            "v5": true,
+            "v6": true
+          }
+        },
+        {
+          "instance": "B-n39-k5",
+          "optimal_cost": 553.27,
+          "archived_ga": 556.46,
+          "archived_ga_error_pct": 0.58,
+          "archived_variance_cost_units": 10.6563,
+          "acceptance_band_pct": 1.76,
+          "benchmark": {
+            "runs": 10,
+            "best_error_pct": -0.0,
+            "mean_error_pct": 1.78,
+            "worst_error_pct": 5.76,
+            "stdev_pct": 1.67,
+            "v5": true,
+            "v6": false
+          },
+          "benchmark_tuned": {
+            "runs": 10,
+            "best_error_pct": -0.02,
+            "mean_error_pct": 1.4,
+            "worst_error_pct": 5.76,
+            "stdev_pct": 1.83,
+            "v5": true,
+            "v6": true
+          },
+          "benchmark_large": {
+            "runs": 10,
+            "best_error_pct": -0.02,
+            "mean_error_pct": 0.56,
+            "worst_error_pct": 2.12,
+            "stdev_pct": 0.78,
+            "v5": true,
+            "v6": true
+          }
+        },
+        {
+          "instance": "A-n45-k6",
+          "optimal_cost": 944.8,
+          "archived_ga": 960.83,
+          "archived_ga_error_pct": 1.69,
+          "archived_variance_cost_units": 50.1965,
+          "acceptance_band_pct": 3.19,
+          "benchmark": {
+            "runs": 10,
+            "best_error_pct": 1.84,
+            "mean_error_pct": 3.32,
+            "worst_error_pct": 6.27,
+            "stdev_pct": 1.44,
+            "v5": true,
+            "v6": false
+          },
+          "benchmark_tuned": {
+            "runs": 10,
+            "best_error_pct": 1.19,
+            "mean_error_pct": 2.11,
+            "worst_error_pct": 3.68,
+            "stdev_pct": 0.89,
+            "v5": true,
+            "v6": true
+          },
+          "benchmark_large": {
+            "runs": 10,
+            "best_error_pct": 1.19,
+            "mean_error_pct": 1.75,
+            "worst_error_pct": 3.68,
+            "stdev_pct": 0.84,
+            "v5": true,
+            "v6": true
+          }
+        },
+        {
+          "instance": "A-n80-k10",
+          "optimal_cost": 1766.5,
+          "archived_ga": 1811.36,
+          "archived_ga_error_pct": 2.54,
+          "archived_variance_cost_units": 114.653,
+          "acceptance_band_pct": 3.75,
+          "benchmark": {
+            "runs": 10,
+            "best_error_pct": 2.15,
+            "mean_error_pct": 4.77,
+            "worst_error_pct": 7.89,
+            "stdev_pct": 2.21,
+            "v5": true,
+            "v6": false
+          },
+          "benchmark_tuned": {
+            "runs": 10,
+            "best_error_pct": 2.57,
+            "mean_error_pct": 4.01,
+            "worst_error_pct": 5.31,
+            "stdev_pct": 0.95,
+            "v5": true,
+            "v6": false
+          },
+          "benchmark_large": {
+            "runs": 10,
+            "best_error_pct": 1.78,
+            "mean_error_pct": 3.61,
+            "worst_error_pct": 5.21,
+            "stdev_pct": 1.11,
+            "v5": true,
+            "v6": true
+          }
+        },
+        {
+          "instance": "F-n135-k7",
+          "optimal_cost": 1170.7,
+          "archived_ga": 1233.06,
+          "archived_ga_error_pct": 5.32,
+          "archived_variance_cost_units": null,
+          "acceptance_band_pct": 5.32,
+          "benchmark": {
+            "runs": 10,
+            "best_error_pct": 3.83,
+            "mean_error_pct": 5.4,
+            "worst_error_pct": 7.42,
+            "stdev_pct": 0.95,
+            "v5": true,
+            "v6": false
+          },
+          "benchmark_tuned": {
+            "runs": 10,
+            "best_error_pct": 1.48,
+            "mean_error_pct": 3.6,
+            "worst_error_pct": 5.8,
+            "stdev_pct": 1.33,
+            "v5": true,
+            "v6": true
+          },
+          "benchmark_large": {
+            "runs": 10,
+            "best_error_pct": 0.83,
+            "mean_error_pct": 2.45,
+            "worst_error_pct": 3.46,
+            "stdev_pct": 0.74,
+            "v5": true,
+            "v6": true
+          }
+        },
+        {
+          "instance": "M-n200-k17",
+          "optimal_cost": 1373.0,
+          "archived_ga": 1384.7,
+          "archived_ga_error_pct": 0.85,
+          "archived_variance_cost_units": null,
+          "acceptance_band_pct": 0.85,
+          "benchmark": {
+            "runs": 10,
+            "best_error_pct": 3.44,
+            "mean_error_pct": 5.68,
+            "worst_error_pct": 7.29,
+            "stdev_pct": 1.06,
+            "v5": false,
+            "v6": false
+          },
+          "benchmark_tuned": {
+            "runs": 10,
+            "best_error_pct": 2.47,
+            "mean_error_pct": 4.51,
+            "worst_error_pct": 5.76,
+            "stdev_pct": 0.89,
+            "v5": false,
+            "v6": false
+          },
+          "benchmark_large": {
+            "runs": 10,
+            "best_error_pct": 1.32,
+            "mean_error_pct": 3.03,
+            "worst_error_pct": 4.35,
+            "stdev_pct": 1.0,
+            "v5": false,
+            "v6": false
+          }
+        }
+      ]
+    },
+    "V7_711_sanity": {
+      "status": "partial",
+      "detail": "7 trips and a plausible route structure in every configuration; the 43700-45200 px total band is reached by the presentation-deck budgets (parity_deck) and missed by the archived code budgets (parity_code, parity_code_trip2opt), which is a budget difference rather than a modelling difference",
+      "published": {
+        "tour_px": 31592,
+        "tour_km": 67.2,
+        "vrp_km": 92.98,
+        "trips": 7,
+        "band_px": [
+          43700.0,
+          45200.0
+        ]
+      },
+      "runs": [
+        {
+          "bundle": "reference-parity_code-20090614",
+          "config": "parity_code.json",
+          "seed": 20090614,
+          "trips": 7,
+          "trips_match_published": true,
+          "tsp_px": 38205.0,
+          "total_px": 46479.0,
+          "total_km": 98.87,
+          "within_band": false,
+          "wall_ms": 178120.991939
+        },
+        {
+          "bundle": "cand-parity_code_trip2opt-20090614",
+          "config": "parity_code_trip2opt.json",
+          "seed": 20090614,
+          "trips": 7,
+          "trips_match_published": true,
+          "tsp_px": 38205.0,
+          "total_px": 46003.0,
+          "total_km": 97.85,
+          "within_band": false,
+          "wall_ms": 60624.554261
+        },
+        {
+          "bundle": "cand-parity_deck-20090614",
+          "config": "parity_deck.json",
+          "seed": 20090614,
+          "trips": 7,
+          "trips_match_published": true,
+          "tsp_px": 31263.0,
+          "total_px": 44558.0,
+          "total_km": 94.78,
+          "within_band": true,
+          "wall_ms": 126698.545327
+        }
+      ]
+    },
+    "V8_parallel_determinism": {
+      "status": "not_implemented",
+      "detail": "milestone M8"
+    }
+  },
+  "notes": [
+    "V5/V6 bands: archived relative error plus two standard deviations of the archived run set (vrptools.compare.acceptance_band); the archived variance is stored in cost units.",
+    "M-n200-k17: the archived figure is a single-run best with run-set variance 0.0, so its band is only +0.85 %. Reproducing the archived benchmark budgets gives a best of about +3.4 %, a 12x stage-2 budget about +1.3 %. Recorded as a measured deviation instead of being tuned through.",
+    "V7: with the archived 711 budgets the port lands around 46.4 kpx (about 6 % above the published 92.98 km); with the deck budgets around 44.6 kpx (about 2 % above)."
+  ]
+}

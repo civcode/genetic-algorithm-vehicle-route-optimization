@@ -30,6 +30,19 @@ work/port-cpp/figures/
 work/port-cpp/results/**
 !work/port-cpp/results/reference-*/
 !work/port-cpp/results/reference-*/**
+# Sweep summaries are small and are the evidence behind gates V5/V6, so they are tracked.
+!work/port-cpp/results/*-sweep/
+work/port-cpp/results/*-sweep/**
+!work/port-cpp/results/*-sweep/summary.json
+!work/port-cpp/results/*-sweep/sweep_compare.json
+# The 7-Eleven candidate runs quoted by gate V7 are evidence too (json/csv only, no figures).
+!work/port-cpp/results/cand-*/
+work/port-cpp/results/cand-*/**
+!work/port-cpp/results/cand-*/run.json
+!work/port-cpp/results/cand-*/solution.json
+!work/port-cpp/results/cand-*/solution.csv
+!work/port-cpp/results/cand-*/compare.json
+!work/port-cpp/results/cand-*/report.md
 work/port-cpp/results/**/figures/
 *.asv
 

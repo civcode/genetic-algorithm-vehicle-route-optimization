@@ -261,6 +261,7 @@ def extract_matlab_config(script: Path) -> dict:
             "init_mode_effective": effective_init,
         }
 
+    # The stage-1 branch actually taken depends on p.two_opt_search near the top of the script.
     two_opt_enabled = "0"
     for line in lines[:60]:
         if "p.two_opt_search = 1" in line and not line.strip().startswith("%"):

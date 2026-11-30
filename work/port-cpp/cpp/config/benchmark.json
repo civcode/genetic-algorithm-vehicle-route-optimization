@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "name": "benchmark",
-  "comment": "Budget for the AUGER benchmark quality gates (V5/V6, milestone M7). Benchmarks have no archived configuration of their own, so the archived operator rates are reused with a shorter stage-2 budget and stage 3 disabled.",
+  "comment": "Settings read out of the archived benchmark driver legacy/matlab/final_711_vrp/xMain_tests_benchmark2.m and recorded in reference/config_legacy.json (from_archived_benchmark_driver). p.two_opt_search = 1 at line 27 selects the 2-opt branch for stage 1, which is why the benchmark configuration differs from the 711 one: 2-opt every generation with 15 nearest neighbours, swap 0.008, ticket 0.6, inversion mutation off. Generation budgets 50 / 10000 / 1000.",
   "instance": "A-n32-k5",
-  "seed": 20261130,
+  "seed": 20090614,
   "backend": "sequential",
   "threads": 0,
-  "history_stride": 25,
+  "history_stride": 100,
   "split": {
     "mode": "capacity_only",
     "capacity": 500,
@@ -15,8 +15,8 @@
   "limits": {
     "enforce_distance": false,
     "enforce_time": false,
-    "max_route_length_px": 9400,
-    "max_operating_hours": 8
+    "max_route_length_px": 0,
+    "max_operating_hours": 0
   },
   "time_model": {
     "k1_hours_per_px": 0.001,
@@ -25,22 +25,22 @@
   "stages": {
     "tsp": {
       "population_size": 20,
-      "generations": 500,
+      "generations": 50,
       "crossover_rate": 0.5,
-      "swap_mutation_rate": 0.0005,
-      "inversion_mutation_rate": 0.07,
-      "ticket_rate": 0.2,
+      "swap_mutation_rate": 0.008,
+      "inversion_mutation_rate": 0.05,
+      "ticket_rate": 0.6,
       "enable_swap_mutation": true,
-      "enable_inversion_mutation": true,
-      "enable_two_opt": false,
+      "enable_inversion_mutation": false,
+      "enable_two_opt": true,
       "two_opt_period": 1,
-      "neighbours_to_check": 5,
+      "neighbours_to_check": 15,
       "adaptive_mutation": false,
       "init_mode": "NearestNeighbour"
     },
     "vrp": {
       "population_size": 20,
-      "generations": 2000,
+      "generations": 10000,
       "crossover_rate": 0.6,
       "swap_mutation_rate": 0.001,
       "inversion_mutation_rate": 0.08,
@@ -53,7 +53,7 @@
     },
     "trips": {
       "population_size": 20,
-      "generations": 0,
+      "generations": 1000,
       "crossover_rate": 0.5,
       "swap_mutation_rate": 0.0005,
       "inversion_mutation_rate": 0.07,
@@ -62,7 +62,6 @@
       "enable_inversion_mutation": true,
       "enable_two_opt": false,
       "adaptive_mutation": false,
-      "period_alt": 100,
       "init_mode": "RandomPermutation"
     }
   }

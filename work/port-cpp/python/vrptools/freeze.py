@@ -90,6 +90,9 @@ def freeze() -> dict:
             {
                 "schema_version": 1,
                 "from_archived_code": code_config,
+                "from_archived_benchmark_driver": extract_matlab_config(
+                    legacy_vrp_dir() / "xMain_tests_benchmark2.m"
+                ),
                 "from_final_presentation": DECK_711_RESULTS["ga_configuration"],
                 "decision_required": "which configuration is the parity reference (see concept §12)",
             },

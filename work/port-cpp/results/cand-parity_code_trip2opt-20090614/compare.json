@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "run": "cand-parity_code_trip2opt-20090614",
+  "config": "config/parity_code_trip2opt.json",
+  "backend": "sequential",
+  "seed": 20090614,
+  "evaluations": 1638904,
+  "wall_ms": 60624.554261,
+  "calibration_px_per_km": 470.1190476190476,
+  "eleven": {
+    "gate": "V7",
+    "instance": "711",
+    "seed": 20090614,
+    "tsp": {
+      "published_px": 31592.0,
+      "ours_px": 38205.0,
+      "delta_px": 6613.0,
+      "relative_pct": 20.932514560648265
+    },
+    "vrp": {
+      "published_total_px": 43711.66904761905,
+      "published_total_km": 92.98,
+      "ours_total_px": 46003.0,
+      "ours_total_km": 97.8539377057483,
+      "delta_px": 2291.330952380951,
+      "relative_pct": 5.2419205267243365,
+      "gate_band_px": [
+        43700.0,
+        45200.0
+      ],
+      "band_status": "outside",
+      "published_trips": 7,
+      "ours_trips": 7,
+      "trip_count_match": true,
+      "published_trip_km": [
+        10.01,
+        15.47,
+        9.48,
+        20.25,
+        11.61,
+        9.71,
+        16.45
+      ],
+      "ours_trip_km": [
+        13.08604710053178,
+        14.902608255254496,
+        17.24456824512535,
+        19.258951633324894,
+        16.697898202076477,
+        6.024006077487972,
+        10.63985819194733
+      ],
+      "published_trip_km_sorted": [
+        9.48,
+        9.71,
+        10.01,
+        11.61,
+        15.47,
+        16.45,
+        20.25
+      ],
+      "ours_trip_km_sorted": [
+        6.024006077487972,
+        10.63985819194733,
+        13.08604710053178,
+        14.902608255254496,
+        16.697898202076477,
+        17.24456824512535,
+        19.258951633324894
+      ],
+      "sorted_trip_abs_diff_km": 13.768022284122567
+    },
+    "limit_violations": []
+  }
+}
