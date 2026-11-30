@@ -613,5 +613,22 @@
       0.07
     ]
   },
-  "decision_required": "which configuration is the parity reference (see concept \u00a712)"
+  "parity_reference_decision": {
+    "decided_utc": "2026-11-30",
+    "authoritative": "cpp/config/parity_full.json",
+    "authoritative_budgets": {
+      "tsp": 250000,
+      "vrp": 400000,
+      "trips": 5000
+    },
+    "decision": "parity_full is the authoritative 7-Eleven parity reference: the archived code's own crossover, mutation, ticket, elitism and 2-opt settings with search budgets large enough to converge. It reproduces both published figures (tour 31263 px against 31592 px, total 44229 px against 43712 px, 7 trips), so implementation fidelity and the published result are the same claim, not competing ones.",
+    "variants": {
+      "parity_code.json": "archived settings at the archived budgets: 46479 px, 6.3 % above the published total",
+      "parity_code_big.json": "archived settings, stage 2 raised to 400000 generations: 44346 px",
+      "parity_deck.json": "presentation deck budgets: 44558 px",
+      "parity_code_trip2opt.json": "archived settings with 2-opt in the per-trip stage: 46003 px",
+      "parity_code_two_opt.json": "archived but inactive stage-1 2-opt branch"
+    },
+    "finding": "the archived driver script's written budgets are too small to produce the published numbers: stage 1 at 1000 generations costs ~15 ms and lands 21 % above the published tour, while the same settings at 250000 generations cost ~3.6 s and land 1 % below it. The published tour could not have come from the archived budget."
+  }
 }

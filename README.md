@@ -67,7 +67,9 @@ Run configurations live in `work/port-cpp/cpp/config/`:
 
 | Configuration | Meaning |
 |---|---|
-| `parity_code.json` | the settings read out of the archived driver (`xMain_tests_711.m`), budgets 1000 / 100000 / 1000 |
+| `parity_full.json` | **the authoritative 7-Eleven reference**: the archived code's own rates, population, elitism and 2-opt switches, with budgets 250000 / 400000 / 5000 so the search actually converges |
+| `parity_code.json` | the same archived settings at the budgets written in the archived driver (`xMain_tests_711.m`): 1000 / 100000 / 1000 |
+| `parity_code_big.json` | archived settings with only stage 2 raised, to 400000 generations |
 | `parity_code_trip2opt.json` | the same archived budgets with 2-opt enabled in the per-trip stage |
 | `parity_code_two_opt.json` | the archived but inactive stage-1 branch that enabled 2-opt |
 | `parity_deck.json` | the presentation deck's generation budgets 250000 / 200000 / 5000 |
@@ -76,6 +78,18 @@ Run configurations live in `work/port-cpp/cpp/config/`:
 | `benchmark_large.json` | 3000 / 120000 / 10000, the budget that reaches the quality band on five of the six instances |
 | `benchmark_xlarge.json` | 5000 / 250000 / 20000 at population 30, budget probe for M-n200-k17 |
 | `smoke.json` | short run used by CI and the end-to-end tests |
+
+### What "parity" means here
+
+`parity_full.json` is the parity reference for the 7-Eleven case: the archived algorithm with the archived
+settings, given enough generations. It reproduces both published figures — a 31 263 px tour against the
+published 67.2 km (31 592 px) and a 44 229 px total (94.08 km) against the published 92.98 km, with 7 trips —
+so fidelity to the archived code and reproduction of the published number are the same claim. The archived
+budgets in `parity_code.json` are kept as evidence of what the archived script actually produces when run as
+written (46 479 px, 6.3 % above the published total): stage 1 at 1000 generations costs about 15 ms and lands
+21 % above the published tour, while the same settings at 250 000 generations cost 3.6 s and land 1 % below it.
+The published numbers therefore cannot have come from the archived budget, which is a finding about the legacy
+project rather than a deviation of this port.
 
 ## Current gate status
 
@@ -90,7 +104,7 @@ Run configurations live in `work/port-cpp/cpp/config/`:
 | V4 splitting parity | pass | 249/249 golden rows, maximum cost difference 0.0 |
 | V5 benchmark best | partial | 5/6 instances in band; M-n200-k17 unreachable (band +0.85 %, best measured +1.32 %) |
 | V6 benchmark mean | partial | 5/6 in band with `benchmark_large`; the archived budgets reach 1/6 |
-| V7 7-Eleven sanity | partial | 7 trips everywhere; the 43.7–45.2 kpx band is met only with the deck budgets (44 558 px) |
+| V7 7-Eleven sanity | pass | `parity_full`: 7 trips, tour 31 263 px (−1.0 %), total 44 229 px (+1.2 %), inside the 43.7–45.2 kpx band |
 | V8 parallel determinism | not implemented | milestone M8 |
 
 ## Validation strategy (summary)

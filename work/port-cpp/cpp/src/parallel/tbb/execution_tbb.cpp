@@ -3,8 +3,11 @@
 
 #include "vrp/parallel/tbb_backend.hpp"
 
+#include <oneapi/tbb/global_control.h>
 #include <oneapi/tbb/parallel_for.h>
 #include <oneapi/tbb/task_arena.h>
+
+#include <memory>
 
 namespace vrp {
 
@@ -17,6 +20,18 @@ void parallel_for_tbb(std::size_t begin, std::size_t end, const std::function<vo
       [&](const oneapi::tbb::blocked_range<std::size_t>& range) {
         for (std::size_t i = range.begin(); i != range.end(); ++i) fn(i);
       });
+}
+
+void set_thread_budget_tbb(std::size_t threads) {
+  // max_allowed_parallelism counts the calling thread, so a budget of 1 keeps everything on the caller.
+  // The control object outlives the run: the pipeline issues its parallel_for calls from this thread.
+  static std::unique_ptr<oneapi::tbb::global_control> control;
+  if (threads == 0) {
+    control.reset();
+    return;
+  }
+  control = std::make_unique<oneapi::tbb::global_control>(
+      oneapi::tbb::global_control::max_allowed_parallelism, threads < 1 ? 1 : threads);
 }
 
 }  // namespace vrp

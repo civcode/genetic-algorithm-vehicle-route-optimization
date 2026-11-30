@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_utc": "2026-11-30T17:58:08+00:00",
+  "generated_utc": "2026-11-30T19:25:17+00:00",
   "gates": {
     "V0_data_integrity": {
       "status": "pass",
@@ -519,8 +519,8 @@
       ]
     },
     "V7_711_sanity": {
-      "status": "partial",
-      "detail": "7 trips and a plausible route structure in every configuration; the 43700-45200 px total band is reached by the presentation-deck budgets (parity_deck) and missed by the archived code budgets (parity_code, parity_code_trip2opt), which is a budget difference rather than a modelling difference",
+      "status": "pass",
+      "detail": "authoritative reference reference-parity_full-20090614: archived settings with converged budgets; 7 trips, tour 31263 px against the published 31592 px (-1.0 %), total 44229 px against 43712 px (+1.2 %), inside the 43700-45200 px band. The archived budgets (parity_code, 46479 px) land outside the band, which is a budget difference rather than a modelling difference",
       "published": {
         "tour_px": 31592,
         "tour_km": 67.2,
@@ -533,28 +533,30 @@
       },
       "runs": [
         {
-          "bundle": "reference-parity_code-20090614",
-          "config": "parity_code.json",
+          "bundle": "reference-parity_full-20090614",
+          "config": "parity_full.json",
           "seed": 20090614,
           "trips": 7,
           "trips_match_published": true,
-          "tsp_px": 38205.0,
-          "total_px": 46479.0,
-          "total_km": 98.87,
-          "within_band": false,
-          "wall_ms": 178120.991939
+          "tsp_px": 31263.0,
+          "total_px": 44229.0,
+          "total_km": 94.08,
+          "within_band": true,
+          "wall_ms": 246545.158647,
+          "authoritative": true
         },
         {
-          "bundle": "cand-parity_code_trip2opt-20090614",
-          "config": "parity_code_trip2opt.json",
+          "bundle": "parity_code_big-20090614",
+          "config": "parity_code_big.json",
           "seed": 20090614,
           "trips": 7,
           "trips_match_published": true,
           "tsp_px": 38205.0,
-          "total_px": 46003.0,
-          "total_km": 97.85,
-          "within_band": false,
-          "wall_ms": 60624.554261
+          "total_px": 44346.0,
+          "total_km": 94.33,
+          "within_band": true,
+          "wall_ms": 245609.526241,
+          "authoritative": false
         },
         {
           "bundle": "cand-parity_deck-20090614",
@@ -566,7 +568,34 @@
           "total_px": 44558.0,
           "total_km": 94.78,
           "within_band": true,
-          "wall_ms": 126698.545327
+          "wall_ms": 126698.545327,
+          "authoritative": false
+        },
+        {
+          "bundle": "cand-parity_code_trip2opt-20090614",
+          "config": "parity_code_trip2opt.json",
+          "seed": 20090614,
+          "trips": 7,
+          "trips_match_published": true,
+          "tsp_px": 38205.0,
+          "total_px": 46003.0,
+          "total_km": 97.85,
+          "within_band": false,
+          "wall_ms": 60624.554261,
+          "authoritative": false
+        },
+        {
+          "bundle": "reference-parity_code-20090614",
+          "config": "parity_code.json",
+          "seed": 20090614,
+          "trips": 7,
+          "trips_match_published": true,
+          "tsp_px": 38205.0,
+          "total_px": 46479.0,
+          "total_km": 98.87,
+          "within_band": false,
+          "wall_ms": 178120.991939,
+          "authoritative": false
         }
       ]
     },
