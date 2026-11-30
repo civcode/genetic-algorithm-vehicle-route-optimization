@@ -6,6 +6,27 @@ release tags `v0.x-<milestone>` as defined in §17.3 of `work/port-to-cpp-concep
 
 ## [Unreleased]
 
+### Added (M8 follow-up: concurrent seed sweeps)
+- `vrp-cli sweep` runs one configuration over a seed range (`--seeds`, `--parallel-seeds`) and writes one
+  artifact bundle per seed plus a `sweep.json` summary. `vrp::run_sweep` parallelises *between* seeds and
+  keeps every pipeline sequential inside, which is why a swept seed is bit-identical to that seed run alone.
+- `vrptools sweep --parallel-seeds K` uses that single-container path; `vrptools seed-bench` produces the
+  gate V8 matrix for this axis (`results/parallel-seeds-*-bench.json`), comparing every seed's cost signature
+  across worker counts.
+- Measured seed scaling on M-n200-k17 (`benchmark.json`, 8 seeds): 50 184 ms → 25 215 ms (2 workers) →
+  13 026 ms (4) → 6 615 ms (8, 7.59×) → 6 628 ms (16). 16 workers cannot beat 8 seeds, and every worker
+  count gives identical costs, trips and evaluation counts.
+- Gate V5/V6 evidence moved from 10 seeds to 30 seeds on all six AUGER instances, for both the archived
+  benchmark budgets and `benchmark_large`. Now in band: 5/6 at best run and 5/6 at mean run with
+  `benchmark_large`; 5/6 best and 3/6 mean with the archived budgets. `M-n200-k17` stays the documented
+  deviation: best +1.00 % (was +1.32 %) against the 0.85 % band, whose width comes from the archived
+  run-set variance of 0.0.
+- `vrptools gate-status` now reports the seed count it actually scored, lists the seed-axis matrix under
+  gate V8, and separates the intra-generation plateau from seed-level scaling.
+- Tests: 3 Catch2 cases tagged `[sweep]` (277 assertions, swept-vs-standalone equality in both builds) and
+  3 new `vrptools` cases for command construction, summary assembly and the missing-bundle failure. CI green
+  with `scripts/ci.sh --no-tbb` and `--tbb`; 65 C++ cases, 28 Python tests.
+
 ### Added (M8 parallel backend, `v0.8-parallel-tbb`)
 - oneTBB 2023.2.0 through `FetchContent` is now a real build variant (`cmake -DVRP_ENABLE_TBB=ON`,
   `scripts/ci.sh --tbb`): `vrp_parallel_tbb` became a static library that compiles the backend translation

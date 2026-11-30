@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <chrono>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -16,6 +17,7 @@
 #include "vrp/parallel/execution.hpp"
 #include "vrp/pipeline/parity.hpp"
 #include "vrp/pipeline/pipeline.hpp"
+#include "vrp/pipeline/sweep.hpp"
 #include "vrp/pipeline/report.hpp"
 #include "vrp/vrp/split.hpp"
 
@@ -63,7 +65,8 @@ int main(int argc, char** argv) {
   options.add_options()
       ("h,help", "show usage")
       ("version", "print version and toolchain")
-      ("command", "version | info | check | verify-graph | verify-split | tsp | vrp | trips | run (default info)",
+      ("command",
+       "version | info | check | verify-graph | verify-split | tsp | vrp | trips | run | sweep (default info)",
        cxxopts::value<std::string>())
       ("data", "data contract directory (default $VRP_DATA_DIR)", cxxopts::value<std::string>()->default_value(""))
       ("reference", "reference directory (default $VRP_REFERENCE_DIR)", cxxopts::value<std::string>()->default_value(""))
@@ -76,6 +79,9 @@ int main(int argc, char** argv) {
       ("seed", "override the configuration seed", cxxopts::value<std::uint64_t>())
       ("backend", "sequential | tbb (overrides the configuration)", cxxopts::value<std::string>())
       ("threads", "worker threads for parallel backends (0 = backend default)",
+       cxxopts::value<int>()->default_value("0"))
+      ("seeds", "sweep: how many seeds to run (seed, seed + 1, ...)", cxxopts::value<int>()->default_value("1"))
+      ("parallel-seeds", "sweep: run this many seeds concurrently (needs a -DVRP_ENABLE_TBB=ON build)",
        cxxopts::value<int>()->default_value("0"))
       ("generations", "override the generation budget of every stage (diagnostics, not parity runs)",
        cxxopts::value<int>())
@@ -231,7 +237,7 @@ int main(int argc, char** argv) {
     int last_stage = 3;
     if (command == "tsp") last_stage = 1;
     else if (command == "vrp") last_stage = 2;
-    else if (command == "run" || command == "trips") last_stage = 3;
+    else if (command == "run" || command == "trips" || command == "sweep") last_stage = 3;
     else {
       std::cerr << "unknown command: " << command << '\n' << options.help();
       return 2;
@@ -249,6 +255,40 @@ int main(int argc, char** argv) {
     if (!vrp::validate_instance(instance, error)) {
       std::cerr << "instance validation failed: " << error << '\n';
       return 1;
+    }
+
+    if (command == "sweep") {
+      vrp::SweepRequest request;
+      request.base = config;
+      request.seed_base = config.seed;
+      request.seeds = args["seeds"].as<int>();
+      request.parallel_seeds = args["parallel-seeds"].as<int>();
+      request.last_stage = last_stage;
+
+      if (request.parallel_seeds > 1 && !vrp::tbb_backend_available()) {
+        throw std::runtime_error("--parallel-seeds > 1 requires a -DVRP_ENABLE_TBB=ON build");
+      }
+
+      const auto started = std::chrono::steady_clock::now();
+      const std::vector<vrp::SweepRun> runs = vrp::run_sweep(instance, dist, request);
+      const double wall_ms =
+          std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
+      std::cout << vrp::describe_sweep(runs, request, wall_ms);
+
+      if (args.count("no-write") == 0) {
+        const vrp::io::RunProvenance provenance = vrp::io::make_provenance(config_path, loaded.data_files);
+        const std::filesystem::path root = resolve_out_dir(args["out"].as<std::string>());
+        const std::string stem = config_path.stem().string() + "-" + config.instance;
+        for (const vrp::SweepRun& run : runs) {
+          vrp::io::write_results(root / (stem + "-" + std::to_string(run.seed)), run.result, provenance, instance,
+                                 dist, config.instance);
+        }
+        const std::filesystem::path summary =
+            vrp::write_sweep_summary(root / (stem + "-sweep"), runs, request, wall_ms, config_path.string());
+        std::cout << "  artifacts         : " << summary.string() << " plus " << runs.size()
+                  << " per-seed bundles under " << (root / stem).string() << "-<seed>/\n";
+      }
+      return 0;
     }
 
     const vrp::PipelineResult result = vrp::run_pipeline(instance, dist, config, resolve_backend(backend), last_stage);

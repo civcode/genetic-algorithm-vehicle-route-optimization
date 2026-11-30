@@ -51,6 +51,7 @@ def _sweep_row(instance: str, entry: dict) -> dict:
         ours = report["ours"]
         row[config] = {
             "runs": report["runs"],
+            "seeds": report["runs"],
             "best_error_pct": round(ours["best_error_pct"], 2),
             "mean_error_pct": round(ours["mean_error_pct"], 2),
             "worst_error_pct": round(ours["worst_error_pct"], 2),
@@ -98,8 +99,11 @@ def _v8_gate(benches: list[dict]) -> dict:
         return {"status": "not_implemented", "detail": "run 'vrptools parallel-bench' to produce the matrix"}
 
     deterministic = all(bench["deterministic"] for bench in benches)
-    speedups = {bench["label"]: (bench["best_speedup"], bench["best_speedup_threads"]) for bench in benches}
+    intra = [bench for bench in benches if bench.get("kind") != "seed_level_sweep"]
+    seeded = [bench for bench in benches if bench.get("kind") == "seed_level_sweep"]
+    speedups = {bench["label"]: (bench["best_speedup"], bench["best_speedup_threads"]) for bench in intra}
     fastest = min((speed for speed, _ in speedups.values() if speed), default=0.0)
+    seed_fastest = max((bench["best_speedup"] for bench in seeded if bench.get("best_speedup")), default=0.0)
     # Population 20 means each generation offers only ~20 independent evaluations; beyond that the serial
     # parts of a generation (selection, replacement, elitism) dominate, so the acceptance threshold is on
     # the measured plateau rather than on the thread count.
@@ -111,6 +115,11 @@ def _v8_gate(benches: list[dict]) -> dict:
             f"thread budget in {len(benches)} matrices; best measured speed-up {fastest:.2f}x. Scaling stops "
             "at about 8 threads because a generation of population 20 exposes only ~20 independent "
             "evaluations, while selection, replacement and elitism stay sequential by design"
+            + (
+                f"; seed-level sweeps are the exception and scale with the seed count, best measured "
+                f"{seed_fastest:.2f}x"
+                if seeded else ""
+            )
         ),
         "matrices": benches,
     }
@@ -119,6 +128,11 @@ def _v8_gate(benches: list[dict]) -> dict:
 def build_gate_status() -> dict:
     entry = {item["name"]: item for item in published()["benchmark_results"]["instances"]}
     rows = [_sweep_row(name, entry[name]) for name in BENCHMARK_INSTANCES]
+
+    def seed_count(config: str) -> int:
+        counts = [row[config]["seeds"] for row in rows if config in row]
+        return max(counts) if counts else 0
+
     sevens = [run for run in (_eleven_run(name) for name in ELEVEN_REFERENCE_RUNS) if run]
 
     def summary(cfg: str, key: str) -> dict:
@@ -174,9 +188,11 @@ def build_gate_status() -> dict:
             "V5_benchmark_best": {
                 "status": "pass" if not v5_missing else "partial",
                 "detail": (
-                    "best run of each 10-seed sweep against the archived quality band; "
+                    f"best run of each sweep ({seed_count('benchmark')}-seed archived settings, "
+                    f"{seed_count('benchmark_large')}-seed tuned budgets) against the archived quality band; "
                     f"{per_config['benchmark']['v5']['in_band']} of 6 with the archived benchmark settings, "
-                    f"{per_config['benchmark_tuned']['v5']['in_band']} of 6 with our budgets, "
+                    f"{per_config['benchmark_tuned']['v5']['in_band']} of 6 with tuned budgets, "
+                    f"{per_config['benchmark_large']['v5']['in_band']} of 6 with the largest budgets, "
                     f"missing: {', '.join(v5_missing) or 'none'}"
                 ),
                 "per_configuration": per_config,
@@ -185,9 +201,11 @@ def build_gate_status() -> dict:
             "V6_benchmark_mean": {
                 "status": "pass" if not v6_missing else "partial",
                 "detail": (
-                    "mean error of each 10-seed sweep against the same band; "
+                    f"mean error of each sweep ({seed_count('benchmark')}-seed archived settings, "
+                    f"{seed_count('benchmark_large')}-seed tuned budgets) against the same band; "
                     f"{per_config['benchmark']['v6']['in_band']} of 6 with the archived benchmark settings, "
-                    f"{per_config['benchmark_tuned']['v6']['in_band']} of 6 with our budgets, "
+                    f"{per_config['benchmark_tuned']['v6']['in_band']} of 6 with tuned budgets, "
+                    f"{per_config['benchmark_large']['v6']['in_band']} of 6 with the largest budgets, "
                     f"missing: {', '.join(v6_missing) or 'none'}"
                 ),
                 "per_configuration": per_config,

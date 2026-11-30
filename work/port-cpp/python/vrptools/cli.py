@@ -62,6 +62,8 @@ def main(argv: list[str] | None = None) -> int:
     sweep.add_argument("--generations", type=int, default=None)
     sweep.add_argument("--backend", default=None, choices=["sequential", "tbb"])
     sweep.add_argument("--threads", type=int, default=None)
+    sweep.add_argument("--parallel-seeds", type=int, default=1,
+                      help="solve this many seeds concurrently with vrp-cli sweep (needs a oneTBB build)")
 
     bench = sub.add_parser("parallel-bench", help="gate V8: determinism and speed-up across backends and thread budgets")
     bench.add_argument("--config", default="parity_code.json")
@@ -69,6 +71,15 @@ def main(argv: list[str] | None = None) -> int:
     bench.add_argument("--seed", type=int, default=20090614)
     bench.add_argument("--threads", default="1,2,4,8,16", help="comma separated thread budgets")
     bench.add_argument("--label", default=None, help="name for the result bundles")
+
+    seedbench = sub.add_parser("seed-bench",
+                               help="gate V8: determinism and speed-up of concurrent independent seeds")
+    seedbench.add_argument("--config", default="benchmark.json")
+    seedbench.add_argument("--instance", default=None)
+    seedbench.add_argument("--seed", type=int, default=20090614)
+    seedbench.add_argument("--seeds", type=int, default=8, help="how many seeds the sweep solves")
+    seedbench.add_argument("--workers", default="1,2,4,8,16", help="comma separated seed worker counts")
+    seedbench.add_argument("--label", default=None, help="name for the result bundles")
 
     for name, help_text in (
         ("compare", "compare a run with the published legacy results (V5/V7)"),
@@ -149,6 +160,7 @@ def main(argv: list[str] | None = None) -> int:
         summary = run_sweep(
             config=args.config, seeds=list(range(args.seed, args.seed + args.seeds)), instance=args.instance,
             generations=args.generations, backend=args.backend, threads=args.threads,
+            parallel_seeds=args.parallel_seeds,
         )
         stats = summary["statistics"]
         print(f"sweep {summary['config']} on {summary['instance']} over {stats['count']} seeds -> "
@@ -165,6 +177,16 @@ def main(argv: list[str] | None = None) -> int:
             label=args.label,
         )
         print(render_bench(summary))
+    elif args.cmd == "seed-bench":
+        from .parallelbench import render_seed_bench, seed_bench, write_summary
+
+        summary = seed_bench(
+            config=args.config, instance=args.instance, seed=args.seed, seeds=args.seeds,
+            workers=tuple(int(value) for value in args.workers.split(",") if value),
+            label=args.label,
+        )
+        print(render_seed_bench(summary))
+        print(f"summary -> {write_summary(summary['label'], summary)}")
     elif args.cmd == "compare":
         from pathlib import Path as _Path
 

@@ -4,19 +4,19 @@
   "kind": "sweep",
   "instance": "A-n80-k10",
   "config": "benchmark.json",
-  "runs": 10,
+  "runs": 30,
   "optimum": 1766.5,
   "archived_ga_error_pct": 2.54,
   "archived_variance_cost_units": 114.653,
   "acceptance_band_note": "archived relative error plus two standard deviations of the archived runs",
   "acceptance_error_pct": 3.752297097461733,
   "ours": {
-    "best_error_pct": 2.152206536016882,
-    "mean_error_pct": 4.774478807155103,
-    "worst_error_pct": 7.8930916627525765,
-    "error_stdev_pct": 2.2120568761719515,
-    "best_px": 1804.5187284587382,
-    "mean_px": 1850.8411681283949
+    "best_error_pct": 1.2070856161502406,
+    "mean_error_pct": 4.394183275385006,
+    "worst_error_pct": 8.555513163897013,
+    "error_stdev_pct": 1.8495875616333664,
+    "best_px": 1787.823167409294,
+    "mean_px": 1844.1232475596762
   },
   "passes_v5": true,
   "passes_v6": false

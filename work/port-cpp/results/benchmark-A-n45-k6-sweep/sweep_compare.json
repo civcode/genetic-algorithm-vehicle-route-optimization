@@ -4,20 +4,20 @@
   "kind": "sweep",
   "instance": "A-n45-k6",
   "config": "benchmark.json",
-  "runs": 10,
+  "runs": 30,
   "optimum": 944.8,
   "archived_ga_error_pct": 1.69,
   "archived_variance_cost_units": 50.1965,
   "acceptance_band_note": "archived relative error plus two standard deviations of the archived runs",
   "acceptance_error_pct": 3.1897774842047752,
   "ours": {
-    "best_error_pct": 1.8394448660756657,
-    "mean_error_pct": 3.318580928226576,
-    "worst_error_pct": 6.270751423290317,
-    "error_stdev_pct": 1.4364307383877464,
-    "best_px": 962.1790750946828,
-    "mean_px": 976.1539526098846
+    "best_error_pct": 1.1787447272508085,
+    "mean_error_pct": 2.9104168006808724,
+    "worst_error_pct": 6.447749576334815,
+    "error_stdev_pct": 1.3495082179314064,
+    "best_px": 955.9367801830656,
+    "mean_px": 972.2976179328328
   },
   "passes_v5": true,
-  "passes_v6": false
+  "passes_v6": true
 }

@@ -47,15 +47,24 @@ work/port-cpp/scripts/docker.sh run --rm cpp-dev \
 ```
 
 `vrp-cli` commands: `version`, `info`, `check` (gates V1+V2+V4), `verify-graph` (V1+V2),
-`verify-split` (V4), `tsp` (stage 1), `vrp` (stages 1–2), `run` (all three stages). Options:
-`--config`, `--instance`, `--seed`, `--generations`, `--backend`, `--threads`, `--out`, `--init`,
+`verify-split` (V4), `tsp` (stage 1), `vrp` (stages 1–2), `run` (all three stages) and `sweep` (the same
+configuration over a seed range, optionally with concurrent seeds). Options: `--config`, `--instance`,
+`--seed`, `--seeds`, `--parallel-seeds`, `--generations`, `--backend`, `--threads`, `--out`, `--init`,
 `--two-opt`, `--verbose`, `--no-write`.
+
+```bash
+docker compose -f work/port-cpp/docker/compose.yaml run --rm cpp-dev \
+  /work/build-tbb/app/vrp-cli sweep --config config/benchmark.json --instance A-n32-k5 \
+  --seed 20090614 --seeds 30 --parallel-seeds 16 --out /work/results
+```
 
 Python toolchain (`vrptools`, in the project venv from `work/port-cpp/python`):
 
 ```bash
 .venv/bin/python -m vrptools run --config parity_code.json --seed 20090614   # drives vrp-cli in Docker
-.venv/bin/python -m vrptools sweep --config smoke.json --seeds 10            # gate V6 seed sweep
+.venv/bin/python -m vrptools sweep --config benchmark_large.json --instance A-n32-k5 \
+    --seed 20090614 --seeds 30 --parallel-seeds 16                            # gate V6 seed sweep
+.venv/bin/python -m vrptools seed-bench --config benchmark.json --instance M-n200-k17  # gate V8, seed axis
 .venv/bin/python -m vrptools compare <run>   # gates V5/V7 against reference/published_results.json
 .venv/bin/python -m vrptools plot <run>      # convergence + per-trip charts
 .venv/bin/python -m vrptools map <run>       # route overlay on the 2009 map, one colour per truck
@@ -74,6 +83,13 @@ budgets and checks that tour cost, total cost, trip count, per-trip lengths and 
 identical, then reports the speed-up. Measured on the 7-Eleven instance: 60.7 s sequential, 12.7 s at 8
 threads (4.78×), and slightly worse at 16 threads — population 20 only exposes ~20 independent evaluations
 per generation, so the plateau is a property of the workload, not of the backend.
+
+The other parallel axis has no such ceiling: `vrp-cli sweep --seeds N --parallel-seeds K` (also reachable as
+`vrptools sweep --parallel-seeds K`) solves whole pipelines concurrently, and independent seeds share no
+state. 8 seeds of M-n200-k17 run 50.2 s with one seed at a time and 6.6 s with 8 concurrent seeds (7.59×),
+with identical per-seed costs, trips and evaluation counts at every worker count — `vrptools seed-bench`
+measures and stores that matrix for gate V8. That is what made 30-seed sweeps affordable, which is now the
+evidence behind gates V5 and V6.
 
 Run configurations live in `work/port-cpp/cpp/config/`:
 

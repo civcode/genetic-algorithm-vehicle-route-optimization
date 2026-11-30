@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_utc": "2026-11-30T19:50:04+00:00",
+  "generated_utc": "2026-11-30T20:21:24+00:00",
   "gates": {
     "V0_data_integrity": {
       "status": "pass",
@@ -24,7 +24,7 @@
     },
     "V5_benchmark_best": {
       "status": "partial",
-      "detail": "best run of each 10-seed sweep against the archived quality band; 5 of 6 with the archived benchmark settings, 5 of 6 with our budgets, missing: M-n200-k17",
+      "detail": "best run of each sweep (30-seed archived settings, 30-seed tuned budgets) against the archived quality band; 5 of 6 with the archived benchmark settings, 5 of 6 with tuned budgets, 5 of 6 with the largest budgets, missing: M-n200-k17",
       "per_configuration": {
         "benchmark": {
           "v5": {
@@ -33,7 +33,7 @@
           },
           "v6": {
             "runs": 6,
-            "in_band": 1
+            "in_band": 3
           }
         },
         "benchmark_tuned": {
@@ -66,16 +66,18 @@
           "archived_variance_cost_units": 0.0979,
           "acceptance_band_pct": 0.1,
           "benchmark": {
-            "runs": 10,
+            "runs": 30,
+            "seeds": 30,
             "best_error_pct": 0.0,
-            "mean_error_pct": 0.03,
+            "mean_error_pct": 0.02,
             "worst_error_pct": 0.09,
-            "stdev_pct": 0.04,
+            "stdev_pct": 0.03,
             "v5": true,
             "v6": true
           },
           "benchmark_tuned": {
             "runs": 10,
+            "seeds": 10,
             "best_error_pct": 0.0,
             "mean_error_pct": 0.0,
             "worst_error_pct": 0.0,
@@ -84,7 +86,8 @@
             "v6": true
           },
           "benchmark_large": {
-            "runs": 10,
+            "runs": 30,
+            "seeds": 30,
             "best_error_pct": 0.0,
             "mean_error_pct": 0.0,
             "worst_error_pct": 0.0,
@@ -101,16 +104,18 @@
           "archived_variance_cost_units": 10.6563,
           "acceptance_band_pct": 1.76,
           "benchmark": {
-            "runs": 10,
-            "best_error_pct": -0.0,
-            "mean_error_pct": 1.78,
-            "worst_error_pct": 5.76,
-            "stdev_pct": 1.67,
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": -0.02,
+            "mean_error_pct": 1.9,
+            "worst_error_pct": 6.43,
+            "stdev_pct": 1.83,
             "v5": true,
             "v6": false
           },
           "benchmark_tuned": {
             "runs": 10,
+            "seeds": 10,
             "best_error_pct": -0.02,
             "mean_error_pct": 1.4,
             "worst_error_pct": 5.76,
@@ -119,11 +124,12 @@
             "v6": true
           },
           "benchmark_large": {
-            "runs": 10,
+            "runs": 30,
+            "seeds": 30,
             "best_error_pct": -0.02,
-            "mean_error_pct": 0.56,
-            "worst_error_pct": 2.12,
-            "stdev_pct": 0.78,
+            "mean_error_pct": 0.79,
+            "worst_error_pct": 2.83,
+            "stdev_pct": 0.8,
             "v5": true,
             "v6": true
           }
@@ -136,16 +142,18 @@
           "archived_variance_cost_units": 50.1965,
           "acceptance_band_pct": 3.19,
           "benchmark": {
-            "runs": 10,
-            "best_error_pct": 1.84,
-            "mean_error_pct": 3.32,
-            "worst_error_pct": 6.27,
-            "stdev_pct": 1.44,
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 1.18,
+            "mean_error_pct": 2.91,
+            "worst_error_pct": 6.45,
+            "stdev_pct": 1.35,
             "v5": true,
-            "v6": false
+            "v6": true
           },
           "benchmark_tuned": {
             "runs": 10,
+            "seeds": 10,
             "best_error_pct": 1.19,
             "mean_error_pct": 2.11,
             "worst_error_pct": 3.68,
@@ -154,11 +162,12 @@
             "v6": true
           },
           "benchmark_large": {
-            "runs": 10,
-            "best_error_pct": 1.19,
-            "mean_error_pct": 1.75,
-            "worst_error_pct": 3.68,
-            "stdev_pct": 0.84,
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 0.5,
+            "mean_error_pct": 1.81,
+            "worst_error_pct": 4.37,
+            "stdev_pct": 0.88,
             "v5": true,
             "v6": true
           }
@@ -171,16 +180,18 @@
           "archived_variance_cost_units": 114.653,
           "acceptance_band_pct": 3.75,
           "benchmark": {
-            "runs": 10,
-            "best_error_pct": 2.15,
-            "mean_error_pct": 4.77,
-            "worst_error_pct": 7.89,
-            "stdev_pct": 2.21,
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 1.21,
+            "mean_error_pct": 4.39,
+            "worst_error_pct": 8.56,
+            "stdev_pct": 1.85,
             "v5": true,
             "v6": false
           },
           "benchmark_tuned": {
             "runs": 10,
+            "seeds": 10,
             "best_error_pct": 2.57,
             "mean_error_pct": 4.01,
             "worst_error_pct": 5.31,
@@ -189,11 +200,12 @@
             "v6": false
           },
           "benchmark_large": {
-            "runs": 10,
-            "best_error_pct": 1.78,
-            "mean_error_pct": 3.61,
-            "worst_error_pct": 5.21,
-            "stdev_pct": 1.11,
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 1.55,
+            "mean_error_pct": 3.68,
+            "worst_error_pct": 5.74,
+            "stdev_pct": 1.16,
             "v5": true,
             "v6": true
           }
@@ -206,16 +218,18 @@
           "archived_variance_cost_units": null,
           "acceptance_band_pct": 5.32,
           "benchmark": {
-            "runs": 10,
-            "best_error_pct": 3.83,
-            "mean_error_pct": 5.4,
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 1.56,
+            "mean_error_pct": 5.06,
             "worst_error_pct": 7.42,
-            "stdev_pct": 0.95,
+            "stdev_pct": 1.21,
             "v5": true,
-            "v6": false
+            "v6": true
           },
           "benchmark_tuned": {
             "runs": 10,
+            "seeds": 10,
             "best_error_pct": 1.48,
             "mean_error_pct": 3.6,
             "worst_error_pct": 5.8,
@@ -224,11 +238,12 @@
             "v6": true
           },
           "benchmark_large": {
-            "runs": 10,
-            "best_error_pct": 0.83,
-            "mean_error_pct": 2.45,
-            "worst_error_pct": 3.46,
-            "stdev_pct": 0.74,
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 0.76,
+            "mean_error_pct": 2.49,
+            "worst_error_pct": 5.71,
+            "stdev_pct": 0.98,
             "v5": true,
             "v6": true
           }
@@ -241,16 +256,18 @@
           "archived_variance_cost_units": null,
           "acceptance_band_pct": 0.85,
           "benchmark": {
-            "runs": 10,
+            "runs": 30,
+            "seeds": 30,
             "best_error_pct": 3.44,
-            "mean_error_pct": 5.68,
-            "worst_error_pct": 7.29,
-            "stdev_pct": 1.06,
+            "mean_error_pct": 5.73,
+            "worst_error_pct": 8.19,
+            "stdev_pct": 1.13,
             "v5": false,
             "v6": false
           },
           "benchmark_tuned": {
             "runs": 10,
+            "seeds": 10,
             "best_error_pct": 2.47,
             "mean_error_pct": 4.51,
             "worst_error_pct": 5.76,
@@ -259,11 +276,12 @@
             "v6": false
           },
           "benchmark_large": {
-            "runs": 10,
-            "best_error_pct": 1.32,
-            "mean_error_pct": 3.03,
-            "worst_error_pct": 4.35,
-            "stdev_pct": 1.0,
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 1.0,
+            "mean_error_pct": 2.71,
+            "worst_error_pct": 4.67,
+            "stdev_pct": 0.92,
             "v5": false,
             "v6": false
           }
@@ -272,7 +290,7 @@
     },
     "V6_benchmark_mean": {
       "status": "partial",
-      "detail": "mean error of each 10-seed sweep against the same band; 1 of 6 with the archived benchmark settings, 4 of 6 with our budgets, missing: M-n200-k17",
+      "detail": "mean error of each sweep (30-seed archived settings, 30-seed tuned budgets) against the same band; 3 of 6 with the archived benchmark settings, 4 of 6 with tuned budgets, 5 of 6 with the largest budgets, missing: M-n200-k17",
       "per_configuration": {
         "benchmark": {
           "v5": {
@@ -281,7 +299,7 @@
           },
           "v6": {
             "runs": 6,
-            "in_band": 1
+            "in_band": 3
           }
         },
         "benchmark_tuned": {
@@ -314,16 +332,18 @@
           "archived_variance_cost_units": 0.0979,
           "acceptance_band_pct": 0.1,
           "benchmark": {
-            "runs": 10,
+            "runs": 30,
+            "seeds": 30,
             "best_error_pct": 0.0,
-            "mean_error_pct": 0.03,
+            "mean_error_pct": 0.02,
             "worst_error_pct": 0.09,
-            "stdev_pct": 0.04,
+            "stdev_pct": 0.03,
             "v5": true,
             "v6": true
           },
           "benchmark_tuned": {
             "runs": 10,
+            "seeds": 10,
             "best_error_pct": 0.0,
             "mean_error_pct": 0.0,
             "worst_error_pct": 0.0,
@@ -332,7 +352,8 @@
             "v6": true
           },
           "benchmark_large": {
-            "runs": 10,
+            "runs": 30,
+            "seeds": 30,
             "best_error_pct": 0.0,
             "mean_error_pct": 0.0,
             "worst_error_pct": 0.0,
@@ -349,16 +370,18 @@
           "archived_variance_cost_units": 10.6563,
           "acceptance_band_pct": 1.76,
           "benchmark": {
-            "runs": 10,
-            "best_error_pct": -0.0,
-            "mean_error_pct": 1.78,
-            "worst_error_pct": 5.76,
-            "stdev_pct": 1.67,
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": -0.02,
+            "mean_error_pct": 1.9,
+            "worst_error_pct": 6.43,
+            "stdev_pct": 1.83,
             "v5": true,
             "v6": false
           },
           "benchmark_tuned": {
             "runs": 10,
+            "seeds": 10,
             "best_error_pct": -0.02,
             "mean_error_pct": 1.4,
             "worst_error_pct": 5.76,
@@ -367,11 +390,12 @@
             "v6": true
           },
           "benchmark_large": {
-            "runs": 10,
+            "runs": 30,
+            "seeds": 30,
             "best_error_pct": -0.02,
-            "mean_error_pct": 0.56,
-            "worst_error_pct": 2.12,
-            "stdev_pct": 0.78,
+            "mean_error_pct": 0.79,
+            "worst_error_pct": 2.83,
+            "stdev_pct": 0.8,
             "v5": true,
             "v6": true
           }
@@ -384,16 +408,18 @@
           "archived_variance_cost_units": 50.1965,
           "acceptance_band_pct": 3.19,
           "benchmark": {
-            "runs": 10,
-            "best_error_pct": 1.84,
-            "mean_error_pct": 3.32,
-            "worst_error_pct": 6.27,
-            "stdev_pct": 1.44,
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 1.18,
+            "mean_error_pct": 2.91,
+            "worst_error_pct": 6.45,
+            "stdev_pct": 1.35,
             "v5": true,
-            "v6": false
+            "v6": true
           },
           "benchmark_tuned": {
             "runs": 10,
+            "seeds": 10,
             "best_error_pct": 1.19,
             "mean_error_pct": 2.11,
             "worst_error_pct": 3.68,
@@ -402,11 +428,12 @@
             "v6": true
           },
           "benchmark_large": {
-            "runs": 10,
-            "best_error_pct": 1.19,
-            "mean_error_pct": 1.75,
-            "worst_error_pct": 3.68,
-            "stdev_pct": 0.84,
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 0.5,
+            "mean_error_pct": 1.81,
+            "worst_error_pct": 4.37,
+            "stdev_pct": 0.88,
             "v5": true,
             "v6": true
           }
@@ -419,16 +446,18 @@
           "archived_variance_cost_units": 114.653,
           "acceptance_band_pct": 3.75,
           "benchmark": {
-            "runs": 10,
-            "best_error_pct": 2.15,
-            "mean_error_pct": 4.77,
-            "worst_error_pct": 7.89,
-            "stdev_pct": 2.21,
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 1.21,
+            "mean_error_pct": 4.39,
+            "worst_error_pct": 8.56,
+            "stdev_pct": 1.85,
             "v5": true,
             "v6": false
           },
           "benchmark_tuned": {
             "runs": 10,
+            "seeds": 10,
             "best_error_pct": 2.57,
             "mean_error_pct": 4.01,
             "worst_error_pct": 5.31,
@@ -437,11 +466,12 @@
             "v6": false
           },
           "benchmark_large": {
-            "runs": 10,
-            "best_error_pct": 1.78,
-            "mean_error_pct": 3.61,
-            "worst_error_pct": 5.21,
-            "stdev_pct": 1.11,
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 1.55,
+            "mean_error_pct": 3.68,
+            "worst_error_pct": 5.74,
+            "stdev_pct": 1.16,
             "v5": true,
             "v6": true
           }
@@ -454,16 +484,18 @@
           "archived_variance_cost_units": null,
           "acceptance_band_pct": 5.32,
           "benchmark": {
-            "runs": 10,
-            "best_error_pct": 3.83,
-            "mean_error_pct": 5.4,
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 1.56,
+            "mean_error_pct": 5.06,
             "worst_error_pct": 7.42,
-            "stdev_pct": 0.95,
+            "stdev_pct": 1.21,
             "v5": true,
-            "v6": false
+            "v6": true
           },
           "benchmark_tuned": {
             "runs": 10,
+            "seeds": 10,
             "best_error_pct": 1.48,
             "mean_error_pct": 3.6,
             "worst_error_pct": 5.8,
@@ -472,11 +504,12 @@
             "v6": true
           },
           "benchmark_large": {
-            "runs": 10,
-            "best_error_pct": 0.83,
-            "mean_error_pct": 2.45,
-            "worst_error_pct": 3.46,
-            "stdev_pct": 0.74,
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 0.76,
+            "mean_error_pct": 2.49,
+            "worst_error_pct": 5.71,
+            "stdev_pct": 0.98,
             "v5": true,
             "v6": true
           }
@@ -489,16 +522,18 @@
           "archived_variance_cost_units": null,
           "acceptance_band_pct": 0.85,
           "benchmark": {
-            "runs": 10,
+            "runs": 30,
+            "seeds": 30,
             "best_error_pct": 3.44,
-            "mean_error_pct": 5.68,
-            "worst_error_pct": 7.29,
-            "stdev_pct": 1.06,
+            "mean_error_pct": 5.73,
+            "worst_error_pct": 8.19,
+            "stdev_pct": 1.13,
             "v5": false,
             "v6": false
           },
           "benchmark_tuned": {
             "runs": 10,
+            "seeds": 10,
             "best_error_pct": 2.47,
             "mean_error_pct": 4.51,
             "worst_error_pct": 5.76,
@@ -507,11 +542,12 @@
             "v6": false
           },
           "benchmark_large": {
-            "runs": 10,
-            "best_error_pct": 1.32,
-            "mean_error_pct": 3.03,
-            "worst_error_pct": 4.35,
-            "stdev_pct": 1.0,
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 1.0,
+            "mean_error_pct": 2.71,
+            "worst_error_pct": 4.67,
+            "stdev_pct": 0.92,
             "v5": false,
             "v6": false
           }
@@ -601,7 +637,7 @@
     },
     "V8_parallel_determinism": {
       "status": "pass",
-      "detail": "identical results across sequential and tbb at every thread budget in 3 matrices; best measured speed-up 4.64x. Scaling stops at about 8 threads because a generation of population 20 exposes only ~20 independent evaluations, while selection, replacement and elitism stay sequential by design",
+      "detail": "identical results across sequential and tbb at every thread budget in 4 matrices; best measured speed-up 4.64x. Scaling stops at about 8 threads because a generation of population 20 exposes only ~20 independent evaluations, while selection, replacement and elitism stay sequential by design; seed-level sweeps are the exception and scale with the seed count, best measured 7.59x",
       "matrices": [
         {
           "schema_version": 1,
@@ -1054,6 +1090,181 @@
           "deterministic": true,
           "disagreements": [],
           "best_speedup": 4.814,
+          "best_speedup_threads": 8
+        },
+        {
+          "schema_version": 1,
+          "kind": "seed_level_sweep",
+          "label": "seeds-benchmark-M-n200-k17-20090614",
+          "config": "benchmark.json",
+          "instance": "M-n200-k17",
+          "seed": 20090614,
+          "seeds": 8,
+          "runs": [
+            {
+              "bundle": "parallel-seeds-benchmark-M-n200-k17-20090614-w1",
+              "backend": "tbb-seeds",
+              "threads": 1,
+              "threads_requested": 1,
+              "wall_ms": 50183.853803,
+              "evaluations": 1331285,
+              "tsp_px": 909.0195017879131,
+              "total_px": 1449.1730853293054,
+              "trips": 18,
+              "trip_px": [
+                68.74889,
+                108.97955,
+                72.807444,
+                71.437133,
+                58.516873,
+                79.986068,
+                95.283269,
+                38.578718,
+                109.040643,
+                125.236687,
+                113.691118,
+                56.042763,
+                105.684949,
+                61.688264,
+                45.988339,
+                4.472136,
+                70.43769,
+                133.552488
+              ],
+              "best_total_px": 1420.1730232541263
+            },
+            {
+              "bundle": "parallel-seeds-benchmark-M-n200-k17-20090614-w2",
+              "backend": "tbb-seeds",
+              "threads": 2,
+              "threads_requested": 2,
+              "wall_ms": 25215.289488,
+              "evaluations": 1331285,
+              "tsp_px": 909.0195017879131,
+              "total_px": 1449.1730853293054,
+              "trips": 18,
+              "trip_px": [
+                68.74889,
+                108.97955,
+                72.807444,
+                71.437133,
+                58.516873,
+                79.986068,
+                95.283269,
+                38.578718,
+                109.040643,
+                125.236687,
+                113.691118,
+                56.042763,
+                105.684949,
+                61.688264,
+                45.988339,
+                4.472136,
+                70.43769,
+                133.552488
+              ],
+              "best_total_px": 1420.1730232541263
+            },
+            {
+              "bundle": "parallel-seeds-benchmark-M-n200-k17-20090614-w4",
+              "backend": "tbb-seeds",
+              "threads": 4,
+              "threads_requested": 4,
+              "wall_ms": 13025.649741,
+              "evaluations": 1331285,
+              "tsp_px": 909.0195017879131,
+              "total_px": 1449.1730853293054,
+              "trips": 18,
+              "trip_px": [
+                68.74889,
+                108.97955,
+                72.807444,
+                71.437133,
+                58.516873,
+                79.986068,
+                95.283269,
+                38.578718,
+                109.040643,
+                125.236687,
+                113.691118,
+                56.042763,
+                105.684949,
+                61.688264,
+                45.988339,
+                4.472136,
+                70.43769,
+                133.552488
+              ],
+              "best_total_px": 1420.1730232541263
+            },
+            {
+              "bundle": "parallel-seeds-benchmark-M-n200-k17-20090614-w8",
+              "backend": "tbb-seeds",
+              "threads": 8,
+              "threads_requested": 8,
+              "wall_ms": 6615.149768,
+              "evaluations": 1331285,
+              "tsp_px": 909.0195017879131,
+              "total_px": 1449.1730853293054,
+              "trips": 18,
+              "trip_px": [
+                68.74889,
+                108.97955,
+                72.807444,
+                71.437133,
+                58.516873,
+                79.986068,
+                95.283269,
+                38.578718,
+                109.040643,
+                125.236687,
+                113.691118,
+                56.042763,
+                105.684949,
+                61.688264,
+                45.988339,
+                4.472136,
+                70.43769,
+                133.552488
+              ],
+              "best_total_px": 1420.1730232541263
+            },
+            {
+              "bundle": "parallel-seeds-benchmark-M-n200-k17-20090614-w16",
+              "backend": "tbb-seeds",
+              "threads": 16,
+              "threads_requested": 16,
+              "wall_ms": 6628.14429,
+              "evaluations": 1331285,
+              "tsp_px": 909.0195017879131,
+              "total_px": 1449.1730853293054,
+              "trips": 18,
+              "trip_px": [
+                68.74889,
+                108.97955,
+                72.807444,
+                71.437133,
+                58.516873,
+                79.986068,
+                95.283269,
+                38.578718,
+                109.040643,
+                125.236687,
+                113.691118,
+                56.042763,
+                105.684949,
+                61.688264,
+                45.988339,
+                4.472136,
+                70.43769,
+                133.552488
+              ],
+              "best_total_px": 1420.1730232541263
+            }
+          ],
+          "deterministic": true,
+          "disagreements": [],
+          "best_speedup": 7.59,
           "best_speedup_threads": 8
         }
       ]

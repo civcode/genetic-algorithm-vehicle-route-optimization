@@ -182,3 +182,72 @@ def test_gate_status_covers_every_gate():
     assert "M-n200-k17" in rendered and "band" in rendered
     assert gates["V7_711_sanity"]["runs"], "the 711 candidate bundles should be present"
     assert all(run["trips"] == 7 for run in gates["V7_711_sanity"]["runs"])
+
+
+def test_sweep_command_uses_the_cli_sweep_with_a_thread_budget():
+    from vrptools.runner import _sweep_command
+
+    command = _sweep_command("benchmark.json", [1000, 1001], instance="A-n32-k5", generations=None,
+                             parallel_seeds=8, threads=None, build=True)
+    assert "vrp-cli sweep --config config/benchmark.json" in command
+    assert "--seed 1000 --seeds 2 --parallel-seeds 8" in command
+    assert "--instance A-n32-k5" in command
+    assert "-DVRP_ENABLE_TBB=ON" in command
+
+
+def test_parallel_seed_sweep_builds_the_same_summary(tmp_path, monkeypatch):
+    import subprocess
+    import types
+
+    from vrptools import results, runner
+
+    captured: dict[str, str] = {}
+
+    def fake_docker(*args, timeout):
+        captured["command"] = " ".join(args)
+        stem, label = "benchmark", "A-n32-k5"
+        for seed in (1000, 1001, 1002):
+            directory = runner.RESULTS_DIR / f"{stem}-{label}-{seed}"
+            directory.mkdir(parents=True, exist_ok=True)
+            (directory / "run.json").write_text("{}")
+        return subprocess.CompletedProcess(args=[], returncode=0, stdout="", stderr="")
+
+    def fake_load_run(directory: Path):
+        seed = int(directory.name.rsplit("-", 1)[1])
+        total = 800.0 + seed % 3
+        return types.SimpleNamespace(
+            name=directory.name, seed=seed, instance="A-n32-k5", tsp_px=500.0, total_px=total, trips=5,
+            trip_lengths_px=[100.0, 100.0, 100.0, 100.0, 100.0], evaluations=1234, wall_ms=10.0,
+            limit_violations=[],
+        )
+
+    monkeypatch.setattr(runner, "_docker", fake_docker)
+    monkeypatch.setattr(results, "load_run", fake_load_run)
+    monkeypatch.setattr(runner, "RESULTS_DIR", tmp_path)
+
+    summary = runner.sweep(config="benchmark.json", seeds=[1000, 1001, 1002], instance="A-n32-k5",
+                           parallel_seeds=6)
+
+    assert "vrp-cli sweep" in captured["command"]
+    assert "--parallel-seeds 6" in captured["command"]
+    assert summary["parallel_seeds"] == 6
+    assert summary["run_directories"] == ["benchmark-A-n32-k5-1000", "benchmark-A-n32-k5-1001",
+                                          "benchmark-A-n32-k5-1002"]
+    assert summary["statistics"]["count"] == 3
+    assert summary["statistics"]["total_px_min"] == 800.0
+    assert summary["statistics"]["total_px_max"] == 802.0
+    assert (tmp_path / "benchmark-A-n32-k5-sweep" / "summary.json").is_file()
+
+
+def test_parallel_seed_sweep_fails_loudly_when_a_bundle_is_missing(tmp_path, monkeypatch):
+    import subprocess
+
+    from vrptools import runner
+
+    monkeypatch.setattr(runner, "_docker",
+                        lambda *args, timeout: subprocess.CompletedProcess(args=[], returncode=0,
+                                                                           stdout="", stderr=""))
+    monkeypatch.setattr(runner, "RESULTS_DIR", tmp_path)
+
+    with pytest.raises(RuntimeError, match="produced no run.json"):
+        runner.sweep(config="smoke.json", seeds=[7, 8], instance="711", parallel_seeds=4)

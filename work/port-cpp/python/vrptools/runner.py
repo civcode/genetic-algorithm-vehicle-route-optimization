@@ -43,6 +43,26 @@ def _command(config: str, seed: int, out_name: str, *, instance: str | None,
     return " ".join(parts)
 
 
+def _sweep_command(config: str, seeds: list[int], *, instance: str | None, generations: int | None,
+                   parallel_seeds: int, threads: int | None, build: bool,
+                   out_dir: str = "/work/results") -> str:
+    """One container, one build, N seeds: the C++ sweep command runs the seeds concurrently."""
+    parts = ["cd /work/cpp &&"]
+    if build:
+        parts.append(
+            f"cmake -B {CLI_TBB_BUILD_DIR} -S /work/cpp -G Ninja -DCMAKE_BUILD_TYPE=Release "
+            f"-DVRP_ENABLE_TBB=ON >/dev/null && cmake --build {CLI_TBB_BUILD_DIR} >/dev/null &&"
+        )
+    parts.append(f"{CLI_TBB_BUILD_DIR}/app/vrp-cli sweep --config config/{config}")
+    parts.append(f"--seed {seeds[0]} --seeds {len(seeds)} --parallel-seeds {parallel_seeds}")
+    parts.append(f"--threads {threads or parallel_seeds} --out {out_dir}")
+    if instance:
+        parts.append(f"--instance {instance}")
+    if generations is not None:
+        parts.append(f"--generations {generations}")
+    return " ".join(parts)
+
+
 def _docker(*args: str, timeout: int) -> subprocess.CompletedProcess:
     if not DOCKER_SCRIPT.is_file():
         raise FileNotFoundError(f"{DOCKER_SCRIPT} is missing")
@@ -112,18 +132,44 @@ def sweep(
     threads: int | None = None,
     build_first: bool = True,
     timeout: int = 3600,
+    parallel_seeds: int | None = None,
 ) -> dict:
-    """Run the same configuration over a seed list and write a statistics summary (gate V6 input)."""
+    """Run the same configuration over a seed list and write a statistics summary (gate V6 input).
+
+    With parallel_seeds > 1 the seeds are solved concurrently inside one container by `vrp-cli sweep`.
+    Seeds share no state, so this changes wall-clock only: each per-seed bundle is identical to the same
+    seed run on its own (covered by the C++ [sweep] tests).
+    """
     from .results import load_run
 
     stem = config.rsplit(".", 1)[0]
+    label = instance or "711"
+    workers = int(parallel_seeds or 0)
     runs: list[Path] = []
-    for index, seed in enumerate(seeds):
-        directory = run_once(
-            config=config, seed=seed, instance=instance, generations=generations, backend=backend,
-            threads=threads, build=build_first and index == 0, timeout=timeout,
+
+    if workers > 1:
+        if not seeds:
+            raise ValueError("no seeds to sweep")
+        process = _docker(
+            "run", "--rm", "cpp-dev", "bash", "-o", "pipefail", "-c",
+            _sweep_command(config, seeds, instance=instance, generations=generations,
+                           parallel_seeds=workers, threads=threads, build=build_first),
+            timeout=timeout,
         )
-        runs.append(directory)
+        runs = [RESULTS_DIR / f"{stem}-{label}-{seed}" for seed in seeds]
+        missing = [str(directory) for directory in runs if not (directory / "run.json").is_file()]
+        if missing:
+            raise RuntimeError(
+                "vrp-cli sweep produced no run.json for: " + ", ".join(missing) + "\n"
+                f"stdout:\n{process.stdout[-2000:]}\nstderr:\n{process.stderr[-2000:]}"
+            )
+    else:
+        for index, seed in enumerate(seeds):
+            directory = run_once(
+                config=config, seed=seed, instance=instance, generations=generations, backend=backend,
+                threads=threads, build=build_first and index == 0, timeout=timeout,
+            )
+            runs.append(directory)
 
     records = []
     for directory in runs:
@@ -141,7 +187,6 @@ def sweep(
             "limit_violations": run.limit_violations,
         })
 
-    label = instance or "711"
     summary_dir = RESULTS_DIR / f"{stem}-{label}-sweep"
     summary = {
         "schema_version": 1,
@@ -153,6 +198,7 @@ def sweep(
         "statistics": summarise(records),
         "summary_dir": summary_dir.name,
         "run_directories": [run.name for run in runs],
+        "parallel_seeds": workers,
     }
     summary_dir.mkdir(parents=True, exist_ok=True)
     (summary_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")

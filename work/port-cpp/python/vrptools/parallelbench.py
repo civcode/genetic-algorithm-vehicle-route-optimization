@@ -16,7 +16,7 @@ from pathlib import Path
 
 from .paths import RESULTS_DIR
 from .results import RunResult, load_run
-from .runner import run_once
+from .runner import _docker, _sweep_command, run_once
 
 #: The thread ladder of the V8 determinism matrix.
 DEFAULT_THREADS = (1, 2, 4, 8, 16)
@@ -91,6 +91,98 @@ def run_bench(
     write_summary(label, summary)
     return summary
 
+
+def seed_bench(
+    *,
+    config: str,
+    instance: str | None = None,
+    seed: int,
+    seeds: int = 8,
+    workers: tuple[int, ...] = DEFAULT_THREADS,
+    label: str | None = None,
+    timeout: int = 3600,
+) -> dict:
+    """Gate V8 evidence on the other parallel axis: solve independent seeds concurrently.
+
+    Seeds share no state, so this is the axis without a determinism trade-off. The check compares the
+    per-seed cost signature of every seed across worker counts, which is stricter than comparing a single
+    run: one mismatch anywhere fails the bench.
+    """
+    stem = config.rsplit(".", 1)[0]
+    label = label or f"seeds-{config.rsplit('.', 1)[0]}-{instance or '711'}-{seed}"
+    seed_list = list(range(seed, seed + seeds))
+
+    records: list[dict] = []
+    for index, count in enumerate(workers):
+        bundle = RESULTS_DIR / f"parallel-{label}-w{count}"
+        _docker(
+            "run", "--rm", "cpp-dev", "bash", "-o", "pipefail", "-c",
+            _sweep_command(config, seed_list, instance=instance, generations=None, parallel_seeds=count,
+                           threads=count, build=index == 0, out_dir=f"/work/results/{bundle.name}"),
+            timeout=timeout,
+        )
+        sweep_file = bundle / f"{stem}-{instance or '711'}-sweep" / "sweep.json"
+        if not sweep_file.is_file():
+            raise RuntimeError(f"seed bench produced no {sweep_file}")
+        payload = json.loads(sweep_file.read_text())
+        per_seed = [
+            (run["seed"], run["total_px"], run["trips"], tuple(round(value, 6) for value in run["trip_lengths_px"]),
+             run["evaluations"])
+            for run in payload["runs"]
+        ]
+        records.append({
+            "bundle": bundle.name,
+            "backend": "tbb-seeds",
+            "threads": count,
+            "threads_requested": count,
+            "wall_ms": payload["wall_ms"],
+            "evaluations": sum(run["evaluations"] for run in payload["runs"]),
+            "tsp_px": payload["runs"][0]["tsp_px"],
+            "total_px": payload["mean_total_px"],
+            "trips": payload["runs"][0]["trips"],
+            "trip_px": [round(value, 6) for value in payload["runs"][0]["trip_lengths_px"]],
+            "best_total_px": payload["best_total_px"],
+            "per_seed": per_seed,
+        })
+
+    reference = records[0]["per_seed"]
+    disagreements = [
+        {"threads": record["threads"],
+         "mismatched_seeds": [seed for seed, signature in zip(seed_list, record["per_seed"])
+                              if signature != reference]}
+        for record in records
+        if record["per_seed"] != reference
+    ]
+
+    reference_wall = records[0]["wall_ms"]
+    best = min(records, key=lambda record: record["wall_ms"])
+    return {
+        "schema_version": 1,
+        "kind": "seed_level_sweep",
+        "label": label,
+        "config": config,
+        "instance": instance or "711",
+        "seed": seed,
+        "seeds": seeds,
+        "runs": [{key: value for key, value in record.items() if key != "per_seed"} for record in records],
+        "deterministic": not disagreements,
+        "disagreements": disagreements,
+        "best_speedup": round(reference_wall / best["wall_ms"], 2),
+        "best_speedup_threads": best["threads"],
+    }
+
+
+def render_seed_bench(summary: dict) -> str:
+    lines = [f"seed sweep bench {summary['config']} on {summary['instance']}: {summary['seeds']} seeds"]
+    reference = summary["runs"][0]["wall_ms"]
+    for record in summary["runs"]:
+        lines.append(
+            f"  {record['threads']:>3} workers  {record['wall_ms']:>12.1f} ms  "
+            f"{reference / record['wall_ms']:>5.2f}x  {record['evaluations']:>12} evaluations"
+        )
+    lines.append(f"deterministic: {summary['deterministic']} ({len(summary['disagreements'])} mismatches)")
+    lines.append(f"best speed-up: {summary['best_speedup']:.2f}x at {summary['best_speedup_threads']} workers")
+    return "\n".join(lines)
 
 def write_summary(label: str, summary: dict) -> Path:
     path = RESULTS_DIR / f"parallel-{label}-bench.json"
