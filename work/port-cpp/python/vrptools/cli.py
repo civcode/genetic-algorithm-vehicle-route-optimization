@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from .checksums import verify, write_checksums
 from .benchmarks import export_benchmarks
@@ -42,6 +43,24 @@ def main(argv: list[str] | None = None) -> int:
     checksums = sub.add_parser("checksums", help="write sha256 manifest for data/, reference/, legacy/")
     gate = sub.add_parser("gate-status", help="regenerate reference/gate-status.json from the stored artifacts")
     gate.add_argument("--no-write", action="store_true", help="print the table without touching reference/")
+
+    calibrate = sub.add_parser("calibrate",
+                               help="px/km calibration, the archived operating-time model, gate V7 band")
+    calibrate.add_argument("--stores", type=int, default=188, help="store count used by the integer stop fit")
+    calibrate.add_argument("--no-write", action="store_true", help="print the calibration without touching reference/")
+
+    metrics = sub.add_parser("bench-metrics",
+                             help="re-score benchmark sweeps on the CVRPLIB rounded EUC_2D metric")
+    metrics.add_argument("sweeps", nargs="+", help="sweep directories, e.g. results/benchmark_pop40-A-n32-k5-sweep")
+    metrics.add_argument("--write-reference", action="store_true",
+                         help="also write reference/benchmark_metric.json (metric conventions and best-known costs)")
+
+    export = sub.add_parser("export", help="GeoJSON / KML export of a solved run (pixel CRS until georeferenced)")
+    export.add_argument("run", help="result bundle directory, e.g. results/reference-parity_full-20090614")
+    export.add_argument("--format", choices=("geojson", "kml", "both"), default="geojson")
+    export.add_argument("--out", default=None, help="output file (default: <run-dir>/<run>.<format>)")
+    export.add_argument("--calibration", default=None,
+                        help="georeferencing JSON with >=2 (row_px, col_px) -> (lon, lat) anchors")
     checksums.add_argument("--verify", action="store_true", help="verify an existing manifest")
     run = sub.add_parser("run", help="run vrp-cli in the cpp-dev container and store the artifacts")
     run.add_argument("--config", default="parity_code.json", help="configuration file name in cpp/config/")
@@ -138,6 +157,44 @@ def main(argv: list[str] | None = None) -> int:
             return 1 if bad else 0
         out = write_checksums()
         print(f"wrote {out.relative_to(REPO_ROOT)}")
+    elif args.cmd == "bench-metrics":
+        from .benchmetrics import render_scores, score_sweep, write_metric_reference
+
+        rows = []
+        for sweep in args.sweeps:
+            candidate = Path(sweep)
+            if not candidate.exists() and candidate.parts and candidate.parts[0] == "results":
+                candidate = candidate.relative_to("results")
+            directory = candidate if candidate.exists() else RESULTS_DIR / candidate
+            try:
+                rows.append(score_sweep(directory))
+            except (FileNotFoundError, RuntimeError) as error:
+                print(f"  skipped {sweep}: {error}")
+        if rows:
+            print(render_scores(rows))
+        if args.write_reference:
+            print(f"metric reference -> {write_metric_reference().relative_to(REPO_ROOT)}")
+    elif args.cmd == "export":
+        from .geoexport import load_geo_calibration, write_export
+
+        calibration = load_geo_calibration(Path(args.calibration) if args.calibration else None)
+        formats = ("geojson", "kml") if args.format == "both" else (args.format,)
+        for fmt in formats:
+            out = write_export((Path(args.run) if Path(args.run).is_absolute() else RESULTS_DIR / args.run),
+                               fmt=fmt, out=Path(args.out) if args.out else None,
+                               calibration_path=Path(args.calibration) if args.calibration else None)
+            print(f"{fmt} ({'WGS84' if calibration['calibrated'] else 'map pixels'}) -> {out}")
+        if not calibration["calibrated"]:
+            print(f"  note: {calibration['reason']}")
+    elif args.cmd == "calibrate":
+        from .calibrate import calibrate as run_calibration
+        from .calibrate import render_calibration, write_calibration
+
+        summary = run_calibration(total_stores=args.stores)
+        if not args.no_write:
+            path = write_calibration()
+            print(f"calibration -> {path.relative_to(REPO_ROOT)}")
+        print(render_calibration(summary))
     elif args.cmd == "gate-status":
         from .gatestatus import build_gate_status, render_gate_status, write_gate_status
 

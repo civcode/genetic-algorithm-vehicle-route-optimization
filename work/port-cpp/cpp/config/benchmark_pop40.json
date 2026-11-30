@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "name": "benchmark_pop40",
+  "comment": "benchmark_large with population_size 40 instead of 20 in all three stages. Two questions: does a wider population improve the AUGER quality bands (gate V5/V6), and does it raise the intra-generation parallel ceiling, which is bounded by the population rather than by the thread count?",
+  "instance": "A-n32-k5",
+  "seed": 20090614,
+  "backend": "sequential",
+  "threads": 0,
+  "history_stride": 100,
+  "split": {
+    "mode": "capacity_only",
+    "capacity": 500,
+    "return_to_depot": true
+  },
+  "limits": {
+    "enforce_distance": false,
+    "enforce_time": false,
+    "max_route_length_px": 0,
+    "max_operating_hours": 0
+  },
+  "time_model": {
+    "k1_hours_per_px": 0.001,
+    "k2_hours_per_stop": 0.01
+  },
+  "stages": {
+    "tsp": {
+      "population_size": 40,
+      "generations": 3000,
+      "crossover_rate": 0.5,
+      "swap_mutation_rate": 0.0005,
+      "inversion_mutation_rate": 0.07,
+      "ticket_rate": 0.2,
+      "enable_swap_mutation": true,
+      "enable_inversion_mutation": true,
+      "enable_two_opt": true,
+      "two_opt_period": 10,
+      "neighbours_to_check": 5,
+      "adaptive_mutation": false,
+      "init_mode": "NearestNeighbour"
+    },
+    "vrp": {
+      "population_size": 40,
+      "generations": 120000,
+      "crossover_rate": 0.6,
+      "swap_mutation_rate": 0.001,
+      "inversion_mutation_rate": 0.08,
+      "ticket_rate": 0.1,
+      "enable_swap_mutation": true,
+      "enable_inversion_mutation": true,
+      "enable_two_opt": false,
+      "adaptive_mutation": false,
+      "init_mode": "Seeded"
+    },
+    "trips": {
+      "population_size": 40,
+      "generations": 10000,
+      "crossover_rate": 0.5,
+      "swap_mutation_rate": 0.0005,
+      "inversion_mutation_rate": 0.07,
+      "ticket_rate": 0.2,
+      "enable_swap_mutation": true,
+      "enable_inversion_mutation": true,
+      "enable_two_opt": true,
+      "two_opt_period": 10,
+      "neighbours_to_check": 5,
+      "adaptive_mutation": false,
+      "init_mode": "RandomPermutation"
+    }
+  }
+}

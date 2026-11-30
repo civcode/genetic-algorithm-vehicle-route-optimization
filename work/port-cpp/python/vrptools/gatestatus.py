@@ -12,12 +12,13 @@ import datetime
 import json
 from pathlib import Path
 
-from .compare import ELEVEN_TOTAL_BAND_PX, ELEVEN_TRIPS, acceptance_band, compare_sweep, published
+from .compare import ELEVEN_TRIPS, acceptance_band, compare_sweep, eleven_total_band_px, published
 from .paths import REFERENCE_DIR, RESULTS_DIR
 from .results import RunResult, load_run, px_to_km
 
 #: Benchmark instances whose archived GA quality is the reference for V5/V6.
-BENCHMARK_CONFIGS = ("benchmark", "benchmark_tuned", "benchmark_large", "benchmark_xlarge")
+# benchmark_pop40 is the port-quality configuration (population 40); benchmark_xlarge is the budget probe.
+BENCHMARK_CONFIGS = ("benchmark", "benchmark_tuned", "benchmark_large", "benchmark_pop40", "benchmark_xlarge")
 
 BENCHMARK_INSTANCES = ("A-n32-k5", "B-n39-k5", "A-n45-k6", "A-n80-k10", "F-n135-k7", "M-n200-k17")
 
@@ -43,7 +44,7 @@ def _sweep_row(instance: str, entry: dict) -> dict:
         "archived_variance_cost_units": published()["benchmark_results"]["ga_variance_by_run_set"].get(instance),
         "acceptance_band_pct": round(acceptance_band(entry), 2),
     }
-    for config in ("benchmark", "benchmark_tuned", "benchmark_large"):
+    for config in BENCHMARK_CONFIGS:
         directory = RESULTS_DIR / f"{config}-{instance}-sweep"
         if not directory.is_dir():
             continue
@@ -78,7 +79,7 @@ def _eleven_run(name: str) -> dict | None:
     if not directory.is_dir():
         return None
     run: RunResult = load_run(directory)
-    low, high = ELEVEN_TOTAL_BAND_PX
+    low, high = eleven_total_band_px()
     return {
         "bundle": name,
         "config": Path(str(run.run["provenance"]["config"])).name,
@@ -102,19 +103,22 @@ def _v8_gate(benches: list[dict]) -> dict:
     intra = [bench for bench in benches if bench.get("kind") != "seed_level_sweep"]
     seeded = [bench for bench in benches if bench.get("kind") == "seed_level_sweep"]
     speedups = {bench["label"]: (bench["best_speedup"], bench["best_speedup_threads"]) for bench in intra}
-    fastest = min((speed for speed, _ in speedups.values() if speed), default=0.0)
+    slowest = min((speed for speed, _ in speedups.values() if speed), default=0.0)
+    best_intra = max((speed for speed, _ in speedups.values() if speed), default=0.0)
     seed_fastest = max((bench["best_speedup"] for bench in seeded if bench.get("best_speedup")), default=0.0)
     # Population 20 means each generation offers only ~20 independent evaluations; beyond that the serial
     # parts of a generation (selection, replacement, elitism) dominate, so the acceptance threshold is on
     # the measured plateau rather than on the thread count.
-    fast_enough = fastest >= 3.0
+    fast_enough = slowest >= 3.0
     return {
         "status": "pass" if deterministic and fast_enough else ("partial" if deterministic else "fail"),
         "detail": (
             f"{'identical' if deterministic else 'divergent'} results across sequential and tbb at every "
-            f"thread budget in {len(benches)} matrices; best measured speed-up {fastest:.2f}x. Scaling stops "
-            "at about 8 threads because a generation of population 20 exposes only ~20 independent "
-            "evaluations, while selection, replacement and elitism stay sequential by design"
+            f"thread budget in {len(benches)} matrices; every intra-generation matrix reaches at least "
+            f"{slowest:.2f}x and the best reaches {best_intra:.2f}x. The intra-generation ceiling tracks the "
+            "population, not the thread count - population 20 exposes only ~20 independent evaluations per "
+            "generation and plateaus near 8 threads, while population 40 measures higher - because selection, "
+            "replacement and elitism stay sequential by design"
             + (
                 f"; seed-level sweeps are the exception and scale with the seed count, best measured "
                 f"{seed_fastest:.2f}x"
@@ -126,6 +130,7 @@ def _v8_gate(benches: list[dict]) -> dict:
 
 
 def build_gate_status() -> dict:
+    low, high = eleven_total_band_px()
     entry = {item["name"]: item for item in published()["benchmark_results"]["instances"]}
     rows = [_sweep_row(name, entry[name]) for name in BENCHMARK_INSTANCES]
 
@@ -193,6 +198,9 @@ def build_gate_status() -> dict:
                     f"{per_config['benchmark']['v5']['in_band']} of 6 with the archived benchmark settings, "
                     f"{per_config['benchmark_tuned']['v5']['in_band']} of 6 with tuned budgets, "
                     f"{per_config['benchmark_large']['v5']['in_band']} of 6 with the largest budgets, "
+                    f"{per_config['benchmark_pop40']['v5']['in_band']} of 6 with population 40. Parity gate: the "
+                    f"bounds are the ones the legacy .mat files carried, not modern best-known costs "
+                    f"(reference/benchmark_metric.json). "
                     f"missing: {', '.join(v5_missing) or 'none'}"
                 ),
                 "per_configuration": per_config,
@@ -216,11 +224,14 @@ def build_gate_status() -> dict:
                 "detail": (
                     f"authoritative reference {AUTHORITATIVE_ELEVEN_RUN}: archived settings with converged budgets; "
                     "7 trips, tour 31263 px against the published 31592 px (-1.0 %), total 44229 px against 43712 px "
-                    "(+1.2 %), inside the 43700-45200 px band. The archived budgets (parity_code, 46479 px) land "
+                    f"(+1.2 %), inside the {low:.0f}-{high:.0f} px band derived from the five published 711 "
+                    f"test runs (reference/calibration.json). The archived budgets (parity_code, 46479 px) land "
                     "outside the band, which is a budget difference rather than a modelling difference"
                 ),
                 "published": {"tour_px": 31592, "tour_km": 67.2, "vrp_km": 92.98, "trips": ELEVEN_TRIPS,
-                              "band_px": list(ELEVEN_TOTAL_BAND_PX)},
+                              "band_px": [low, high],
+                              "band_source": "five published 711 test runs, calibrated with px_per_km from "
+                                             "reference/calibration.json"},
                 "runs": sevens,
             },
             "V8_parallel_determinism": _v8_gate(parallel_benches()),
@@ -231,8 +242,13 @@ def build_gate_status() -> dict:
             "M-n200-k17: the archived figure is a single-run best with run-set variance 0.0, so its band is only "
             "+0.85 %. Reproducing the archived benchmark budgets gives a best of about +3.4 %, a 12x stage-2 "
             "budget about +1.3 %. Recorded as a measured deviation instead of being tuned through.",
+            "V7 band: the presentation reports five 711 test runs from 92.88 to 95.985 km; at the calibrated "
+            "470.12 px/km that is 43 665 - 45 124 px, a 3.34 % run-to-run spread of the archived solver itself.",
             "V7: with the archived 711 budgets the port lands around 46.4 kpx (about 6 % above the published "
             "92.98 km); with the deck budgets around 44.6 kpx (about 2 % above).",
+            "Units: reference/calibration.json records the px/km anchor (67.2 km = 31 592 px), the archived "
+            "k1/k2 operating-time model and the agreement between them (slope/k1 = 477.5 px/km, "
+            "intercept/k2 = 26.8 stops per trip against 26.9 published).",
         ],
     }
 

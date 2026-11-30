@@ -53,7 +53,7 @@
         245.7787331375123
       ],
       "evaluations": 156477,
-      "wall_ms": 4692.956265,
+      "wall_ms": 4885.974236,
       "limit_violations": []
     },
     {
@@ -74,7 +74,7 @@
         335.3394420478575
       ],
       "evaluations": 156018,
-      "wall_ms": 4904.296138,
+      "wall_ms": 4640.151237,
       "limit_violations": []
     },
     {
@@ -94,7 +94,7 @@
         135.60465901841812
       ],
       "evaluations": 156716,
-      "wall_ms": 4612.273694,
+      "wall_ms": 4581.30793,
       "limit_violations": []
     },
     {
@@ -114,7 +114,7 @@
         167.9474018426689
       ],
       "evaluations": 156574,
-      "wall_ms": 4642.725307,
+      "wall_ms": 4828.034869,
       "limit_violations": []
     },
     {
@@ -135,7 +135,7 @@
         141.37272380037342
       ],
       "evaluations": 155463,
-      "wall_ms": 4788.601303,
+      "wall_ms": 4772.044594,
       "limit_violations": []
     },
     {
@@ -156,7 +156,7 @@
         58.20825614338553
       ],
       "evaluations": 156260,
-      "wall_ms": 4641.447408,
+      "wall_ms": 4831.632331,
       "limit_violations": []
     },
     {
@@ -176,7 +176,7 @@
         139.18551877369168
       ],
       "evaluations": 155976,
-      "wall_ms": 4758.31404,
+      "wall_ms": 4970.368801,
       "limit_violations": []
     },
     {
@@ -197,7 +197,7 @@
         76.77635676584258
       ],
       "evaluations": 156003,
-      "wall_ms": 4636.795731,
+      "wall_ms": 4862.499521,
       "limit_violations": []
     },
     {
@@ -217,7 +217,7 @@
         72.81922016094326
       ],
       "evaluations": 155672,
-      "wall_ms": 4702.307324,
+      "wall_ms": 4781.20552,
       "limit_violations": []
     },
     {
@@ -237,7 +237,7 @@
         137.4266009382838
       ],
       "evaluations": 155689,
-      "wall_ms": 4889.785225,
+      "wall_ms": 4766.925067,
       "limit_violations": []
     },
     {
@@ -257,7 +257,7 @@
         200.9541801240062
       ],
       "evaluations": 156173,
-      "wall_ms": 4949.363511,
+      "wall_ms": 4919.325832,
       "limit_violations": []
     },
     {
@@ -277,7 +277,7 @@
         193.1291813682061
       ],
       "evaluations": 156376,
-      "wall_ms": 4868.634262,
+      "wall_ms": 4590.711556,
       "limit_violations": []
     },
     {
@@ -297,7 +297,7 @@
         335.3394420478575
       ],
       "evaluations": 156213,
-      "wall_ms": 4930.862504,
+      "wall_ms": 4970.382367,
       "limit_violations": []
     },
     {
@@ -317,7 +317,7 @@
         107.32116642201319
       ],
       "evaluations": 155941,
-      "wall_ms": 4749.314351,
+      "wall_ms": 4628.827441,
       "limit_violations": []
     },
     {
@@ -337,7 +337,7 @@
         192.5280865030934
       ],
       "evaluations": 156696,
-      "wall_ms": 4942.575082,
+      "wall_ms": 4735.554762,
       "limit_violations": []
     },
     {
@@ -357,7 +357,7 @@
         58.54332560562875
       ],
       "evaluations": 156306,
-      "wall_ms": 5018.397258,
+      "wall_ms": 4992.779296,
       "limit_violations": []
     },
     {
@@ -377,7 +377,7 @@
         75.35747783095647
       ],
       "evaluations": 156243,
-      "wall_ms": 5005.752821,
+      "wall_ms": 4733.754752,
       "limit_violations": []
     },
     {
@@ -397,7 +397,7 @@
         167.9474018426689
       ],
       "evaluations": 156185,
-      "wall_ms": 4980.565527,
+      "wall_ms": 4953.907829,
       "limit_violations": []
     },
     {
@@ -418,7 +418,7 @@
         167.9474018426689
       ],
       "evaluations": 156022,
-      "wall_ms": 5110.274261,
+      "wall_ms": 4825.45587,
       "limit_violations": []
     },
     {
@@ -438,7 +438,7 @@
         335.3394420478575
       ],
       "evaluations": 156175,
-      "wall_ms": 4843.023764,
+      "wall_ms": 4801.272801,
       "limit_violations": []
     },
     {
@@ -458,7 +458,7 @@
         105.4748880423925
       ],
       "evaluations": 156168,
-      "wall_ms": 4727.124125,
+      "wall_ms": 4661.807682,
       "limit_violations": []
     },
     {
@@ -478,7 +478,7 @@
         177.32865028901892
       ],
       "evaluations": 155899,
-      "wall_ms": 4771.546713,
+      "wall_ms": 4725.059224,
       "limit_violations": []
     },
     {
@@ -498,7 +498,7 @@
         71.84215191904559
       ],
       "evaluations": 156126,
-      "wall_ms": 4722.163027,
+      "wall_ms": 4472.550902,
       "limit_violations": []
     },
     {
@@ -518,7 +518,7 @@
         191.52612238019452
       ],
       "evaluations": 156476,
-      "wall_ms": 4755.987923,
+      "wall_ms": 4521.084427,
       "limit_violations": []
     },
     {
@@ -538,7 +538,7 @@
         80.21025980888473
       ],
       "evaluations": 156551,
-      "wall_ms": 4427.936352,
+      "wall_ms": 4578.748456,
       "limit_violations": []
     },
     {
@@ -558,7 +558,7 @@
         121.92329199588133
       ],
       "evaluations": 156298,
-      "wall_ms": 4821.850622,
+      "wall_ms": 4819.593858,
       "limit_violations": []
     },
     {
@@ -578,7 +578,7 @@
         68.24420719925328
       ],
       "evaluations": 156276,
-      "wall_ms": 4586.945758,
+      "wall_ms": 4520.908586,
       "limit_violations": []
     },
     {
@@ -598,7 +598,7 @@
         176.10558843288237
       ],
       "evaluations": 155870,
-      "wall_ms": 4445.844023,
+      "wall_ms": 4593.01931,
       "limit_violations": []
     },
     {
@@ -618,7 +618,7 @@
         197.21130062510437
       ],
       "evaluations": 156502,
-      "wall_ms": 4793.253651,
+      "wall_ms": 4697.029437,
       "limit_violations": []
     },
     {
@@ -638,7 +638,7 @@
         58.92782794572137
       ],
       "evaluations": 156560,
-      "wall_ms": 4661.073345,
+      "wall_ms": 4616.01785,
       "limit_violations": []
     }
   ],
@@ -653,7 +653,7 @@
     "trips_max": 8,
     "trips_mode": 7,
     "evaluations_total": 4685904,
-    "wall_ms_total": 143381.991315,
+    "wall_ms_total": 142277.936344,
     "runs_with_limit_violations": 0
   },
   "summary_dir": "benchmark-F-n135-k7-sweep",

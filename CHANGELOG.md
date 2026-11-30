@@ -6,6 +6,33 @@ release tags `v0.x-<milestone>` as defined in §17.3 of `work/port-to-cpp-concep
 
 ## [Unreleased]
 
+### Added (M9 units, calibration, time model, export and benchmark metric, `v0.9-units-and-geo`)
+- `vrptools calibrate` → `reference/calibration.json`: the adopted 470.12 px/km anchor (67.2 km = 31 592 px,
+  the only px/km pair in the archive), the archived `k1`/`k2` operating-time model, and an independent
+  confirmation of it. Regressing the deck's seven trip hours on its seven trip lengths gives 0.4775 h/km with
+  R² 0.9972 and intercept 0.268 h, so slope/k1 = 477.5 px/km (1.6 % from the anchor) and intercept/k2 = 26.8
+  stops per trip against 26.9 published. Gate V7's band is now derived from the deck's five reported 711 runs
+  (92.88–95.985 km → 43 665–45 124 px) rather than a chosen margin, and `compare`/`gate-status` read it from
+  the artifact.
+- `vrptools export <run> --format geojson|kml` (`python/vrptools/geoexport.py`): route geometry along the road
+  skeleton, in the map's own pixel CRS unless `reference/geo_calibration.json` supplies anchors. Two anchors
+  determine a similarity transform exactly, more are least-squares fitted with residuals reported, and a
+  calibrated export emits WGS84 plus a KML GroundOverlay of the legacy study map. The archive contains no
+  georeferencing, so nothing is invented: the placeholder calibration says `calibrated: false`.
+- `vrptools bench-metrics` → `reference/benchmark_metric.json`: re-scores stored benchmark solutions on the
+  CVRPLIB `EUC_2D` metric (`floor(d + 0.5)` per edge) against current best-known costs (784, 944, 1763, 549,
+  1162, 1275) and records that the archive's own optimum table (787, 944, 1766, 553, 1170, 1373) is historical
+  AUGER-era bounds. Gates V5/V6 stay parity gates against the archive's numbers; modern gaps are information.
+  This resolves an apparent "0.6 % below the optimum" on M-n200-k17, which came from comparing an unrounded
+  cost with a rounded historical bound.
+- `benchmark_pop40.json` (population 40): 30-seed sweeps put 6/6 AUGER instances in band at the best run, and
+  the intra-generation parallel ceiling rises to 6.81× at 16 threads - the plateau tracks population size, not
+  thread count.
+- Gate V5 is now **pass** (6/6 with population 40); V6 remains partial with M-n200-k17's mean +1.77 % against
+  its +0.85 % archived band. `gate-status` says explicitly that V5/V6 are parity gates and reports the slowest
+  and best intra-generation speed-ups instead of one number.
+- 9 new pytest cases (calibration, geoexport, benchmetrics): 41 Python tests, C++ unchanged, `ci.sh --tbb` green.
+
 ### Added (M8 follow-up: concurrent seed sweeps)
 - `vrp-cli sweep` runs one configuration over a seed range (`--seeds`, `--parallel-seeds`) and writes one
   artifact bundle per seed plus a `sweep.json` summary. `vrp::run_sweep` parallelises *between* seeds and

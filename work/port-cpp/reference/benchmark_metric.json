@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "port_metric": "unrounded Euclidean over the frozen benchmark distance matrix (matches the legacy solver, whose benchmark results are fractional)",
+  "cvrplib_metric": "TSPLIB95 EUC_2D: floor(hypot + 0.5) per edge, summed - CVRPLIB publishes its optima on this metric",
+  "cvrplib_source": "https://galgos.inf.puc-rio.br/cvrplib/en/cvrp",
+  "cvrplib_best_known": {
+    "A-n32-k5": 784.0,
+    "A-n45-k6": 944.0,
+    "A-n80-k10": 1763.0,
+    "B-n39-k5": 549.0,
+    "F-n135-k7": 1162.0,
+    "M-n200-k17": 1275.0
+  },
+  "archive_optimum_note": "reference/published_results.json keeps the optimum table the legacy .mat files carried (787, 944, 1766, 553, 1170, 1373). Those are historical AUGER-era bounds; CVRPLIB has since improved A-n32-k5 to 784, A-n80-k10 to 1763, B-n39-k5 to 549, F-n135-k7 to 1162 and M-n200-k17 to 1275.",
+  "gate_meaning": "V5/V6 measure the port against the archive's own bounds and the archive's own GA numbers, so they answer 'does the port behave like the legacy solver'. Comparison against modern best-known costs is reported here as information only."
+}
