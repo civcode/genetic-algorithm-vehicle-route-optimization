@@ -74,6 +74,8 @@ def main(argv: list[str] | None = None) -> int:
         if name == "map":
             tool.add_argument("--per-trip", action="store_true", help="also write one figure per trip")
             tool.add_argument("--crop", type=int, default=None, help="crop to this many pixels around the depot")
+            tool.add_argument("--study-area", action="store_true",
+                              help="crop to the bright study region of the map instead of the whole tile")
             tool.add_argument("--no-numbers", action="store_true", help="skip store numbers")
 
     args = parser.parse_args(argv)
@@ -169,7 +171,7 @@ def main(argv: list[str] | None = None) -> int:
         from .mapplot import plot_routes
         from .results import find_run
         for path in plot_routes(find_run(args.run), per_trip=args.per_trip, crop_radius=args.crop,
-                                show_store_numbers=not args.no_numbers):
+                                show_store_numbers=not args.no_numbers, study_area=args.study_area):
             print(f"figure: {path.relative_to(REPO_ROOT)}")
     elif args.cmd == "report":
         from .report import write_report

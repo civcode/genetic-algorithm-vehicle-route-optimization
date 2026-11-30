@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+from scipy import ndimage
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import dijkstra
 
@@ -128,6 +129,7 @@ def plot_routes(
     per_trip: bool = False,
     crop_radius: int | None = None,
     show_store_numbers: bool = True,
+    study_area: bool = False,
 ) -> list[Path]:
     """Render the full route overlay and optionally one figure per trip; returns the written paths."""
     coords = load_nodes()
@@ -144,15 +146,51 @@ def plot_routes(
         chain = [0] + route.store_ids + [0]
         legs += list(zip(chain, chain[1:]))
     paths = expand_legs(graph, mapping, legs)
+    box = study_area_box(base) if study_area else None
 
-    written = [_draw(run, base, coords, positions, paths, None, crop_radius, show_store_numbers)]
+    written = [_draw(run, base, coords, positions, paths, None, crop_radius, show_store_numbers, crop_box=box)]
     if per_trip:
         for index, route in enumerate(run.routes):
             written.append(
                 _draw(run, base, coords, positions, paths, {index}, crop_radius, show_store_numbers,
-                      suffix=f"_trip{route.route_id}")
+                      suffix=f"_trip{route.route_id}", crop_box=box)
             )
     return written
+
+
+def _image_xy(row_col) -> tuple[int, int]:
+    """Turn a contract coordinate (row_px, col_px) into an ImageDraw point (x, y).
+
+    Every table in data/ is (row, col) because the legacy coordinates came from MATLAB matrix indices,
+    while PIL draws in (x, y) = (column, row). Mixing them up mirrors the picture about its diagonal,
+    which is exactly what happened once to the route polylines - see tests/test_map_alignment.py.
+    """
+    return int(row_col[1]), int(row_col[0])
+
+
+def study_area_box(base: Image.Image, margin: int = 12) -> tuple[int, int, int, int]:
+    """Bounding box (left, upper, right, lower) of the mapped study region in the map image.
+
+    The archived work cropped its figures to the mapped area instead of the whole satellite tile, so this
+    follows the same convention for presentation figures. The region is found as the largest closed mass
+    of bright street-map pixels plus the yellow ring roads, which is what separates it from the grey
+    unmapped surroundings.
+    """
+    pixels = np.asarray(base.convert("RGB")).astype(np.int16)
+    bright = np.all(pixels > 200, axis=2)
+    yellow = (pixels[..., 0] > 200) & (pixels[..., 1] > 170) & (pixels[..., 2] < 160)
+    closed = ndimage.binary_fill_holes(
+        ndimage.binary_closing(bright | yellow, structure=np.ones((9, 9)), iterations=3))
+    labels, count = ndimage.label(closed)
+    if count == 0:
+        raise ValueError("no mapped study region found in the map image")
+    sizes = ndimage.sum(closed, labels, range(1, count + 1))
+    component = int(np.argmax(sizes)) + 1
+    rows, cols = np.nonzero(labels == component)
+    if len(rows) < 1_000_000:
+        raise ValueError(f"mapped study region looks too small ({len(rows)} px)")
+    return (max(0, int(cols.min()) - margin), max(0, int(rows.min()) - margin),
+            min(base.width - 1, int(cols.max()) + margin), min(base.height - 1, int(rows.max()) + margin))
 
 
 def _draw_legend(draw: ImageDraw.ImageDraw, run: RunResult, selected: list[int]) -> None:
@@ -192,6 +230,7 @@ def _draw(
     crop_radius: int | None,
     show_store_numbers: bool,
     suffix: str = "",
+    crop_box: tuple[int, int, int, int] | None = None,
 ) -> Path:
     overlay = Image.new("RGBA", base.size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
@@ -203,9 +242,9 @@ def _draw(
         color = TRIP_COLORS[route.route_id % len(TRIP_COLORS)]
         chain = [0] + route.store_ids + [0]
         for store_from, store_to in zip(chain, chain[1:]):
-            points = [positions[store_from]]
-            points += [(int(coords[node, 0]), int(coords[node, 1])) for node in paths.get((store_from, store_to), [])]
-            points.append(positions[store_to])
+            points = [_image_xy(positions[store_from])]
+            points += [_image_xy(coords[node]) for node in paths.get((store_from, store_to), [])]
+            points.append(_image_xy(positions[store_to]))
             if len(points) >= 2:
                 draw.line(points, fill=color + (215,), width=5, joint="curve")
 
@@ -227,7 +266,9 @@ def _draw(
         _draw_legend(draw, run, selected)
 
     merged = Image.alpha_composite(base.convert("RGBA"), overlay)
-    if crop_radius:
+    if crop_box:
+        merged = merged.crop(crop_box)
+    elif crop_radius:
         merged = merged.crop((
             max(0, depot_col - crop_radius),
             max(0, depot_row - crop_radius),
@@ -237,7 +278,7 @@ def _draw(
 
     figure_dir = run.figure_dir()
     figure_dir.mkdir(parents=True, exist_ok=True)
-    name = f"routes_crop{suffix}" if crop_radius else f"routes{suffix}"
+    name = f"routes_crop{suffix}" if crop_radius else (f"routes_study{suffix}" if crop_box else f"routes{suffix}")
     path = figure_dir / f"{name}.png"
     merged.convert("RGB").save(path)
     return path
