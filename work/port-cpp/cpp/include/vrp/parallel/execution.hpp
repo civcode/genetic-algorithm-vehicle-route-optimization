@@ -21,6 +21,10 @@ struct BackendInfo {
 };
 BackendInfo backend_info(ExecutionPolicy policy);
 
+// Caps the parallel backend's worker count for the rest of the process (0 lifts the cap). The sequential
+// backend ignores it. backend_info() reports the cap as the effective thread budget, which is what makes
+// the gate V8 determinism matrix (1 / 2 / 4 / 8 threads) reproducible from a single run.
+
 // Indexed loop over [begin, end). fn(i) must be independent of other iterations.
 void parallel_for(std::size_t begin, std::size_t end, ExecutionPolicy policy,
                   const std::function<void(std::size_t)>& fn, std::size_t grain = 1);

@@ -9,6 +9,17 @@
 
 namespace vrp {
 
+namespace {
+std::size_t g_thread_budget = 0;   // 0 = leave the choice to the backend
+}
+
+void set_thread_budget(std::size_t threads) {
+  g_thread_budget = threads;
+#ifdef VRP_WITH_TBB
+  if (tbb_backend_compiled()) set_thread_budget_tbb(threads);
+#endif
+}
+
 ExecutionPolicy resolve_policy(ExecutionPolicy requested) {
 #ifdef VRP_WITH_TBB
   if (requested == ExecutionPolicy::Tbb && tbb_backend_compiled()) return ExecutionPolicy::Tbb;
@@ -36,7 +47,7 @@ BackendInfo backend_info(ExecutionPolicy policy) {
   info.hardware = available_parallelism();
   if (resolve_policy(policy) == ExecutionPolicy::Tbb) {
     info.name = "tbb";
-    info.threads = info.hardware;
+    info.threads = g_thread_budget > 0 ? g_thread_budget : info.hardware;
   } else {
     info.name = "sequential";
     info.threads = 1;

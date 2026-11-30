@@ -1,6 +1,7 @@
 #include "vrp/genetic/engine.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <limits>
 #include <stdexcept>
@@ -36,9 +37,11 @@ GaResult run_ga(const std::vector<NodeId>& stores, const GaConfig& config, const
   GaResult result;
   result.config_used = settings;
 
-  long long evaluations = 0;
+  // Relaxed atomics: the number of evaluations is fixed by the algorithm itself, so the reported total
+  // stays deterministic even though concurrent phases increment it out of order.
+  std::atomic<long long> evaluations{0};
   const auto evaluate = [&](const std::vector<NodeId>& order) {
-    ++evaluations;
+    evaluations.fetch_add(1, std::memory_order_relaxed);
     return cost_fn(order);
   };
 
@@ -66,6 +69,13 @@ GaResult run_ga(const std::vector<NodeId>& stores, const GaConfig& config, const
 
   Population next;
   std::vector<double> next_costs;
+  // Buffers for the parallel phases of a generation, reused across generations so the hot loop does not
+  // allocate.
+  std::vector<std::vector<NodeId>> children;
+  std::vector<double> child_costs;
+  std::vector<std::vector<NodeId>> mutated_orders;
+  std::vector<double> mutated_costs;
+  std::vector<char> mutated_flags;
 
   for (int q = 1; q <= settings.generations; ++q) {
     // ------------------------------------------------ history (deterministic scan, tie by index)
@@ -92,65 +102,89 @@ GaResult run_ga(const std::vector<NodeId>& stores, const GaConfig& config, const
     KeyedRng selection_rng(make_key(seed, stage, static_cast<std::uint32_t>(q), 0, 1));
     const std::vector<int> idx_cross = roulette_select(objective, settings.crossover_rate, selection_rng);
 
-    // ------------------------------------------------ double-buffered crossover
+    // ------------------------------------------------ double-buffered crossover, in two phases
+    // Phase 1 (parallel): a pair's crossover and its two fitness evaluations depend only on that pair -
+    // each pair draws from its own keyed stream - so neither the children nor their costs depend on the
+    // order in which pairs execute. Phase 2 (sequential): the archived replacement rules run in pair
+    // order, which is what fixes the population update order.
+    const std::size_t population = static_cast<std::size_t>(settings.population_size);
+    const std::size_t pairs = idx_cross.size() / 2;
+    children.resize(2 * pairs);
+    child_costs.resize(2 * pairs);
+    parallel_for(0, pairs, policy, [&](std::size_t pair) {
+      KeyedRng crossover_rng(make_key(seed, stage, static_cast<std::uint32_t>(q),
+                                      static_cast<std::uint32_t>(pair), 2));
+      const std::vector<std::vector<NodeId>> offspring =
+          crossover(current.order(idx_cross[2 * pair]), current.order(idx_cross[2 * pair + 1]), crossover_rng);
+      children[2 * pair] = offspring[0];
+      children[2 * pair + 1] = offspring[1];
+      child_costs[2 * pair] = evaluate(offspring[0]);
+      child_costs[2 * pair + 1] = evaluate(offspring[1]);
+    });
+
     next.copy_from(current);
     next_costs = objective;
 
-    for (std::size_t pair = 0; pair + 1 < idx_cross.size(); pair += 2) {
-      const int i = idx_cross[pair];
-      const int j = idx_cross[pair + 1];
-      const std::vector<NodeId> parent1 = current.order(i);
-      const std::vector<NodeId> parent2 = current.order(j);
+    for (std::size_t pair = 0; pair < pairs; ++pair) {
+      const int i = idx_cross[2 * pair];
+      const int j = idx_cross[2 * pair + 1];
       const double obj_parent1 = objective[static_cast<std::size_t>(i)];
       const double obj_parent2 = objective[static_cast<std::size_t>(j)];
-
-      KeyedRng crossover_rng(make_key(seed, stage, static_cast<std::uint32_t>(q),
-                                      static_cast<std::uint32_t>(pair / 2), 2));
-      const std::vector<std::vector<NodeId>> children = crossover(parent1, parent2, crossover_rng);
-      const double obj_child1 = evaluate(children[0]);
-      const double obj_child2 = evaluate(children[1]);
+      const double obj_child1 = child_costs[2 * pair];
+      const double obj_child2 = child_costs[2 * pair + 1];
       const double best_parent = std::min(obj_parent1, obj_parent2);
 
       KeyedRng ticket_rng(make_key(seed, stage, static_cast<std::uint32_t>(q),
-                                   static_cast<std::uint32_t>(pair / 2), 6));
+                                   static_cast<std::uint32_t>(pair), 6));
       bool set_pos_one = false;
       if (obj_child1 < best_parent || ticket_rng.bernoulli(settings.ticket_rate)) {
         if (obj_parent1 < obj_parent2) {
-          next.set_order(j, children[0]);
+          next.set_order(j, children[2 * pair]);
           next_costs[static_cast<std::size_t>(j)] = obj_child1;
         } else {
-          next.set_order(i, children[0]);
+          next.set_order(i, children[2 * pair]);
           next_costs[static_cast<std::size_t>(i)] = obj_child1;
           set_pos_one = true;
         }
       }
       if (obj_child2 < best_parent || ticket_rng.bernoulli(settings.ticket_rate)) {
         if (set_pos_one) {
-          next.set_order(j, children[1]);
+          next.set_order(j, children[2 * pair + 1]);
           next_costs[static_cast<std::size_t>(j)] = obj_child2;
         } else {
-          next.set_order(i, children[1]);
+          next.set_order(i, children[2 * pair + 1]);
           next_costs[static_cast<std::size_t>(i)] = obj_child2;
         }
       }
     }
 
-    // ------------------------------------------------ mutation on the buffered population
-    for (int i = 0; i < settings.population_size; ++i) {
-      std::vector<NodeId> order = next.order(i);
+    // ------------------------------------------------ mutation on the buffered population, in two phases
+    // The per-individual streams are keyed by individual index, so mutating and evaluating concurrently
+    // cannot change any outcome; only the write-back to the population stays sequential.
+    mutated_orders.resize(population);
+    mutated_costs.assign(population, 0.0);
+    mutated_flags.assign(population, 0);
+    parallel_for(0, population, policy, [&](std::size_t index) {
+      std::vector<NodeId> order = next.order(static_cast<int>(index));
       bool mutated = false;
       if (settings.enable_swap_mutation) {
-        KeyedRng rng(make_key(seed, stage, static_cast<std::uint32_t>(q), static_cast<std::uint32_t>(i), 3));
+        KeyedRng rng(make_key(seed, stage, static_cast<std::uint32_t>(q), static_cast<std::uint32_t>(index), 3));
         mutated = swap_mutation(order, settings.swap_mutation_rate, rng) || mutated;
       }
       if (settings.enable_inversion_mutation) {
-        KeyedRng rng(make_key(seed, stage, static_cast<std::uint32_t>(q), static_cast<std::uint32_t>(i), 7));
+        KeyedRng rng(make_key(seed, stage, static_cast<std::uint32_t>(q), static_cast<std::uint32_t>(index), 7));
         mutated = inversion_mutation(order, settings.inversion_mutation_rate, rng) || mutated;
       }
       if (mutated) {
-        next.set_order(i, order);
-        next_costs[static_cast<std::size_t>(i)] = evaluate(order);
+        mutated_flags[index] = 1;
+        mutated_orders[index] = std::move(order);
+        mutated_costs[index] = evaluate(mutated_orders[index]);
       }
+    });
+    for (std::size_t index = 0; index < population; ++index) {
+      if (!mutated_flags[index]) continue;
+      next.set_order(static_cast<int>(index), mutated_orders[index]);
+      next_costs[index] = mutated_costs[index];
     }
 
     // ------------------------------------------------ periodic local search
@@ -210,7 +244,7 @@ GaResult run_ga(const std::vector<NodeId>& stores, const GaConfig& config, const
   result.final_population = current;
   result.final_costs = objective;
   result.config_used = settings;
-  result.evaluations = evaluations;
+  result.evaluations = evaluations.load();
   result.wall_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
   return result;
 }

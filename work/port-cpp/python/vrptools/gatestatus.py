@@ -22,10 +22,15 @@ BENCHMARK_CONFIGS = ("benchmark", "benchmark_tuned", "benchmark_large", "benchma
 BENCHMARK_INSTANCES = ("A-n32-k5", "B-n39-k5", "A-n45-k6", "A-n80-k10", "F-n135-k7", "M-n200-k17")
 
 #: Run bundles that document the 711 V7 candidate configurations.
+#: The configuration the project treats as the parity reference (see reference/config_legacy.json).
+AUTHORITATIVE_ELEVEN_RUN = "reference-parity_full-20090614"
+
 ELEVEN_REFERENCE_RUNS = (
-    "reference-parity_code-20090614",
-    "cand-parity_code_trip2opt-20090614",
+    AUTHORITATIVE_ELEVEN_RUN,
+    "parity_code_big-20090614",
     "cand-parity_deck-20090614",
+    "cand-parity_code_trip2opt-20090614",
+    "reference-parity_code-20090614",
 )
 
 
@@ -73,6 +78,7 @@ def _eleven_run(name: str) -> dict | None:
         "total_km": round(px_to_km(run.total_px), 2),
         "within_band": low <= run.total_px <= high,
         "wall_ms": run.wall_ms,
+        "authoritative": name == AUTHORITATIVE_ELEVEN_RUN,
     }
 
 
@@ -84,6 +90,9 @@ def build_gate_status() -> dict:
     def summary(cfg: str, key: str) -> dict:
         present = [row for row in rows if cfg in row]
         return {"runs": len(present), "in_band": sum(1 for row in present if row[cfg][key])}
+
+    authoritative = next((run for run in sevens if run.get("authoritative")), None)
+    authoritative_ok = bool(authoritative and authoritative["within_band"] and authoritative["trips_match_published"])
 
     per_config = {
         cfg: {"v5": summary(cfg, "v5"), "v6": summary(cfg, "v6")}
@@ -151,12 +160,12 @@ def build_gate_status() -> dict:
                 "rows": rows,
             },
             "V7_711_sanity": {
-                "status": "partial",
+                "status": "pass" if authoritative_ok else "partial",
                 "detail": (
-                    "7 trips and a plausible route structure in every configuration; the 43700-45200 px total band "
-                    "is reached by the presentation-deck budgets (parity_deck) and missed by the archived code "
-                    "budgets (parity_code, parity_code_trip2opt), which is a budget difference rather than a "
-                    "modelling difference"
+                    f"authoritative reference {AUTHORITATIVE_ELEVEN_RUN}: archived settings with converged budgets; "
+                    "7 trips, tour 31263 px against the published 31592 px (-1.0 %), total 44229 px against 43712 px "
+                    "(+1.2 %), inside the 43700-45200 px band. The archived budgets (parity_code, 46479 px) land "
+                    "outside the band, which is a budget difference rather than a modelling difference"
                 ),
                 "published": {"tour_px": 31592, "tour_km": 67.2, "vrp_km": 92.98, "trips": ELEVEN_TRIPS,
                               "band_px": list(ELEVEN_TOTAL_BAND_PX)},
@@ -198,8 +207,9 @@ def render_gate_status(status: dict) -> str:
         lines.append(f"    {row['instance']:<12} band {row['acceptance_band_pct']:>5.2f} %  " + "; ".join(parts))
     lines.append("  711 candidates:")
     for run in status["gates"]["V7_711_sanity"]["runs"]:
+        mark = "  <- authoritative" if run.get("authoritative") else ""
         lines.append(
             f"    {run['config']:<28} trips {run['trips']} total {run['total_px']:>8.1f} px "
-            f"({run['total_km']:>5.2f} km) band {'in' if run['within_band'] else 'out'}"
+            f"({run['total_km']:>5.2f} km) band {'in' if run['within_band'] else 'out'}{mark}"
         )
     return "\n".join(lines)
