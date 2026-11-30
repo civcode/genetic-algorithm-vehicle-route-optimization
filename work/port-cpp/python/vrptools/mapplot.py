@@ -155,6 +155,33 @@ def plot_routes(
     return written
 
 
+def _draw_legend(draw: ImageDraw.ImageDraw, run: RunResult, selected: list[int]) -> None:
+    """Colour key in the lower-left corner, the way the term-project slides labelled each truck.
+
+    Pixels are the authoritative cost unit, so the legend shows pixels first and the calibrated km next to
+    it (PX_PER_KM is a presentation conversion only).
+    """
+    font = _font(18)
+    rows = [
+        f"truck {run.routes[i].route_id}: {run.routes[i].stores} stops, {run.routes[i].truck_demand:.0f} units, "
+        f"{run.routes[i].tour_distance_px:,.0f} px = {run.routes[i].tour_distance_km:.2f} km"
+        for i in selected
+    ]
+    rows.append(f"total {run.total_px:,.0f} px = {run.total_km:.2f} km   seed {run.seed}")
+
+    pad, line_height, swatch, box_width = 14, 30, 34, 640
+    height = pad * 2 + line_height * len(rows)
+    x0, y0 = 28, MAP_HEIGHT - height - 28
+    draw.rectangle((x0, y0, x0 + box_width, y0 + height), fill=(255, 255, 255, 215),
+                   outline=(0, 0, 0, 255), width=3)
+    for offset, (text, index) in enumerate(zip(rows, selected + [None])):
+        y = y0 + pad + offset * line_height
+        if index is not None:
+            color = TRIP_COLORS[run.routes[index].route_id % len(TRIP_COLORS)]
+            draw.line((x0 + pad, y + 12, x0 + pad + swatch, y + 12), fill=color + (255,), width=8)
+        draw.text((x0 + pad + swatch + 14, y + 2), text, fill=(10, 10, 10, 255), font=font)
+
+
 def _draw(
     run: RunResult,
     base: Image.Image,
@@ -180,21 +207,24 @@ def _draw(
             points += [(int(coords[node, 0]), int(coords[node, 1])) for node in paths.get((store_from, store_to), [])]
             points.append(positions[store_to])
             if len(points) >= 2:
-                draw.line(points, fill=color + (200,), width=3, joint="curve")
+                draw.line(points, fill=color + (215,), width=5, joint="curve")
 
     for index in selected:
         route = run.routes[index]
         color = TRIP_COLORS[route.route_id % len(TRIP_COLORS)]
         for store in route.store_ids:
             row, col = positions[store]
-            draw.ellipse((col - 4, row - 4, col + 4, row + 4), fill=color + (255,), outline=(255, 255, 255, 255))
+            draw.ellipse((col - 5, row - 5, col + 5, row + 5), fill=color + (255,), outline=(255, 255, 255, 255), width=2)
             if show_store_numbers:
-                draw.text((col + 5, row - 6), str(store), fill=(15, 15, 15, 255), font=_font(11))
+                draw.text((col + 7, row - 7), str(store), fill=(15, 15, 15, 255), font=_font(13))
 
     depot_row, depot_col = positions[0]
     draw.ellipse((depot_col - 10, depot_row - 10, depot_col + 10, depot_row + 10),
                  fill=(255, 215, 0, 255), outline=(0, 0, 0, 255), width=3)
     draw.text((depot_col + 12, depot_row - 14), "DEPOT", fill=(0, 0, 0, 255), font=_font(16))
+
+    if route_indices is None:
+        _draw_legend(draw, run, selected)
 
     merged = Image.alpha_composite(base.convert("RGBA"), overlay)
     if crop_radius:
