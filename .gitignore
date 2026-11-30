@@ -1,0 +1,41 @@
+# Build / runtime artifacts
+build/
+build-*/
+cmake-build-*/
+*.o *.obj *.a *.so *.exe
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets and local config
+.env
+.env.*
+*.local
+
+# Legacy archive material (too large for git; frozen by checksums instead)
+/data/
+/_backup/
+
+# Generated / derived artifacts
+/exports/
+work/port-cpp/build-*/
+work/port-cpp/figures/
+work/port-cpp/results/*
+!work/port-cpp/results/*.json
+!work/port-cpp/results/*.csv
+*.asv
+
+# Third-party dependency archives (re-fetched and verified via docker/deps-manifest.json)
+work/port-cpp/docker/deps/*.tar.gz
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store

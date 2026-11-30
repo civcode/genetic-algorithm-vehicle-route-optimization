@@ -1,0 +1,21 @@
+{
+  "comment": "Pinned third-party C++ sources for CMake FetchContent. Offline builds: set CATCH2_ARCHIVE / CXXOPTS_ARCHIVE / TBB_ARCHIVE to these files; URL_HASH is still verified.",
+  "dependencies": [
+    {"name": "Catch2", "version": "3.16.1", "license": "BSL-1.0",
+     "upstream_url": "https://github.com/catchorg/Catch2/archive/refs/tags/v3.16.1.tar.gz",
+     "local_file": "docker/deps/catch2-3.16.1.tar.gz", "bytes": 1228880,
+     "sha256": "d16bd1b8b2364918bd472cb216394acb93bde6784890df0d91bccfb3f28d777d",
+     "cmake_url_var": "CATCH2_ARCHIVE"},
+    {"name": "cxxopts", "version": "3.3.1", "license": "MIT",
+     "upstream_url": "https://github.com/jarro2783/cxxopts/archive/refs/tags/v3.3.1.tar.gz",
+     "local_file": "docker/deps/cxxopts-3.3.1.tar.gz", "bytes": 161557,
+     "sha256": "3bfc70542c521d4b55a46429d808178916a579b28d048bd8c727ee76c39e2072",
+     "cmake_url_var": "CXXOPTS_ARCHIVE"},
+    {"name": "oneTBB", "version": "2023.2.0", "license": "Apache-2.0",
+     "upstream_url": "https://github.com/oneapi-src/oneTBB/archive/refs/tags/v2023.2.0.tar.gz",
+     "local_file": "docker/deps/onetbb-2023.2.0.tar.gz", "bytes": 8043540,
+     "sha256": "80cb62e62defeee67ea1885a6f72d97ac81404f8fde9cded62fb51524808a30c",
+     "cmake_url_var": "TBB_ARCHIVE",
+     "note": ">=2022.3.0 required for cgroup CPU-quota aware task_arena sizing in containers"}
+  ]
+}
