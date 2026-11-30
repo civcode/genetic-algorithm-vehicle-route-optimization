@@ -10,6 +10,26 @@ release tags `v0.x-<milestone>` as defined in §17.3 of `work/port-to-cpp-concep
 - `work/port-cpp/roadmap.md`: implementation roadmap — milestones `v0.1-frozen-data` … `v0.9-units-and-geo`,
   task breakdown T1.1–T9 with acceptance criteria mapped to gates V0–V8, 6-week sequencing for one
   developer (≈18–22 dev-days), Definition of Done, blocking decisions, and a start-here action list.
+- `work/port-cpp/python/vrptools`: Python toolchain (conversion, validation, rebuild, freeze, checksums)
+  with 10 pytest tests; no optimisation logic lives in Python.
+- `work/port-cpp/data/`: frozen data contracts generated from the legacy MATLAB workspace —
+  `instance.csv` (189 nodes, depot id 0 at row 1829 / col 2757, demand 3200, capacity 500),
+  `store_to_node.csv`, `road_nodes.csv` (2852), `road_edges.csv` (3081 edges, 6-decimal weights),
+  `distance_matrix.csv` (189×189, depot-first), `instance_meta.json`, `validation_report.json`.
+- `work/port-cpp/reference/`: golden values and expected bands — `optpath_min_length.csv`,
+  `optpath_predecessors.csv`, `rebuild_report.json`, `benchmarks.json` (6 AUGER instances with optimums
+  and optimal route sets), `published_results.json`, `config_legacy.json`, `graph_facts.json`,
+  `checksums.txt` (82 files).
+- `legacy/matlab/`: committed frozen copy of the legacy MATLAB code and small data (4.8 MB) used to
+  regenerate golden values.
+- Project venv `.venv` (system-site-packages) with pinned `work/port-cpp/python/requirements.txt`.
+
+### Verified (gate results)
+- **V0** data contract validation: 17/17 checks OK.
+- **V1** rebuilt road-skeleton distances reproduce the legacy `optPathData` tree exactly: max difference
+  0.000000 px, 100 % predecessor agreement, 39 unreachable nodes matched (source node 2437).
+- **V2** rebuilt pairwise matrix within legacy rounding: max 0.500 px, 100 % within 1 px,
+  min/mean/max 15 / 1471 / 3661 px — matching the archive audit.
 
 ## [v0.0-concept] - 2026-11-30
 

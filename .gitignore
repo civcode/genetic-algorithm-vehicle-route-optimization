@@ -39,3 +39,7 @@ work/port-cpp/docker/deps/*.tar.gz
 .idea/
 *.swp
 .DS_Store
+
+# tool caches
+.cache/
+

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "v1_single_source_tree": {
+    "source_skeleton_node": 2437,
+    "finite_entries_python": 2813,
+    "unreachable_python": 39,
+    "unreachable_legacy": 39,
+    "unreachable_match": true,
+    "max_abs_diff_px": 0.0,
+    "mean_abs_diff_px": 0.0,
+    "share_within_0_01_px": 1.0,
+    "predecessor_agreement": 1.0
+  },
+  "v2_pairwise_matrix": {
+    "max_abs_diff_px": 0.4999793613599195,
+    "mean_abs_diff_px": 0.24945806741575519,
+    "share_within_1_px": 1.0,
+    "rebuilt_min_px": 15.099019513592784,
+    "rebuilt_mean_px": 1470.51,
+    "rebuilt_max_px": 3661.4407178067677
+  },
+  "weights_note": "edge weights recomputed as hypot(dRow, dCol) from road_nodes.csv coordinates",
+  "ok": true
+}

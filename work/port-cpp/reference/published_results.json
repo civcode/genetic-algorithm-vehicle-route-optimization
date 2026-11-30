@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "benchmark_results": {
+    "source": "final presentation, Benchmark Data slide (p24) and Algorithm Selection slide (p25-26)",
+    "instances": [
+      {
+        "name": "A-n32-k5",
+        "customers": 31,
+        "vehicles": 5,
+        "optimal": 787.08,
+        "sa": 812.4,
+        "ga": 787.25,
+        "ga_relative_error_pct": 0.02
+      },
+      {
+        "name": "B-n39-k5",
+        "customers": 38,
+        "vehicles": 5,
+        "optimal": 553.27,
+        "sa": 620.8,
+        "ga": 556.46,
+        "ga_relative_error_pct": 0.58
+      },
+      {
+        "name": "A-n45-k6",
+        "customers": 44,
+        "vehicles": 6,
+        "optimal": 944.8,
+        "sa": 976.4,
+        "ga": 960.83,
+        "ga_relative_error_pct": 1.69
+      },
+      {
+        "name": "A-n80-k10",
+        "customers": 79,
+        "vehicles": 10,
+        "optimal": 1766.5,
+        "sa": 1954.4,
+        "ga": 1811.36,
+        "ga_relative_error_pct": 2.54
+      },
+      {
+        "name": "F-n135-k7",
+        "customers": 134,
+        "vehicles": 7,
+        "optimal": 1170.7,
+        "sa": 1373.8,
+        "ga": 1233.06,
+        "ga_relative_error_pct": 5.32
+      },
+      {
+        "name": "M-n200-k17",
+        "customers": 199,
+        "vehicles": 17,
+        "optimal": 1373.0,
+        "sa": 1733.6,
+        "ga": 1384.7,
+        "ga_relative_error_pct": 0.85
+      }
+    ],
+    "ga_variance_by_run_set": {
+      "A-n32-k5": 0.0979,
+      "B-n39-k5": 10.6563,
+      "A-n45-k6": 50.1965,
+      "A-n80-k10": 114.653
+    },
+    "sa_hyperparameters": {
+      "initial_temperature": 1000,
+      "final_temperature": 0.1,
+      "cooling_schedule": "0.99**k"
+    },
+    "note": "no SA implementation exists in the archive; SA rows are documentation only"
+  },
+  "eleven_results": {
+    "source": "final presentation, 7-Eleven optimization result slides (p27-p30)",
+    "tsp": {
+      "optimal_tour_km": 67.2,
+      "optimal_tour_px": 31592
+    },
+    "vrp": {
+      "total_km": 92.98,
+      "trips": 7,
+      "trip_km": [
+        10.01,
+        15.47,
+        9.48,
+        20.25,
+        11.61,
+        9.71,
+        16.45
+      ],
+      "trip_operating_hours": [
+        5.08,
+        7.6,
+        4.72,
+        9.87,
+        5.7,
+        5.0,
+        8.3
+      ],
+      "test_run_totals_km": [
+        92.88,
+        95.1,
+        95.01,
+        95.985,
+        94.36
+      ]
+    },
+    "ga_configuration": {
+      "generations": [
+        250000,
+        200000,
+        5000
+      ],
+      "population_size": [
+        20,
+        20,
+        20
+      ],
+      "crossover_rate": [
+        0.5,
+        0.6,
+        0.5
+      ],
+      "swap_mutation_prob": [
+        0.0005,
+        0.001,
+        0.0005
+      ],
+      "inversion_mutation_prob": [
+        0.07,
+        0.08,
+        0.07
+      ]
+    }
+  },
+  "legacy_time_model": {
+    "hypothesis": "operating_hours = distance_px * k1 + stores_on_trip * k2",
+    "k1": 0.001,
+    "k2": 0.01,
+    "check": "sum(dist_km * px_per_km) * k1 + 188 * k2 ~= 45.59 h vs published 46.27 h (-1.5 %)",
+    "status": "approximate; per-trip store counts implied by the table do not sum to 188 -> unresolved"
+  }
+}

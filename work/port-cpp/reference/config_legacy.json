@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "from_archived_code": {
+    "source": "/home/chris/tmp/GA/legacy/matlab/final_711_vrp/xMain_tests_711.m",
+    "settings": {
+      "noOfGenerationsTSP": [
+        "1000"
+      ],
+      "noOfGenerationsVRP": [
+        "100000"
+      ],
+      "noOfGenerationsOPT": [
+        "1000"
+      ]
+    }
+  },
+  "from_final_presentation": {
+    "generations": [
+      250000,
+      200000,
+      5000
+    ],
+    "population_size": [
+      20,
+      20,
+      20
+    ],
+    "crossover_rate": [
+      0.5,
+      0.6,
+      0.5
+    ],
+    "swap_mutation_prob": [
+      0.0005,
+      0.001,
+      0.0005
+    ],
+    "inversion_mutation_prob": [
+      0.07,
+      0.08,
+      0.07
+    ]
+  },
+  "decision_required": "which configuration is the parity reference (see concept \u00a712)"
+}

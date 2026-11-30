@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "skeleton_nodes": 2852,
+  "undirected_edges": 3081,
+  "edge_length_px_min": 4.0,
+  "edge_length_px_max": 468.546689,
+  "unreachable_nodes_legacy": 39
+}

@@ -1,0 +1,176 @@
+function plotTSP_LOS_711(h,storeList)
+%==========================================================================
+% Plot the path of the truck on the map
+%==========================================================================
+global shortestPathMatrix 
+global shortestPathPredMatrix
+global storeCoordMapping
+%global optPathData
+global nodeCoordList
+global storeCoord
+
+global map
+
+% line width
+lineWidth = 1.5;
+
+idxDepot = length(shortestPathMatrix(:,1));
+
+
+figure(h)
+imshow(map), hold on
+
+
+
+storeCoordMapping = 1:length(shortestPathMatrix(:,1));
+%==========================================================================
+% Plot the path from depot to first store
+%==========================================================================
+% source = storeCoordMapping(idxDepot);
+% dest = storeCoordMapping(storeList(1));
+% 
+% 
+% % get the shortest path coordinates
+% %optPathPred = shortestPathPredMatrix(idxDepot,:);
+% %optPath = constructShortestPath(source,dest, optPathData);
+% %optPath = constructShortestPathV2(source,dest, optPathPred);
+% %for i=1:length(optPath)-1 
+% i=1;
+%     buf1 = storeCoord(source,:);
+%     buf2 = storeCoord(dest,:);
+%     %selA(1) = buf1(1); selA(2)=buf2(1);
+%     %selB(1) = buf1(2); selB(2)=buf2(2);
+%     %plot(selB,selA,'k','lineWidth',1.5)
+%     plot([buf1(2),buf2(2)],[buf1(1),buf2(1)],'k','lineWidth',lineWidth)
+%     hold on
+% %end    
+% 
+% scatter(storeCoord(storeList(1),2),storeCoord(storeList(1),1),'ro',...
+%                         'filled','SizeData',40)
+%pause
+%==========================================================================
+% Plot the paths between the stores
+%==========================================================================
+for i=1:length(storeList)-1
+    source = storeCoordMapping(storeList(i));
+    dest   = storeCoordMapping(storeList(i+1));
+    
+    buf1 = storeCoord(storeList(i),:);
+    buf2 = storeCoord(storeList(i+1),:);
+        %selA(1) = buf1(1); selA(2)=buf2(1);
+        %selB(1) = buf1(2); selB(2)=buf2(2);
+        %plot(selB,selA,'k','lineWidth',1.5)
+    plot([buf1(2),buf2(2)],[buf1(1),buf2(1)],'k','lineWidth',lineWidth)
+    hold on
+    
+    
+%     optPathPred = shortestPathPredMatrix(storeList(i),:);
+%     optPath = constructShortestPathV2(source,dest, optPathPred);
+%     
+%     for j=1:length(optPath)-1 
+%         buf1 = nodeCoordList(optPath(j),:);
+%         buf2 = nodeCoordList(optPath(j+1),:);
+%         %selA(1) = buf1(1); selA(2)=buf2(1);
+%         %selB(1) = buf1(2); selB(2)=buf2(2);
+%         %plot(selB,selA,'k','lineWidth',1.5)
+%         plot([buf1(2),buf2(2)],[buf1(1),buf2(1)],'k','lineWidth',lineWidth)
+%     end 
+    
+    scatter(storeCoord(storeList(i+1),2),storeCoord(storeList(i+1),1),'ro',...
+                        'filled','SizeData',40)
+    
+    %pause
+end
+
+    
+%==========================================================================
+% Plot the path from the last store to the depot
+%==========================================================================
+source = storeCoordMapping(storeList(i+1)); 
+% dest   = storeCoordMapping(idxDepot);
+dest   = storeCoordMapping(storeList(1));
+
+
+% get the shortest path coordinates
+%optPathPred = shortestPathPredMatrix(storeList(i+1),:);
+%optPath = constructShortestPath(source,dest, optPathData);
+%optPath = constructShortestPathV2(source,dest, optPathPred);
+%for i=1:length(optPath)-1 
+%i=1;
+    buf1 = storeCoord(source,:);
+    buf2 = storeCoord(dest,:);
+    %selA(1) = buf1(1); selA(2)=buf2(1);
+    %selB(1) = buf1(2); selB(2)=buf2(2);
+    %plot(selB,selA,'k','lineWidth',1.5)
+    plot([buf1(2),buf2(2)],[buf1(1),buf2(1)],'k','lineWidth',lineWidth)
+%end    
+    
+%==========================================================================
+% Plot store tags
+%==========================================================================    
+xShift = max(storeCoord(:,2))/50;
+for i=1:length(storeList)
+    scatter(storeCoord(storeList(i),2),storeCoord(storeList(i),1),'ro',...
+                        'filled','SizeData',40)
+%     text(storeCoord(storeList(i),2)+xShift,storeCoord(storeList(i),1),...
+%         num2str(storeList(i)),'Color','blue','FontSize',12)                
+end
+% scatter(storeCoord(storeList(i+1),2),storeCoord(storeList(i+1),1),'bo',...
+%                         'filled','SizeData',40*1.5)   
+scatter(storeCoord(idxDepot,2),storeCoord(idxDepot,1),'bo',...
+                        'filled','SizeData',40*1.5)   
+
+hold off
+
+% 
+% for k=1:length(storeList)-1
+%     
+%     dest = storeCoordMapping(storeList(k));
+% 
+%     %connNodesMatrix = connNodesMatrix2;
+%     if isempty(find(connNodesMatrix(source,:)~=0))
+%         disp(['the selected destination node is a dead-end'])
+%     else
+%         optPathData = getShortestPath(source,connNodesMatrix,nodeCoordList); 
+%         if isempty(find(connNodesMatrix(dest,:)~=0))
+%         %disp(['the selected destination node is a dead-end'])
+%         disp(['the selected destination node [',num2str(dest),'] is a dead-end'])
+%         else
+%             optPath = constructShortestPath(source,dest, optPathData);
+%             %imshow(orig)
+% %             scatter(nodeCoordList(source,2),nodeCoordList(source,1),'bs',...
+% %                 'filled','SizeData',50)
+% %             scatter(nodeCoordList(dest,2),nodeCoordList(dest,1),'bs',...
+% %                 'filled','SizeData',50)
+% 
+% 
+%             for i=1:length(optPath)-1
+%                 buf1 = nodeCoordList(optPath(i),:);
+%                 buf2 = nodeCoordList(optPath(i+1),:);
+%                 selA(1) = buf1(1); selA(2)=buf2(1);
+%                 selB(1) = buf1(2); selB(2)=buf2(2);
+%                 plot(selB,selA,'k','lineWidth',1.5)
+%             end    
+% 
+%         end
+% 
+%     end
+%     
+% end
+% 
+%     for i=1:noOfStores
+%         scatter(storeCoord(i,2),storeCoord(i,1),'ro',...
+%                         'filled','SizeData',40)
+%     end
+% 
+%         scatter(nodeCoordList(source,2),nodeCoordList(source,1),'ko',...
+%                         'filled','SizeData',190)
+%         scatter(nodeCoordList(source,2),nodeCoordList(source,1),'go',...
+%                         'filled','SizeData',80)
+%     
+% %         scatter(storeCoord(src,2),storeCoord(src,1),'ko',...
+% %                         'filled','SizeData',190)
+% %         scatter(storeCoord(src,2),storeCoord(src,1),'go',...
+% %                         'filled','SizeData',80)
+%  
+% nodeCoordList(source,:)

@@ -46,6 +46,12 @@ after M1.
 
 ### M1 — freeze data and golden references (`v0.1-frozen-data`)
 
+> **Status: complete.** `vrptools convert | validate | rebuild | freeze | checksums` implemented in
+> `work/port-cpp/python/`; 10 pytest tests pass. Results: **V0** 17/17 checks OK; **V1** max diff
+> 0.000000 px, 100 % predecessor agreement, 39 unreachable nodes matched (source node 2437); **V2** max
+> diff 0.500 px, 100 % within 1 px, min/mean/max 15 / 1471 / 3661 px. Deviation from the plan: map
+> metadata lives in `data/instance_meta.json` instead of a separate `map.json`.
+
 | ID | Task | Output |
 |---|---|---|
 | T1.1 | Python venv + `requirements.txt` pinned from the verified versions (numpy 1.26.4, scipy 1.11.4, Pillow 10.2.0, matplotlib 3.6.3, opencv 4.6.0, pytest) | `.venv`, `work/port-cpp/python/requirements.txt` |

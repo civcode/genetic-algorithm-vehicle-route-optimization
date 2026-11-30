@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "checks": [
+    {
+      "name": "node_count",
+      "ok": true,
+      "detail": "got 189"
+    },
+    {
+      "name": "skeleton_node_count",
+      "ok": true,
+      "detail": "got 2852"
+    },
+    {
+      "name": "road_edges_present",
+      "ok": true,
+      "detail": "3081 edges"
+    },
+    {
+      "name": "depot_role",
+      "ok": true,
+      "detail": "depot"
+    },
+    {
+      "name": "depot_demand_zero",
+      "ok": true,
+      "detail": "demand=0"
+    },
+    {
+      "name": "one_depot",
+      "ok": true,
+      "detail": "roles=1"
+    },
+    {
+      "name": "store_coords_in_map_bounds",
+      "ok": true,
+      "detail": "out of 2547x3520: 0"
+    },
+    {
+      "name": "skeleton_nodes_in_map_bounds",
+      "ok": true,
+      "detail": "out of bounds: 0"
+    },
+    {
+      "name": "all_store_demands_positive",
+      "ok": true,
+      "detail": "non-positive: 0"
+    },
+    {
+      "name": "demand_fits_declared_fleet",
+      "ok": true,
+      "detail": "demand 3200 vs 500x7"
+    },
+    {
+      "name": "matrix_square",
+      "ok": true,
+      "detail": "(189, 189)"
+    },
+    {
+      "name": "matrix_symmetric",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "matrix_zero_diagonal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "matrix_no_zero_offdiagonal",
+      "ok": true,
+      "detail": "zeros=0"
+    },
+    {
+      "name": "store_node_ids_in_range",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "snap_offset_within_threshold",
+      "ok": true,
+      "detail": "max 21.9 px, mean 6.5 px"
+    },
+    {
+      "name": "edge_weights_match_node_coordinates",
+      "ok": true,
+      "detail": "max diff 0.00e+00"
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "total_demand": 3200,
+    "capacity": 500,
+    "min_pairwise_px": 15,
+    "mean_pairwise_px": 1470.52,
+    "max_pairwise_px": 3661,
+    "max_snap_offset_px": 21.93,
+    "min_edge_px": 4.0,
+    "max_edge_px": 468.547
+  }
+}

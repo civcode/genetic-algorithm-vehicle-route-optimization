@@ -1,0 +1,8 @@
+# Pinned from the versions verified against the legacy archive on 2026-11-30.
+# Install into the project venv only:  python -m venv --system-site-packages .venv
+numpy==1.26.4
+scipy==1.11.4
+pillow==10.2.0
+matplotlib==3.6.3
+opencv-python==4.6.0
+pytest==7.4.4

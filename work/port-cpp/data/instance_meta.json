@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "node_count": 189,
+  "skeleton_node_count": 2852,
+  "road_edge_count": 3081,
+  "depot_id": 0,
+  "depot_row_px": 1829,
+  "depot_col_px": 2757,
+  "capacity": 500,
+  "fleet_hint_from_legacy": 7,
+  "total_demand": 3200,
+  "index_convention": "0-based, depot id 0, stores 1..188",
+  "coordinate_convention": "row_px, col_px (image row first)",
+  "cost_unit": "map pixel",
+  "distance_matrix_note": "stored legacy matrix (uint16, rounded); internal computation must use double arithmetic from full-precision edge weights",
+  "edge_weight_precision": "6 decimals in road_edges.csv; recompute hypot(row,col) for exact parity",
+  "map": {
+    "image": "final_edit_map_area.jpg",
+    "height_px": 2547,
+    "width_px": 3520,
+    "coordinate_convention": "row_col",
+    "note": "pixel coordinates only; no georeferencing exists in the archive",
+    "px_per_km_estimate": 470.119,
+    "px_per_km_source": "final presentation: optimal TSP tour 67.2 km == 31592 px"
+  },
+  "legacy_sources": {
+    "x711_VRP_data.mat": "7ce9a449dcb6a877bbd72591c52b7d00f1fafb083eedc599222ab725fc425baf",
+    "final_data_edit.mat": "d856ad4b2a8cb516a292f48a38b05cad63a51a3441ec576549e3802e395dcbc7",
+    "legacy_dir": "legacy/matlab/final_711_vrp"
+  },
+  "legacy_graph_source": "final_data.mat",
+  "legacy_config_from_code": {
+    "source": "/home/chris/tmp/GA/legacy/matlab/final_711_vrp/xMain_tests_711.m",
+    "settings": {
+      "noOfGenerationsTSP": [
+        "1000"
+      ],
+      "noOfGenerationsVRP": [
+        "100000"
+      ],
+      "noOfGenerationsOPT": [
+        "1000"
+      ]
+    }
+  }
+}
