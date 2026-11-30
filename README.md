@@ -20,10 +20,11 @@ trips → per-trip optimization. All distances are map pixels on a 3520×2547 ma
 |---|---|
 | `work/port-to-cpp-concept.md` | the porting concept: architecture, validation gates, environment, git policy |
 | `work/port-cpp/` | the future project tree (docker config, dependency manifest; later `cpp/`, `python/`, `data/`, `reference/`) |
-| `SESSION_NOTES.md` | audit of the legacy archive: data files, coordinates, graph, distances, code inventory |
-| `MANIFEST.md` | inventory of the copied legacy archive |
-| `OPTIMIZATION_OBJECTIVE.md` | mathematical model (objective, constraints, notation) |
-| `REPORT.md` | legacy project report |
+| `docs/` | documentation: archive audit, legacy inventory, problem model, legacy project report |
+| `docs/SESSION_NOTES.md` | audit of the legacy archive: data files, coordinates, graph, distances, code inventory |
+| `docs/MANIFEST.md` | inventory of the copied legacy archive |
+| `docs/OPTIMIZATION_OBJECTIVE.md` | mathematical model (objective, constraints, notation) |
+| `docs/REPORT.md` | legacy project report |
 
 Large legacy material is intentionally **not** committed: `data/` (202 MB archive), `exports/`
 (generated artifacts). See §17.2 of the concept document for the tracked-scope matrix.

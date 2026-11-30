@@ -11,10 +11,12 @@ release tags `v0.x-<milestone>` as defined in §17.3 of `work/port-to-cpp-concep
   parallelization-ready design with an `ExecutionPolicy` seam and oneTBB backend plan, container
   build environment with FetchContent-pinned dependencies, legacy evidence inventory with validation
   gates V0–V8, and the git workflow policy.
-- `SESSION_NOTES.md`: audit of the legacy MATLAB archive — store coordinates and depot, road-skeleton
+- `docs/SESSION_NOTES.md`: audit of the legacy MATLAB archive — store coordinates and depot, road-skeleton
   graph (2852 nodes / 3081 edges), pairwise distance matrices, map images, and the mapping from
   store positions to image coordinates.
-- `MANIFEST.md`, `OPTIMIZATION_OBJECTIVE.md`, `REPORT.md`: legacy archive inventory and problem model.
+- `docs/MANIFEST.md`, `docs/OPTIMIZATION_OBJECTIVE.md`, `docs/REPORT.md`: legacy archive inventory and
+  problem model; project documentation consolidated under `docs/` while `README.md`, `CHANGELOG.md`,
+  `CONTRIBUTING.md` and `LICENSE` stay at the repository root.
 - `work/port-cpp/docker/deps-manifest.json`: pinned third-party sources (Catch2 3.16.1,
   cxxopts 3.3.1, oneTBB 2023.2.0) with licenses and sha256 digests.
 - Repository hygiene: `.gitignore` (excludes the 202 MB legacy archive, generated artifacts, secrets),

@@ -3,8 +3,8 @@
 **Status:** concept only — no implementation yet (revision 6: adds §17 *Git workflow and repository policy*;
 §16 Docker + FetchContent environment; §15 validation gates)
 **Date:** 2026-11-30
-**Reference material:** `SESSION_NOTES.md`, `exports/code/` (verified copy of the final MATLAB code),
-`OPTIMIZATION_OBJECTIVE.md`, `exports/711_*.csv`, `exports/711_*.png`
+**Reference material:** `docs/SESSION_NOTES.md`, `exports/code/` (verified copy of the final MATLAB code),
+`docs/OPTIMIZATION_OBJECTIVE.md`, `exports/711_*.csv`, `exports/711_*.png`
 
 ---
 
@@ -199,7 +199,7 @@ a schema violation is a C++ bug and must fail the test suite.
   Defaults reproduce the final MATLAB configuration: population 20, crossover 0.8,
   mutation 0.025 (+0.01 step), 1000 / 100 000 / 1000 generations, W = 500, D = 9000, T = 8,
   k1 = 0.001, k2 = 0.01.
-* Objective stays Σ over trips Σ over legs (depot-bracketed), as in `OPTIMIZATION_OBJECTIVE.md`.
+* Objective stays Σ over trips Σ over legs (depot-bracketed), as in `docs/OPTIMIZATION_OBJECTIVE.md`.
 * Three modes: **A parity** (capacity only, matches the shipped solver), **B faithful** (capacity + D + T
   enforced inside the fitness), **C extended** (penalties, optional real time matrix).
 
@@ -417,7 +417,9 @@ work/port-cpp/
 ├── geo/                          calibration + geojson/kml (if chosen)
 ├── docker/                       Dockerfile(s), compose.yaml, deps manifest (§16)
 ├── scripts/                      Octave parity harness scripts (run in the octave-parity container)
-└── docs/                         parity report, benchmark report
+└── docs/                         generated reports: parity report, benchmark report, third-party.md
+                                  (distinct from the repository-root `docs/`, which holds the archive
+                                  audit, legacy inventory, problem model and legacy report)
 ```
 
 ### 9.1 `include/` vs `src/` convention
@@ -902,7 +904,7 @@ Test and CLI wiring:
 * Sanitizer builds are configuration variants (`-DVRP_SANITIZE=thread|address`), run nightly in `cpp-ci`.
 
 Licences: Catch2 Boost Software License 1.0, cxxopts MIT, oneTBB Apache-2.0 — all compatible with the
-project; pinned versions and digests recorded in `docs/third-party.md`.
+project; pinned versions and digests recorded in `work/port-cpp/docs/third-party.md`.
 
 ### 16.4 Development loop (concept commands)
 
@@ -933,7 +935,7 @@ sweeps, and the parallel determinism matrix — all on the digest-pinned image.
 
 ### 16.6 Dependency ledger (single place to audit everything third-party)
 
-Mirrored in `docs/third-party.md`; nothing here is installed globally.
+Mirrored in `work/port-cpp/docs/third-party.md`; nothing here is installed globally.
 
 **C++ — via `FetchContent`, archive + sha256 (§16.3):**
 
@@ -996,7 +998,7 @@ Python.
 | Path | Commit? | Reason |
 |---|---|---|
 | `work/port-cpp/**` (concept doc, config, `docker/`, `scripts/`, later `cpp/`, `python/`) | **yes** | the project itself |
-| `SESSION_NOTES.md`, `MANIFEST.md`, `OPTIMIZATION_OBJECTIVE.md`, `REPORT.md` | **yes** | analysis and provenance record |
+| `docs/**` (`SESSION_NOTES.md`, `MANIFEST.md`, `OPTIMIZATION_OBJECTIVE.md`, `REPORT.md`) | **yes** | analysis and provenance record |
 | `work/port-cpp/data/`, `work/port-cpp/reference/` (small CSV/JSON + `checksums.txt`) | **yes** | frozen contracts and golden values behind gates V0–V2 |
 | frozen legacy MATLAB bundle (the 4.8 MB `exports/code/` set) → `legacy/matlab/` | **yes** | it is the source of the V4 parity reference; commit with its checksums |
 | `docker/deps/*.tar.gz` | **no** | re-fetchable; `deps-manifest.json` + `scripts/fetch-deps.sh` verify by sha256 |
@@ -1049,7 +1051,7 @@ in the same commit that produced it, and the milestone tag names the commit a pu
 2. write `.gitignore` per §17.2 — at minimum `data/`, `exports/`, `build-*/`, `.venv/`, `__pycache__/`,
    `*.asv`, `.env`, `work/port-cpp/docker/deps/*.tar.gz` — and review with `git add -n .` before committing;
 3. add `LICENSE` (MIT recommended for the new code; third-party licences already recorded in §16.6 →
-   `docs/third-party.md`), `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md` (branch model + gate rules);
+   `work/port-cpp/docs/third-party.md`), `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md` (branch model + gate rules);
 4. initial commit of the documentation set; tag `v0.0-concept`;
 5. commit the frozen `reference/` pack and `legacy/matlab/` after phases 1 + 1b → tag `v0.1-frozen-data`;
 6. optional CI in GitHub Actions running `docker compose run --rm cpp-ci …` with pinned image digests and a
