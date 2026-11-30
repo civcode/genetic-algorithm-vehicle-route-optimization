@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.28)
 
-project(vrp LANGUAGES CXX VERSION 0.2.0)
+project(vrp LANGUAGES CXX VERSION 0.3.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -40,12 +40,12 @@ elseif(NOT VRP_SANITIZE STREQUAL "" AND NOT VRP_SANITIZE STREQUAL "none")
 endif()
 
 # --- domain libraries (layout per concept §11.1) -------------------------------------------
-add_library(vrp_core STATIC src/core/version.cpp src/core/instance.cpp)
+add_library(vrp_core STATIC src/core/version.cpp src/core/instance.cpp src/core/limits.cpp)
 target_include_directories(vrp_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_definitions(vrp_core PRIVATE VRP_VERSION="${PROJECT_VERSION}")
 target_link_libraries(vrp_core PUBLIC vrp_warnings)
 
-add_library(vrp_graph STATIC src/graph/matrix.cpp)
+add_library(vrp_graph STATIC src/graph/matrix.cpp src/graph/road_graph.cpp src/graph/tour.cpp)
 target_include_directories(vrp_graph PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(vrp_graph PUBLIC vrp_core vrp_warnings)
 
@@ -69,7 +69,7 @@ add_library(vrp_vrp STATIC src/vrp/split.cpp)
 target_include_directories(vrp_vrp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(vrp_vrp PUBLIC vrp_core vrp_graph vrp_warnings)
 
-add_library(vrp_pipeline STATIC src/pipeline/report.cpp)
+add_library(vrp_pipeline STATIC src/pipeline/report.cpp src/pipeline/parity.cpp)
 target_include_directories(vrp_pipeline PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(vrp_pipeline PUBLIC vrp_core vrp_graph vrp_io vrp_genetic vrp_vrp vrp_parallel vrp_warnings)
 
@@ -89,6 +89,11 @@ if(VRP_BUILD_TESTS)
     tests/test_genetic.cpp
     tests/test_split_seam.cpp
     tests/test_pipeline.cpp
+    tests/test_units.cpp
+    tests/test_road_graph.cpp
+    tests/test_store_matrix.cpp
+    tests/test_tour.cpp
+    tests/test_io_schema.cpp
   )
   target_link_libraries(vrp_tests PRIVATE
     vrp_core vrp_io vrp_graph vrp_parallel vrp_genetic vrp_vrp vrp_pipeline

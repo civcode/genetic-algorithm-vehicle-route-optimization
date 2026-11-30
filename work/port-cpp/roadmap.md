@@ -83,6 +83,16 @@ after M1.
 
 ### M3 — C++ core and graph (`v0.3-core-and-graph`)
 
+> **Status: complete.** 25 Catch2 cases pass in `cpp-ci` release (`-Werror`) and under ASan.
+> **V1** in C++: tree max diff 0.000000 px, 100 % predecessor agreement, 39 unreachable matched
+> (source node 2437). **V2**: rebuilt 189×189 matrix, max diff 0.500 px, mean 0.249 px, 100 % within
+> 1 px; depot→store 1 = 2964.728887 px reproduced, path reconstruction works. **V3**: `cyclic_tour_length_px`
+> matches `getTruckPathLength.m` (depot-closed) on hand-worked cases. New: `vrp-cli verify-graph` prints
+> both gates and exits non-zero on failure. Findings: weights must be recomputed as `hypot(dRow,dCol)`
+> (CSV text deviates up to 5e-7 px); a per-source Dijkstra matrix is asymmetric in the last ulps
+> (~12472 pairs, worst < 1e-9 px) and is kept raw rather than silently symmetrised. Deferred to M5:
+> provenance record in loaders and the `run.json` / `solution.csv` result writer.
+
 | ID | Task | Acceptance |
 |---|---|---|
 | T3.1 | `core`: `VrpInstance`, `LocationId` (depot = 0), `Demand`, `Capacity`, `CostLimits`, `TimeModel`, unit types | unit tests |

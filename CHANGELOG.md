@@ -7,6 +7,21 @@ release tags `v0.x-<milestone>` as defined in §17.3 of `work/port-to-cpp-concep
 ## [Unreleased]
 
 ### Added
+- M3 C++ core and graph (`v0.3-core-and-graph`): `core` unit types and limits (`Pixel`, `Demand`,
+  `Capacity`, `CostLimits`, `TimeModel`, `kDepotId`, `VrpInstance`), `graph` road-skeleton loading with
+  CSR plus binary-heap Dijkstra and predecessor tables, store-to-store matrix rebuild, path
+  reconstruction, `cyclic_tour_length_px` mirroring `getTruckPathLength.m` (gate V3), `pipeline/parity`
+  report, strict CSV loaders for `road_nodes`, `road_edges`, `store_to_node` and the `optPathData`
+  reference, and `vrp-cli verify-graph` (gates V1+V2 in C++, non-zero exit on failure).
+
+### Found
+- Edge weights must be recomputed from coordinates: the 6-decimal `road_edges.csv` text deviates from
+  `hypot(dRow, dCol)` by up to 5.0e-7 px, which stays inside the V1 tolerance only because the graph is
+  rebuilt from `road_nodes.csv`.
+- Running Dijkstra once per store leaves a matrix that is asymmetric in the last ulps (12472 pairs,
+  worst delta < 1e-9 px). The port keeps it raw and asserts the magnitude instead of symmetrising.
+
+### Added
 - `work/port-cpp/roadmap.md`: implementation roadmap — milestones `v0.1-frozen-data` … `v0.9-units-and-geo`,
   task breakdown T1.1–T9 with acceptance criteria mapped to gates V0–V8, 6-week sequencing for one
   developer (≈18–22 dev-days), Definition of Done, blocking decisions, and a start-here action list.
@@ -48,6 +63,11 @@ release tags `v0.x-<milestone>` as defined in §17.3 of `work/port-to-cpp-concep
   `reduce_sum` is bit-identical between the sequential and TBB paths; gdb breakpoints work in-container;
   `valgrind -q vrp-cli info` reports no errors; `vrp-cli info` reproduces the audited instance facts
   (189 nodes, capacity 500, demand 3200, 7 implied vehicles, 15 / 1470.5 / 3661 px).
+- **V1 in C++** (`vrp-cli verify-graph`): tree max difference 0.000000 px vs `optPathData`, 100 %
+  predecessor agreement, 39 unreachable nodes matched, source node 2437.
+- **V2 in C++**: rebuilt store matrix max 0.500 px, mean 0.249 px, 100 % within 1 px; depot→store 1
+  = 2964.728887 px. **V3**: depot-closed tour cost verified against `getTruckPathLength.m` semantics.
+- **M3 build**: 25 Catch2 cases pass in `cpp-ci` release with `-Werror` and under AddressSanitizer.
 
 ## [v0.0-concept] - 2026-11-30
 
