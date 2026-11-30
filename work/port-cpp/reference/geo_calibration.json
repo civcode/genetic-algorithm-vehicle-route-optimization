@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "calibrated": false,
+  "anchors": [],
+  "note": "The archive is not georeferenced: storeCoord and nodeCoordList are pixels of final_edit_map_area.jpg (3520x2547) and no world file, lat/lon field or scale bar exists in it. vrptools export therefore writes the map's own pixel CRS. To get WGS84 output, add at least two anchors of the form {\"store_id\": 188, \"row_px\": 1829, \"col_px\": 2757, \"lon\": <degrees>, \"lat\": <degrees>} - two anchors determine a similarity transform exactly, three or more are fitted least-squares and the residuals are reported in the export metadata - and set \"calibrated\": true. The store_id/row_px/col_px triplets come from data/instance.csv.",
+  "how_to_get_anchors": "open the legacy map beside any online map of the study area, identify two landmarks the skeleton clearly pins (for example a level crossing or a T-junction a store sits on), and read their lon/lat"
+}

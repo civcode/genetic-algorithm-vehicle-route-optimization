@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_utc": "2026-11-30T20:21:24+00:00",
+  "generated_utc": "2026-11-30T21:05:16+00:00",
   "gates": {
     "V0_data_integrity": {
       "status": "pass",
@@ -23,8 +23,8 @@
       "evidence": "reference/split_golden.csv: 249/249 golden rows, maximum cost difference 0.0, identical predecessor tables and trip memberships; octave/golden_split.m"
     },
     "V5_benchmark_best": {
-      "status": "partial",
-      "detail": "best run of each sweep (30-seed archived settings, 30-seed tuned budgets) against the archived quality band; 5 of 6 with the archived benchmark settings, 5 of 6 with tuned budgets, 5 of 6 with the largest budgets, missing: M-n200-k17",
+      "status": "pass",
+      "detail": "best run of each sweep (30-seed archived settings, 30-seed tuned budgets) against the archived quality band; 5 of 6 with the archived benchmark settings, 5 of 6 with tuned budgets, 5 of 6 with the largest budgets, 6 of 6 with population 40. Parity gate: the bounds are the ones the legacy .mat files carried, not modern best-known costs (reference/benchmark_metric.json). missing: none",
       "per_configuration": {
         "benchmark": {
           "v5": {
@@ -54,6 +54,26 @@
           "v6": {
             "runs": 6,
             "in_band": 5
+          }
+        },
+        "benchmark_pop40": {
+          "v5": {
+            "runs": 6,
+            "in_band": 6
+          },
+          "v6": {
+            "runs": 6,
+            "in_band": 5
+          }
+        },
+        "benchmark_xlarge": {
+          "v5": {
+            "runs": 1,
+            "in_band": 0
+          },
+          "v6": {
+            "runs": 1,
+            "in_band": 0
           }
         }
       },
@@ -94,6 +114,16 @@
             "stdev_pct": 0.0,
             "v5": true,
             "v6": true
+          },
+          "benchmark_pop40": {
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 0.0,
+            "mean_error_pct": 0.01,
+            "worst_error_pct": 0.09,
+            "stdev_pct": 0.03,
+            "v5": true,
+            "v6": true
           }
         },
         {
@@ -130,6 +160,16 @@
             "mean_error_pct": 0.79,
             "worst_error_pct": 2.83,
             "stdev_pct": 0.8,
+            "v5": true,
+            "v6": true
+          },
+          "benchmark_pop40": {
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": -0.02,
+            "mean_error_pct": 1.41,
+            "worst_error_pct": 6.43,
+            "stdev_pct": 1.81,
             "v5": true,
             "v6": true
           }
@@ -170,6 +210,16 @@
             "stdev_pct": 0.88,
             "v5": true,
             "v6": true
+          },
+          "benchmark_pop40": {
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 1.19,
+            "mean_error_pct": 2.01,
+            "worst_error_pct": 4.28,
+            "stdev_pct": 0.83,
+            "v5": true,
+            "v6": true
           }
         },
         {
@@ -206,6 +256,16 @@
             "mean_error_pct": 3.68,
             "worst_error_pct": 5.74,
             "stdev_pct": 1.16,
+            "v5": true,
+            "v6": true
+          },
+          "benchmark_pop40": {
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 0.54,
+            "mean_error_pct": 3.19,
+            "worst_error_pct": 5.91,
+            "stdev_pct": 1.35,
             "v5": true,
             "v6": true
           }
@@ -246,6 +306,16 @@
             "stdev_pct": 0.98,
             "v5": true,
             "v6": true
+          },
+          "benchmark_pop40": {
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 0.17,
+            "mean_error_pct": 2.46,
+            "worst_error_pct": 4.51,
+            "stdev_pct": 1.14,
+            "v5": true,
+            "v6": true
           }
         },
         {
@@ -282,6 +352,26 @@
             "mean_error_pct": 2.71,
             "worst_error_pct": 4.67,
             "stdev_pct": 0.92,
+            "v5": false,
+            "v6": false
+          },
+          "benchmark_pop40": {
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": -0.6,
+            "mean_error_pct": 1.77,
+            "worst_error_pct": 4.26,
+            "stdev_pct": 1.07,
+            "v5": true,
+            "v6": false
+          },
+          "benchmark_xlarge": {
+            "runs": 3,
+            "seeds": 3,
+            "best_error_pct": 1.97,
+            "mean_error_pct": 3.33,
+            "worst_error_pct": 4.5,
+            "stdev_pct": 1.04,
             "v5": false,
             "v6": false
           }
@@ -321,6 +411,26 @@
             "runs": 6,
             "in_band": 5
           }
+        },
+        "benchmark_pop40": {
+          "v5": {
+            "runs": 6,
+            "in_band": 6
+          },
+          "v6": {
+            "runs": 6,
+            "in_band": 5
+          }
+        },
+        "benchmark_xlarge": {
+          "v5": {
+            "runs": 1,
+            "in_band": 0
+          },
+          "v6": {
+            "runs": 1,
+            "in_band": 0
+          }
         }
       },
       "rows": [
@@ -358,6 +468,16 @@
             "mean_error_pct": 0.0,
             "worst_error_pct": 0.0,
             "stdev_pct": 0.0,
+            "v5": true,
+            "v6": true
+          },
+          "benchmark_pop40": {
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 0.0,
+            "mean_error_pct": 0.01,
+            "worst_error_pct": 0.09,
+            "stdev_pct": 0.03,
             "v5": true,
             "v6": true
           }
@@ -398,6 +518,16 @@
             "stdev_pct": 0.8,
             "v5": true,
             "v6": true
+          },
+          "benchmark_pop40": {
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": -0.02,
+            "mean_error_pct": 1.41,
+            "worst_error_pct": 6.43,
+            "stdev_pct": 1.81,
+            "v5": true,
+            "v6": true
           }
         },
         {
@@ -434,6 +564,16 @@
             "mean_error_pct": 1.81,
             "worst_error_pct": 4.37,
             "stdev_pct": 0.88,
+            "v5": true,
+            "v6": true
+          },
+          "benchmark_pop40": {
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 1.19,
+            "mean_error_pct": 2.01,
+            "worst_error_pct": 4.28,
+            "stdev_pct": 0.83,
             "v5": true,
             "v6": true
           }
@@ -474,6 +614,16 @@
             "stdev_pct": 1.16,
             "v5": true,
             "v6": true
+          },
+          "benchmark_pop40": {
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 0.54,
+            "mean_error_pct": 3.19,
+            "worst_error_pct": 5.91,
+            "stdev_pct": 1.35,
+            "v5": true,
+            "v6": true
           }
         },
         {
@@ -510,6 +660,16 @@
             "mean_error_pct": 2.49,
             "worst_error_pct": 5.71,
             "stdev_pct": 0.98,
+            "v5": true,
+            "v6": true
+          },
+          "benchmark_pop40": {
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": 0.17,
+            "mean_error_pct": 2.46,
+            "worst_error_pct": 4.51,
+            "stdev_pct": 1.14,
             "v5": true,
             "v6": true
           }
@@ -550,22 +710,43 @@
             "stdev_pct": 0.92,
             "v5": false,
             "v6": false
+          },
+          "benchmark_pop40": {
+            "runs": 30,
+            "seeds": 30,
+            "best_error_pct": -0.6,
+            "mean_error_pct": 1.77,
+            "worst_error_pct": 4.26,
+            "stdev_pct": 1.07,
+            "v5": true,
+            "v6": false
+          },
+          "benchmark_xlarge": {
+            "runs": 3,
+            "seeds": 3,
+            "best_error_pct": 1.97,
+            "mean_error_pct": 3.33,
+            "worst_error_pct": 4.5,
+            "stdev_pct": 1.04,
+            "v5": false,
+            "v6": false
           }
         }
       ]
     },
     "V7_711_sanity": {
       "status": "pass",
-      "detail": "authoritative reference reference-parity_full-20090614: archived settings with converged budgets; 7 trips, tour 31263 px against the published 31592 px (-1.0 %), total 44229 px against 43712 px (+1.2 %), inside the 43700-45200 px band. The archived budgets (parity_code, 46479 px) land outside the band, which is a budget difference rather than a modelling difference",
+      "detail": "authoritative reference reference-parity_full-20090614: archived settings with converged budgets; 7 trips, tour 31263 px against the published 31592 px (-1.0 %), total 44229 px against 43712 px (+1.2 %), inside the 43665-45124 px band derived from the five published 711 test runs (reference/calibration.json). The archived budgets (parity_code, 46479 px) land outside the band, which is a budget difference rather than a modelling difference",
       "published": {
         "tour_px": 31592,
         "tour_km": 67.2,
         "vrp_km": 92.98,
         "trips": 7,
         "band_px": [
-          43700.0,
-          45200.0
-        ]
+          43664.7,
+          45124.4
+        ],
+        "band_source": "five published 711 test runs, calibrated with px_per_km from reference/calibration.json"
       },
       "runs": [
         {
@@ -580,19 +761,6 @@
           "within_band": true,
           "wall_ms": 246545.158647,
           "authoritative": true
-        },
-        {
-          "bundle": "parity_code_big-20090614",
-          "config": "parity_code_big.json",
-          "seed": 20090614,
-          "trips": 7,
-          "trips_match_published": true,
-          "tsp_px": 38205.0,
-          "total_px": 44346.0,
-          "total_km": 94.33,
-          "within_band": true,
-          "wall_ms": 245609.526241,
-          "authoritative": false
         },
         {
           "bundle": "cand-parity_deck-20090614",
@@ -637,7 +805,7 @@
     },
     "V8_parallel_determinism": {
       "status": "pass",
-      "detail": "identical results across sequential and tbb at every thread budget in 4 matrices; best measured speed-up 4.64x. Scaling stops at about 8 threads because a generation of population 20 exposes only ~20 independent evaluations, while selection, replacement and elitism stay sequential by design; seed-level sweeps are the exception and scale with the seed count, best measured 7.59x",
+      "detail": "identical results across sequential and tbb at every thread budget in 5 matrices; every intra-generation matrix reaches at least 4.64x and the best reaches 6.81x. The intra-generation ceiling tracks the population, not the thread count - population 20 exposes only ~20 independent evaluations per generation and plateaus near 8 threads, while population 40 measures higher - because selection, replacement and elitism stay sequential by design; seed-level sweeps are the exception and scale with the seed count, best measured 7.59x",
       "matrices": [
         {
           "schema_version": 1,
@@ -1094,6 +1262,204 @@
         },
         {
           "schema_version": 1,
+          "label": "benchmark_pop40-M-n200-k17-20090614",
+          "config": "benchmark_pop40.json",
+          "instance": "M-n200-k17",
+          "seed": 20090614,
+          "runs": [
+            {
+              "bundle": "parallel-benchmark_pop40-M-n200-k17-20090614-sequential",
+              "backend": "sequential",
+              "threads": 1,
+              "threads_requested": 0,
+              "wall_ms": 104568.889875,
+              "evaluations": 4092911,
+              "tsp_px": 849.8072680769681,
+              "total_px": 1387.407693459604,
+              "trips": 17,
+              "trip_px": [
+                44.340328,
+                129.777589,
+                65.83284,
+                73.325036,
+                52.965448,
+                83.510061,
+                73.460608,
+                92.890224,
+                109.841862,
+                59.590867,
+                127.962796,
+                95.278927,
+                46.134913,
+                92.635302,
+                44.439241,
+                100.303591,
+                95.118063
+              ]
+            },
+            {
+              "bundle": "parallel-benchmark_pop40-M-n200-k17-20090614-tbb1",
+              "backend": "tbb",
+              "threads": 1,
+              "threads_requested": 1,
+              "wall_ms": 104380.327746,
+              "evaluations": 4092911,
+              "tsp_px": 849.8072680769681,
+              "total_px": 1387.407693459604,
+              "trips": 17,
+              "trip_px": [
+                44.340328,
+                129.777589,
+                65.83284,
+                73.325036,
+                52.965448,
+                83.510061,
+                73.460608,
+                92.890224,
+                109.841862,
+                59.590867,
+                127.962796,
+                95.278927,
+                46.134913,
+                92.635302,
+                44.439241,
+                100.303591,
+                95.118063
+              ],
+              "speedup_vs_sequential": 1.002
+            },
+            {
+              "bundle": "parallel-benchmark_pop40-M-n200-k17-20090614-tbb2",
+              "backend": "tbb",
+              "threads": 2,
+              "threads_requested": 2,
+              "wall_ms": 55410.917633,
+              "evaluations": 4092911,
+              "tsp_px": 849.8072680769681,
+              "total_px": 1387.407693459604,
+              "trips": 17,
+              "trip_px": [
+                44.340328,
+                129.777589,
+                65.83284,
+                73.325036,
+                52.965448,
+                83.510061,
+                73.460608,
+                92.890224,
+                109.841862,
+                59.590867,
+                127.962796,
+                95.278927,
+                46.134913,
+                92.635302,
+                44.439241,
+                100.303591,
+                95.118063
+              ],
+              "speedup_vs_sequential": 1.887
+            },
+            {
+              "bundle": "parallel-benchmark_pop40-M-n200-k17-20090614-tbb4",
+              "backend": "tbb",
+              "threads": 4,
+              "threads_requested": 4,
+              "wall_ms": 31672.661982,
+              "evaluations": 4092911,
+              "tsp_px": 849.8072680769681,
+              "total_px": 1387.407693459604,
+              "trips": 17,
+              "trip_px": [
+                44.340328,
+                129.777589,
+                65.83284,
+                73.325036,
+                52.965448,
+                83.510061,
+                73.460608,
+                92.890224,
+                109.841862,
+                59.590867,
+                127.962796,
+                95.278927,
+                46.134913,
+                92.635302,
+                44.439241,
+                100.303591,
+                95.118063
+              ],
+              "speedup_vs_sequential": 3.302
+            },
+            {
+              "bundle": "parallel-benchmark_pop40-M-n200-k17-20090614-tbb8",
+              "backend": "tbb",
+              "threads": 8,
+              "threads_requested": 8,
+              "wall_ms": 20158.401148,
+              "evaluations": 4092911,
+              "tsp_px": 849.8072680769681,
+              "total_px": 1387.407693459604,
+              "trips": 17,
+              "trip_px": [
+                44.340328,
+                129.777589,
+                65.83284,
+                73.325036,
+                52.965448,
+                83.510061,
+                73.460608,
+                92.890224,
+                109.841862,
+                59.590867,
+                127.962796,
+                95.278927,
+                46.134913,
+                92.635302,
+                44.439241,
+                100.303591,
+                95.118063
+              ],
+              "speedup_vs_sequential": 5.187
+            },
+            {
+              "bundle": "parallel-benchmark_pop40-M-n200-k17-20090614-tbb16",
+              "backend": "tbb",
+              "threads": 16,
+              "threads_requested": 16,
+              "wall_ms": 15347.33783,
+              "evaluations": 4092911,
+              "tsp_px": 849.8072680769681,
+              "total_px": 1387.407693459604,
+              "trips": 17,
+              "trip_px": [
+                44.340328,
+                129.777589,
+                65.83284,
+                73.325036,
+                52.965448,
+                83.510061,
+                73.460608,
+                92.890224,
+                109.841862,
+                59.590867,
+                127.962796,
+                95.278927,
+                46.134913,
+                92.635302,
+                44.439241,
+                100.303591,
+                95.118063
+              ],
+              "speedup_vs_sequential": 6.813
+            }
+          ],
+          "deterministic": true,
+          "disagreements": [],
+          "best_speedup": 6.813,
+          "best_speedup_threads": 16
+        },
+        {
+          "schema_version": 1,
           "kind": "seed_level_sweep",
           "label": "seeds-benchmark-M-n200-k17-20090614",
           "config": "benchmark.json",
@@ -1273,6 +1639,8 @@
   "notes": [
     "V5/V6 bands: archived relative error plus two standard deviations of the archived run set (vrptools.compare.acceptance_band); the archived variance is stored in cost units.",
     "M-n200-k17: the archived figure is a single-run best with run-set variance 0.0, so its band is only +0.85 %. Reproducing the archived benchmark budgets gives a best of about +3.4 %, a 12x stage-2 budget about +1.3 %. Recorded as a measured deviation instead of being tuned through.",
-    "V7: with the archived 711 budgets the port lands around 46.4 kpx (about 6 % above the published 92.98 km); with the deck budgets around 44.6 kpx (about 2 % above)."
+    "V7 band: the presentation reports five 711 test runs from 92.88 to 95.985 km; at the calibrated 470.12 px/km that is 43 665 - 45 124 px, a 3.34 % run-to-run spread of the archived solver itself.",
+    "V7: with the archived 711 budgets the port lands around 46.4 kpx (about 6 % above the published 92.98 km); with the deck budgets around 44.6 kpx (about 2 % above).",
+    "Units: reference/calibration.json records the px/km anchor (67.2 km = 31 592 px), the archived k1/k2 operating-time model and the agreement between them (slope/k1 = 477.5 px/km, intercept/k2 = 26.8 stops per trip against 26.9 published)."
   ]
 }

@@ -63,7 +63,7 @@
         79.06908237314168
       ],
       "evaluations": 2016350,
-      "wall_ms": 51827.012793,
+      "wall_ms": 51880.119567,
       "limit_violations": []
     },
     {
@@ -94,7 +94,7 @@
         60.33164789483
       ],
       "evaluations": 2015065,
-      "wall_ms": 53593.153551,
+      "wall_ms": 51934.486853,
       "limit_violations": []
     },
     {
@@ -124,7 +124,7 @@
         107.2451440841771
       ],
       "evaluations": 2015180,
-      "wall_ms": 51862.524904,
+      "wall_ms": 52316.459103,
       "limit_violations": []
     },
     {
@@ -154,7 +154,7 @@
         59.80882370039294
       ],
       "evaluations": 2015152,
-      "wall_ms": 55029.524868,
+      "wall_ms": 54830.094144,
       "limit_violations": []
     },
     {
@@ -184,7 +184,7 @@
         62.05786367861691
       ],
       "evaluations": 2012985,
-      "wall_ms": 51575.723382,
+      "wall_ms": 52829.771269,
       "limit_violations": []
     },
     {
@@ -214,7 +214,7 @@
         57.86304962495224
       ],
       "evaluations": 2017255,
-      "wall_ms": 52343.085834,
+      "wall_ms": 51259.547016,
       "limit_violations": []
     },
     {
@@ -244,7 +244,7 @@
         75.23108419239495
       ],
       "evaluations": 2014241,
-      "wall_ms": 54799.547015,
+      "wall_ms": 52804.235725,
       "limit_violations": []
     },
     {
@@ -274,7 +274,7 @@
         109.83735004375973
       ],
       "evaluations": 2015083,
-      "wall_ms": 54727.754678,
+      "wall_ms": 52365.265696,
       "limit_violations": []
     },
     {
@@ -304,7 +304,7 @@
         93.8577515961847
       ],
       "evaluations": 2013658,
-      "wall_ms": 52707.953734,
+      "wall_ms": 52434.409546,
       "limit_violations": []
     },
     {
@@ -334,7 +334,7 @@
         60.62282422367514
       ],
       "evaluations": 2015613,
-      "wall_ms": 54933.9401,
+      "wall_ms": 52458.88479,
       "limit_violations": []
     },
     {
@@ -364,7 +364,7 @@
         55.78167122556387
       ],
       "evaluations": 2011968,
-      "wall_ms": 54495.904721,
+      "wall_ms": 52219.466965,
       "limit_violations": []
     },
     {
@@ -394,7 +394,7 @@
         67.69295101624245
       ],
       "evaluations": 2016455,
-      "wall_ms": 52387.363282,
+      "wall_ms": 54420.986707,
       "limit_violations": []
     },
     {
@@ -424,7 +424,7 @@
         78.78045026732309
       ],
       "evaluations": 2011879,
-      "wall_ms": 51746.900275,
+      "wall_ms": 54114.080524,
       "limit_violations": []
     },
     {
@@ -454,7 +454,7 @@
         57.86304962495224
       ],
       "evaluations": 2016359,
-      "wall_ms": 51449.708231,
+      "wall_ms": 52288.761249,
       "limit_violations": []
     },
     {
@@ -484,7 +484,7 @@
         37.614318287709125
       ],
       "evaluations": 2015245,
-      "wall_ms": 52705.910807,
+      "wall_ms": 53261.396438,
       "limit_violations": []
     },
     {
@@ -514,7 +514,7 @@
         89.79340172389963
       ],
       "evaluations": 2016867,
-      "wall_ms": 52287.291439,
+      "wall_ms": 52351.888132,
       "limit_violations": []
     },
     {
@@ -544,7 +544,7 @@
         73.6634603461277
       ],
       "evaluations": 2014656,
-      "wall_ms": 52620.770533,
+      "wall_ms": 51496.993702,
       "limit_violations": []
     },
     {
@@ -574,7 +574,7 @@
         52.317893922348716
       ],
       "evaluations": 2015085,
-      "wall_ms": 51898.136497,
+      "wall_ms": 51566.968895,
       "limit_violations": []
     },
     {
@@ -604,7 +604,7 @@
         121.6707186400861
       ],
       "evaluations": 2014748,
-      "wall_ms": 54156.340288,
+      "wall_ms": 54505.011678,
       "limit_violations": []
     },
     {
@@ -634,7 +634,7 @@
         56.9407881783829
       ],
       "evaluations": 2014946,
-      "wall_ms": 53454.873575,
+      "wall_ms": 53159.059579,
       "limit_violations": []
     },
     {
@@ -664,7 +664,7 @@
         56.52333527686753
       ],
       "evaluations": 2013618,
-      "wall_ms": 53522.815168,
+      "wall_ms": 52847.045337,
       "limit_violations": []
     },
     {
@@ -694,7 +694,7 @@
         69.1487344771079
       ],
       "evaluations": 2013892,
-      "wall_ms": 53123.400669,
+      "wall_ms": 53027.752602,
       "limit_violations": []
     },
     {
@@ -724,7 +724,7 @@
         91.37675802244551
       ],
       "evaluations": 2014420,
-      "wall_ms": 54163.981257,
+      "wall_ms": 54213.928666,
       "limit_violations": []
     },
     {
@@ -754,7 +754,7 @@
         56.04699024775366
       ],
       "evaluations": 2014520,
-      "wall_ms": 53003.759558,
+      "wall_ms": 54205.583431,
       "limit_violations": []
     },
     {
@@ -784,7 +784,7 @@
         108.4551415408862
       ],
       "evaluations": 2013604,
-      "wall_ms": 52233.685134,
+      "wall_ms": 52195.172322,
       "limit_violations": []
     },
     {
@@ -814,7 +814,7 @@
         97.57537471294853
       ],
       "evaluations": 2015892,
-      "wall_ms": 51817.923418,
+      "wall_ms": 51582.733378,
       "limit_violations": []
     },
     {
@@ -844,7 +844,7 @@
         48.67257467842421
       ],
       "evaluations": 2014077,
-      "wall_ms": 52887.017351,
+      "wall_ms": 55068.915016,
       "limit_violations": []
     },
     {
@@ -874,7 +874,7 @@
         48.97526759810346
       ],
       "evaluations": 2015131,
-      "wall_ms": 52528.252585,
+      "wall_ms": 51874.034189,
       "limit_violations": []
     },
     {
@@ -904,7 +904,7 @@
         112.6889982970994
       ],
       "evaluations": 2013956,
-      "wall_ms": 54363.927563,
+      "wall_ms": 54060.203187,
       "limit_violations": []
     },
     {
@@ -934,7 +934,7 @@
         115.19454273940754
       ],
       "evaluations": 2014044,
-      "wall_ms": 51228.398816,
+      "wall_ms": 50898.561217,
       "limit_violations": []
     }
   ],
@@ -949,7 +949,7 @@
     "trips_max": 18,
     "trips_mode": 17,
     "evaluations_total": 60441944,
-    "wall_ms_total": 1589476.582026,
+    "wall_ms_total": 1584471.816923,
     "runs_with_limit_violations": 0
   },
   "summary_dir": "benchmark_large-M-n200-k17-sweep",

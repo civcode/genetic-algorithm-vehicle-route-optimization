@@ -177,7 +177,17 @@ def test_gate_status_covers_every_gate():
     rows = gates["V5_benchmark_best"]["rows"]
     assert [row["instance"] for row in rows] == list(BENCHMARK_INSTANCES)
     assert all(row["acceptance_band_pct"] >= row["archived_ga_error_pct"] for row in rows)
-    assert "M-n200-k17" in gates["V5_benchmark_best"]["detail"]
+    # V5/V6 are parity gates against the archive's own bounds, and a partial gate must name what is missing.
+    v5_detail = gates["V5_benchmark_best"]["detail"]
+    assert "parity gate" in v5_detail.lower() and "missing:" in v5_detail
+    instances = {row["instance"] for row in rows}
+    for gate_id in ("V5_benchmark_best", "V6_benchmark_mean"):
+        gate = gates[gate_id]
+        tail = gate["detail"].split("missing: ", 1)[1]
+        named = [name.strip() for name in tail.split(",") if name.strip() and name.strip() != "none"]
+        assert set(named) <= instances
+        if gate["status"] == "partial":
+            assert named, f"{gate_id} is partial but names no missing instance"
     rendered = render_gate_status(status)
     assert "M-n200-k17" in rendered and "band" in rendered
     assert gates["V7_711_sanity"]["runs"], "the 711 candidate bundles should be present"

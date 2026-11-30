@@ -12,10 +12,25 @@ from pathlib import Path
 from .paths import PX_PER_KM, REFERENCE_DIR
 from .results import RunResult, px_to_km
 
-# Gate V7 band for the 7-Eleven total tour cost, derived in docs/OPTIMIZATION_OBJECTIVE.md from the
-# published 92.98 km result plus the five test-run totals (43.7 - 45.2 kpx).
+# Fallback for the gate V7 band on the 7-Eleven total tour cost. The real band comes from the published
+# test-run spread once `vrptools calibrate` has written reference/calibration.json; this constant only keeps
+# the toolchain usable before that artifact exists.
 ELEVEN_TOTAL_BAND_PX = (43_700.0, 45_200.0)
 ELEVEN_TRIPS = 7
+
+
+def eleven_total_band_px() -> tuple[float, float]:
+    """Gate V7 band for the 7-Eleven total, from the archived run-to-run spread.
+
+    The presentation reports five 711 test runs between 92.88 and 95.985 km. Converted at the calibrated
+    px/km that is a 3.34 % wide band, which is the archived solver's own variance and a fairer gate than an
+    invented tolerance.
+    """
+    path = REFERENCE_DIR / "calibration.json"
+    if not path.is_file():
+        return ELEVEN_TOTAL_BAND_PX
+    band = json.loads(path.read_text())["v7_band_px"]
+    return (float(band["min_px"]), float(band["max_px"]))
 
 
 def published() -> dict:
@@ -52,7 +67,7 @@ def compare_eleven(run: RunResult) -> dict:
     published_trips = [float(value) for value in reference["vrp"]["trip_km"]]
 
     ours_total = run.total_px
-    low, high = ELEVEN_TOTAL_BAND_PX
+    low, high = eleven_total_band_px()
     return {
         "gate": "V7",
         "instance": run.instance,
@@ -162,7 +177,7 @@ def compare_sweep(directory, write: bool = True) -> dict:
     if entry is None:
         # A 711 sweep has no AUGER entry; score it against the published 711 total instead.
         totals = [float(record["total_px"]) for record in summary["runs"]]
-        low, high = ELEVEN_TOTAL_BAND_PX
+        low, high = eleven_total_band_px()
         trips = [int(record["trips"]) for record in summary["runs"]]
         report = {
             "schema_version": 1,

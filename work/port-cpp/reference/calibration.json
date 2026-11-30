@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "px_per_km": {
+    "adopted": 470.119,
+    "adopted_source": "final presentation: optimal TSP tour 67.2 km = 31 592 px (the only px/km pair in the archive)",
+    "implied_speed_km_per_h_at_adopted": 2.1271,
+    "time_model_scale_family": [
+      {
+        "stops_per_km": 1.0,
+        "px_per_km": 487.63
+      },
+      {
+        "stops_per_km": 1.5,
+        "px_per_km": 482.63
+      },
+      {
+        "stops_per_km": 2.0,
+        "px_per_km": 477.63
+      },
+      {
+        "stops_per_km": 2.022,
+        "px_per_km": 477.41
+      },
+      {
+        "stops_per_km": 2.5,
+        "px_per_km": 472.63
+      },
+      {
+        "stops_per_km": 3.0,
+        "px_per_km": 467.63
+      }
+    ],
+    "time_model_scale_range_px_per_km": [
+      467.63,
+      487.63
+    ],
+    "time_model_agreement_pct": -0.53,
+    "time_model_fit": {
+      "best_by_convention": {
+        "stores_only": {
+          "px_per_km": 477.35,
+          "max_residual_h": 0.004931,
+          "stops_per_trip": [
+            30,
+            22,
+            19,
+            20,
+            16,
+            36,
+            45
+          ],
+          "stops_total": 188,
+          "convention": "stores_only"
+        },
+        "depot_counted": null
+      },
+      "scales_per_convention": {
+        "stores_only": [
+          477.35
+        ],
+        "depot_counted": []
+      },
+      "best_fit_unconstrained": {
+        "px_per_km": 437.6,
+        "max_residual_h": 0.001552,
+        "stops_per_trip": [
+          70,
+          83,
+          57,
+          101,
+          62,
+          75,
+          110
+        ],
+        "stops_total": 558
+      },
+      "grid": {
+        "start": 400.0,
+        "stop": 560.0,
+        "step": 0.05
+      },
+      "tolerance_h": 0.008,
+      "caveat": "k2 is 0.01 h per stop while a trip is 5-10 h, so the stop term is a coarse knob: an exact integer match pins the scale only when the store counts are already known. Treat this as a consistency check on the published table, not as a second calibration."
+    },
+    "uncertainty_note": "the only published px/km pair is the TSP anchor; the operating-hours table agrees with it within a couple of percent for any plausible store density, so kilometre figures in this project carry roughly a 2 % calibration uncertainty"
+  },
+  "operating_time_model": {
+    "archived_formula": "tourDuration(i) = tourDistances(i)*k1 + length(trip_i)*k2",
+    "formula_source": "legacy/matlab/final_711_vrp/extractVRP_Solution.m line 34",
+    "k1_hours_per_px": 0.001,
+    "k2_hours_per_stop": 0.01,
+    "constants_source": "legacy/matlab/final_711_vrp/xMain_tests_711.m lines 41-43 (T = 8, k1 = 0.001, k2 = 0.01)",
+    "archived_stop_count": "length(trip_i) counts the leading depot entry, so the archived report adds one stop per trip; the port reports stores only and records both readings",
+    "feasibility_use": "splittingAlgorithmExtended.m tests cost*k1 < T only - k2 never enters feasibility, and the archived GA fitness path uses the capacity-only splitter",
+    "active_in_ga": false,
+    "hours_regression": {
+      "slope_hours_per_km": 0.47746,
+      "intercept_hours": 0.26796,
+      "r_squared": 0.99718,
+      "hours_total": 46.27,
+      "km_total": 92.98,
+      "hours_per_km_total": 0.49763,
+      "reading": "the published table is hours = slope * km + intercept, and the two terms separate cleanly"
+    },
+    "regression_decoded": {
+      "distance_term_px_per_km": 477.46,
+      "stops_per_trip_implied_by_intercept": 26.8,
+      "stops_per_trip_published": 26.86,
+      "agreement_pct": -0.23,
+      "reading": "slope / k1 = 477.5 px/km and intercept / k2 = 26.8 stops per trip against 26.9 published stores per trip"
+    },
+    "uniform_density_consistency": {
+      "stores": 188,
+      "total_km": 92.98,
+      "stops_per_km": 2.0219,
+      "predicted_hours_per_km": 0.49034,
+      "published_hours_per_km": 0.49763,
+      "deviation_pct": -1.47,
+      "reading": "with the adopted scale and stores spread evenly over the served distance, the archived time model reproduces the published operating hours within a couple of percent"
+    }
+  },
+  "v7_band_px": {
+    "test_run_totals_km": [
+      92.88,
+      95.1,
+      95.01,
+      95.985,
+      94.36
+    ],
+    "test_run_totals_px": [
+      43664.7,
+      44360.4,
+      44666.0,
+      44708.3,
+      45124.4
+    ],
+    "min_px": 43664.7,
+    "max_px": 45124.4,
+    "mean_px": 44504.8,
+    "spread_pct": 3.34,
+    "source": "final presentation slide 27: five reported 711 test runs, 92.88 - 95.985 km",
+    "reading": "the archived GA itself varies by about 3 % run to run on 711, which is a wider band than any solver-tolerance margin we would invent"
+  },
+  "authoritative_run_check": {
+    "status": "ok",
+    "run": "reference-parity_full-20090614",
+    "trips": [
+      {
+        "stores": 11,
+        "tour_distance_px": 2911,
+        "tour_distance_km": 6.192,
+        "operating_time_h_port": 3.021,
+        "operating_time_h_depot_counted": 3.031,
+        "hours_per_km": 0.4895
+      },
+      {
+        "stores": 29,
+        "tour_distance_px": 7081,
+        "tour_distance_km": 15.062,
+        "operating_time_h_port": 7.371,
+        "operating_time_h_depot_counted": 7.381,
+        "hours_per_km": 0.49
+      },
+      {
+        "stores": 26,
+        "tour_distance_px": 5160,
+        "tour_distance_km": 10.976,
+        "operating_time_h_port": 5.42,
+        "operating_time_h_depot_counted": 5.43,
+        "hours_per_km": 0.4947
+      },
+      {
+        "stores": 29,
+        "tour_distance_px": 5465,
+        "tour_distance_km": 11.625,
+        "operating_time_h_port": 5.755,
+        "operating_time_h_depot_counted": 5.765,
+        "hours_per_km": 0.4959
+      },
+      {
+        "stores": 32,
+        "tour_distance_px": 8416,
+        "tour_distance_km": 17.902,
+        "operating_time_h_port": 8.736,
+        "operating_time_h_depot_counted": 8.746,
+        "hours_per_km": 0.4886
+      },
+      {
+        "stores": 32,
+        "tour_distance_px": 8178,
+        "tour_distance_km": 17.396,
+        "operating_time_h_port": 8.498000000000001,
+        "operating_time_h_depot_counted": 8.508,
+        "hours_per_km": 0.4891
+      },
+      {
+        "stores": 29,
+        "tour_distance_px": 7018,
+        "tour_distance_km": 14.928,
+        "operating_time_h_port": 7.308,
+        "operating_time_h_depot_counted": 7.318,
+        "hours_per_km": 0.4902
+      }
+    ],
+    "total_px": 44229,
+    "total_km": 94.08,
+    "stores_total": 188,
+    "published_hours_total": 46.27,
+    "port_hours_total": 46.179,
+    "published_hours_per_km": {
+      "min": 0.4874,
+      "max": 0.5149,
+      "mean": 0.4976
+    },
+    "port_hours_per_km": {
+      "min": 0.4886,
+      "max": 0.4959,
+      "mean": 0.4908
+    }
+  }
+}

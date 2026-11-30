@@ -299,10 +299,31 @@ affordable: all six benchmark instances went from 10 seeds to 30 seeds in a few 
 `benchmark_large`. M-n200-k17 remains the documented deviation (best +1.00 % against a 0.85 % band, whose
 width comes from an archived run-set variance of 0.0).
 
-### M9 (optional) — units, geodata, time model (`v0.9-units-and-geo`)
+### M9 — units, geodata, time model (`v0.9-units-and-geo`)
 
-`px_per_km = 470` calibration artifact + landmark calibration file; GeoJSON/KML export; reconstruct the
-legacy operating-time model against the deck table (E10) and document the accepted variant.
+> **Status: complete.**
+>
+> - `vrptools calibrate` → `reference/calibration.json`. Anchor 470.12 px/km from the only published px/km
+>   pair (67.2 km = 31 592 px). The archived `k1`/`k2` model is confirmed against the deck table: regressing
+>   the seven published trip hours on the seven lengths gives 0.4775 h/km (R² 0.9972) and an intercept of
+>   0.268 h, i.e. slope/k1 = 477.5 px/km and intercept/k2 = 26.8 stops per trip against 26.9 published.
+>   Gate V7's band is now derived from the deck's five 711 test runs (43 665–45 124 px) instead of an
+>   invented margin. No C++ change was needed: the port already reports `operating_hours` with the archived
+>   k1/k2 model, and the fitted stop count matches the stores-only reading of the deck table.
+> - `vrptools export` → GeoJSON/KML along the road skeleton. The archive carries no georeferencing, so the
+>   default export is the map's own pixel CRS, stated in the file. `reference/geo_calibration.json` is the
+>   seam: ≥2 anchors fit a similarity transform (2 exactly, 3+ least-squares with residuals reported) and a
+>   calibrated export emits WGS84 plus a KML GroundOverlay of the legacy study map. Anchors are left to
+>   supply, not invented.
+> - `vrptools bench-metrics` → `reference/benchmark_metric.json`. Records the three distance conventions that
+>   meet in this project (port/legacy unrounded Euclidean, CVRPLIB `EUC_2D` rounded per edge, and the
+>   archive's historical AUGER-era bounds), re-scores stored benchmark solutions on the CVRPLIB metric and
+>   reports the gap to current best-known costs (784, 944, 1763, 549, 1162, 1275) as information. This is
+>   also what explains a "+0.6 % better than the optimum" reading of M-n200-k17: that comparison mixed an
+>   unrounded cost with a rounded historical bound.
+> - Population probe `benchmark_pop40.json`: 6/6 instances in band at the best run (30 seeds), and the
+>   intra-generation parallel ceiling rises from 4.6–4.8× (population 20, 8 threads) to 6.81× (population 40,
+>   16 threads), confirming that the plateau tracks the population rather than the thread count.
 
 ---
 
@@ -370,11 +391,16 @@ A milestone is done only when all of these hold:
 
 M1–M8 are implemented and tagged. What is left:
 
-1. M9 (optional): `px_per_km` calibration artifact, GeoJSON/KML export, legacy operating-time model review.
-2. Optional cross-check: OR-Tools reference solutions in a container, documented as test-only comparison.
-3. Nightly CI: GitHub Actions job running `scripts/ci.sh --tbb` with the pinned dependency archives cached
-   by their SHA256.
-4. Population experiments: `population_size = 40` would raise the intra-generation ceiling (≈5×) and may
-   close the M-n200-k17 gap; use 30-seed parallel sweeps to measure it.
-5. Result hygiene: `work/port-cpp/results/` holds regenerable per-seed bundles; keep only summaries,
+M1–M9 are implemented and tagged. What is left is optional:
+
+1. Cross-check: OR-Tools reference solutions in a container, documented as test-only comparison, to put an
+   independent bound under the benchmark gates instead of only the archived ones.
+2. Georeferencing the 711 exports: supply two real anchors in `reference/geo_calibration.json` and the
+   pixel exports become WGS84 with a GroundOverlay, no code change required.
+3. M-n200-k17 mean error (+1.77 % against the archived +0.85 % band) is the one open quality deviation; it is
+   an archived-band artefact (band width from a run-set variance of 0.0) as much as a solver gap.
+4. Result hygiene: `work/port-cpp/results/` holds regenerable per-seed bundles; keep only summaries,
    `sweep_compare.json` and `parallel-*-bench.json` in git and prune the rest.
+
+Deliberately not planned: hosted CI. This is a single-machine research port, and `scripts/ci.sh` run locally
+in the pinned container is the contract.

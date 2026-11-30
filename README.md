@@ -65,6 +65,9 @@ Python toolchain (`vrptools`, in the project venv from `work/port-cpp/python`):
 .venv/bin/python -m vrptools sweep --config benchmark_large.json --instance A-n32-k5 \
     --seed 20090614 --seeds 30 --parallel-seeds 16                            # gate V6 seed sweep
 .venv/bin/python -m vrptools seed-bench --config benchmark.json --instance M-n200-k17  # gate V8, seed axis
+.venv/bin/python -m vrptools calibrate                                      # px/km, time model, gate V7 band
+.venv/bin/python -m vrptools bench-metrics results/benchmark_pop40-M-n200-k17-sweep  # CVRPLIB metric re-scoring
+.venv/bin/python -m vrptools export reference-parity_full-20090614 --format both     # GeoJSON / KML
 .venv/bin/python -m vrptools compare <run>   # gates V5/V7 against reference/published_results.json
 .venv/bin/python -m vrptools plot <run>      # convergence + per-trip charts
 .venv/bin/python -m vrptools map <run>       # route overlay on the 2009 map, one colour per truck
@@ -119,6 +122,54 @@ written (46 479 px, 6.3 % above the published total): stage 1 at 1000 generation
 The published numbers therefore cannot have come from the archived budget, which is a finding about the legacy
 project rather than a deviation of this port.
 
+## Units, calibration and the operating-time model
+
+`vrptools calibrate` writes `reference/calibration.json`, which is where the pixel world and the published
+kilometre/hour world are tied together.
+
+- **Scale.** The archive publishes exactly one px/km pair: the optimal tour, 67.2 km = 31 592 px, i.e.
+  470.12 px/km. That is the adopted calibration, and it implies an effective 2.13 km/h at the archived
+  `k1 = 0.001 h/px`.
+- **Operating time.** `extractVRP_Solution.m` reports `hours = distance_px * k1 + stops * k2` with
+  `k1 = 0.001 h/px` and `k2 = 0.01 h/stop`; `T = 8 h` is only used by the optional extended splitter as
+  `cost * k1 < T`, and the archived GA fitness path (capacity-only splitting) never applies it.
+- **Independent check.** Regressing the presentation's seven trip hours on its seven trip lengths gives
+  0.4775 h/km with R² = 0.9972 and an intercept of 0.268 h. Read back through the model, the slope is
+  477.5 px/km (1.6 % from the tour anchor) and the intercept is 26.8 stops per trip against 26.9 published
+  (188 stores over 7 trips) - so the published hours really do come from that model, and the two published
+  quantities agree with each other. Distances in this project therefore carry about a 2 % calibration
+  uncertainty.
+- **Gate V7 band.** It is no longer a chosen margin: the presentation reports five 711 test runs between
+  92.88 and 95.985 km, which at the calibrated scale is **43 665 - 45 124 px**, a 3.34 % run-to-run spread of
+  the archived solver itself.
+
+## Export, and the benchmark distance metric
+
+`vrptools export <run> --format geojson|kml` writes the solution with geometry that follows the road
+skeleton. The archive is **not georeferenced** - `storeCoord` and `nodeCoordList` are pixels of
+`final_edit_map_area.jpg`, and no world file, lat/lon field or scale bar exists anywhere in it - so exports
+stay in the map's own pixel CRS and say so. `reference/geo_calibration.json` is the seam: two
+`(row_px, col_px) -> (lon, lat)` anchors determine a similarity transform exactly, more are fitted
+least-squares with the residuals reported, and a calibrated export becomes WGS84 with a KML GroundOverlay of
+the legacy study map.
+
+`vrptools bench-metrics` keeps the benchmark gates honest about units. The port and the legacy solver both
+sum **unrounded** Euclidean distances (which is why the archived GA results are fractional), while CVRPLIB's
+published optima use TSPLIB `EUC_2D`, `floor(d + 0.5)` per edge. The archive's optimum table (787, 944,
+1766, 553, 1170, 1373) is a third thing again: historical AUGER-era bounds. Current CVRPLIB best-known costs
+are 784, 944, 1763, 549, 1162 and 1275. Gates V5/V6 deliberately stay parity gates - "does the port behave
+like the legacy solver against the bounds the legacy used" - and the modern gaps are reported as information
+in `reference/benchmark_metric.json`.
+
+## Population, quality and the parallel ceiling
+
+`benchmark_pop40.json` is `benchmark_large` with population 40 instead of 20, and it is now the best quality
+configuration: with 30 seeds it puts all six AUGER instances inside the archived band at the best run, and
+the M-n200-k17 best run moves from +3.24 % to -0.60 % (on the port's unrounded metric; +6.04 % above the
+modern CVRPLIB best-known cost on the rounded metric). It also moves the parallel ceiling, which is set by
+how many independent evaluations a generation exposes: 6.81× at 16 threads with population 40, against
+4.6-4.8× at 8 threads with population 20.
+
 ## Current gate status
 
 `reference/gate-status.json` is generated from the stored artifacts by `vrptools gate-status`.
@@ -130,10 +181,10 @@ project rather than a deviation of this port.
 | V2 store distance matrix | pass | 100 % of the 189×189 entries within 1 px (mean 0.249 px) |
 | V3 tour cost | pass | hand cases plus golden route lengths |
 | V4 splitting parity | pass | 249/249 golden rows, maximum cost difference 0.0 |
-| V5 benchmark best | partial | 5/6 instances in band; M-n200-k17 unreachable (band +0.85 %, best measured +1.32 %) |
-| V6 benchmark mean | partial | 5/6 in band with `benchmark_large`; the archived budgets reach 1/6 |
-| V7 7-Eleven sanity | pass | `parity_full`: 7 trips, tour 31 263 px (−1.0 %), total 44 229 px (+1.2 %), inside the 43.7–45.2 kpx band |
-| V8 parallel determinism | pass | sequential and tbb identical at 1/2/4/8/16 threads in all three matrices; ~4.8× speed-up at 8 threads |
+| V5 benchmark best | pass | 6/6 in band with `benchmark_pop40` (30 seeds each); 5/6 with the archived settings and with `benchmark_large` |
+| V6 benchmark mean | partial | 5/6 in band with `benchmark_large` and with `benchmark_pop40`; the archived budgets reach 3/6; M-n200-k17 mean +1.77 % against a +0.85 % band |
+| V7 7-Eleven sanity | pass | `parity_full`: 7 trips, tour 31 263 px (−1.0 %), total 44 229 px (+1.2 %), inside the 43 665–45 124 px band derived from the published test runs |
+| V8 parallel determinism | pass | sequential and tbb identical at 1/2/4/8/16 threads in five matrices; intra-generation ≥4.6× (6.81× at population 40), seed-level 7.59× |
 
 ## Validation strategy (summary)
 

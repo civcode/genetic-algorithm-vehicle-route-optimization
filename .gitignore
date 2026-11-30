@@ -60,3 +60,7 @@ work/port-cpp/docker/deps/*.tar.gz
 # tool caches
 .cache/
 
+
+# Regenerable exports from vrptools export (GeoJSON / KML)
+work/port-cpp/results/**/*.geojson
+work/port-cpp/results/**/*.kml
